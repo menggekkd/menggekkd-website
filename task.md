@@ -11,8 +11,8 @@
 
 ## 🛠 Phase 1: 基础设施与全局配置 (Infrastructure & Global Config)
 
-- [ ] **Task 1.1: 基础工程搭建**
-  - 初始化项目结构，分离 `assets`, `components`, `data`, `styles`, `scripts` 目录。
+- [x] **Task 1.1: 基础工程搭建**
+  - 初始化项目结构，分离 `assets`, `components`, `data`, `styles`, `utils` 目录（`utils` 替代 `scripts`，语义更清晰）。
   - 配置全局多语言状态管理（默认 English，支持中英双语切换，所有页面文本从 i18n 数据源读取）。
 - [ ] **Task 1.2: 字体与图标引入**
   - 引入 `MiSans`（作为主要正文排版字体）。
