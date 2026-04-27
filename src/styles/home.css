@@ -1,0 +1,129 @@
+/* ==========================================================================
+   Home Page Styles
+   ========================================================================== */
+
+/* ── Page wrapper ────────────────────────────────────────────────────── */
+.home-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Hero section ────────────────────────────────────────────────────── */
+.home-hero {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Push content down from fixed header */
+  padding-top: var(--header-height);
+  padding-bottom: var(--space-9);
+  padding-inline: var(--space-5);
+  text-align: center;
+}
+
+.home-hero-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  max-width: 640px;
+}
+
+/* ── Title ───────────────────────────────────────────────────────────── */
+.home-title {
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  background: linear-gradient(
+    135deg,
+    var(--color-text-primary) 40%,
+    var(--color-accent-hover) 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Subtitle ────────────────────────────────────────────────────────── */
+.home-subtitle {
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+  color: var(--color-text-secondary);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+/* ── CTA button row ──────────────────────────────────────────────────── */
+.home-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+/* Primary button */
+.btn-primary {
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+.btn-primary:hover {
+  background: var(--color-accent-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(38, 105, 128, 0.4);
+}
+
+/* Ghost button */
+.btn-ghost {
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-full);
+  background: var(--glass-bg);
+  color: var(--color-text-primary);
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: inset 0 1px 0 var(--glass-border);
+  transition:
+    background var(--transition-fast),
+    transform var(--transition-fast);
+}
+.btn-ghost:hover {
+  background: var(--glass-bg-hover);
+  transform: translateY(-2px);
+}
+
+/* ── Background ──────────────────────────────────────────────────────── */
+/* Use gradient as placeholder; replace with actual image via body.has-bg */
+body:not(.has-bg) {
+  background-image: radial-gradient(
+      ellipse at 20% 50%,
+      rgba(38, 105, 128, 0.18) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at 80% 20%,
+      rgba(38, 105, 128, 0.10) 0%,
+      transparent 55%
+    );
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────── */
+@media (max-width: 576px) {
+  .home-hero { padding-inline: var(--space-4); }
+  .home-cta  { flex-direction: column; width: 100%; }
+  .btn-primary,
+  .btn-ghost  { width: 100%; text-align: center; }
+}

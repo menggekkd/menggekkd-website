@@ -1,0 +1,107 @@
+/* ==========================================================================
+   Footer Styles — bottom bar, glassmorphism, no borders
+   ========================================================================== */
+
+.site-footer {
+  position: relative;
+  z-index: var(--z-base);
+  background: rgba(10, 12, 15, 0.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  /* rim line at top via inset shadow — no border */
+  box-shadow: 0 -1px 0 var(--glass-border);
+}
+
+/* ── Inner layout ────────────────────────────────────────────────────── */
+.footer-inner {
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding: var(--space-5) var(--space-5);
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+}
+
+/* ── Left: nav toggle + socials ──────────────────────────────────────── */
+.footer-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.footer-nav-toggle {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+.footer-nav-toggle:hover {
+  color: var(--color-text-primary);
+  background: var(--glass-bg);
+}
+
+.footer-social-link {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-size: 0.95rem;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+.footer-social-link:hover {
+  color: var(--color-text-primary);
+  background: var(--glass-bg);
+}
+
+/* ── Center: copyright ───────────────────────────────────────────────── */
+.footer-center {
+  flex: 1;
+  text-align: center;
+}
+
+.footer-copyright {
+  font-size: 0.8rem;
+  color: var(--color-text-disabled);
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+/* ── Right: quick links ──────────────────────────────────────────────── */
+.footer-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.footer-link {
+  padding: var(--space-1) var(--space-3);
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-sm);
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+.footer-link:hover {
+  color: var(--color-text-primary);
+  background: var(--glass-bg);
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .footer-inner {
+    flex-direction: column;
+    gap: var(--space-4);
+    text-align: center;
+  }
+  .footer-center { order: -1; }  /* copyright on top on mobile */
+  .footer-right  { flex-wrap: wrap; justify-content: center; }
+}

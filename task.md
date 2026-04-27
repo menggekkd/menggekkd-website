@@ -35,13 +35,15 @@
   - 组件 `src/components/Navigation.ts`：单例，递归渲染手风琴树，毛玻璃全屏左侧滑入面板。
   - 暴露 `toggleNavigation()` / `openNavigation()` / `closeNavigation()` 三个模块 API。
   - 样式 `src/styles/navigation.css`：chevron 旋转 + 子列表淡入动画，Escape 键关闭。
-- [ ] **Task 2.2: 模块化页眉 (Header)**
-  - 默认状态：显示个人 Avatar、三个社交媒体 Icon、支持（Support）按钮、展开的导航链接。
-  - 响应式状态：窗口宽度缩小至阈值时，导航链接折叠为“打开全屏导航”的汉堡/图标按钮。
-  - 预留 API：允许不同页面控制其是否隐藏。
-- [ ] **Task 2.3: 模块化页脚 (Footer)**
-  - 包含内容：打开全屏导航的图标按钮、社交媒体 Icon、版权信息 `© 20XX 萌哥坑坑哒 | Powered by Cloudflare`、底部文本路由链接。
-  - 预留 API：允许页面控制是否隐藏。
+- [x] **Task 2.2: 模块化页眉 (Header)**
+  - 数据源 `src/data/i18n.ts`：中英双语词典（Header/Footer/Home 全部文案+社交链接）。
+  - 组件 `src/components/Header.ts`：头像、桌面导航链接、社交图标、支持按钮；≤ 1024px 自动折叠为汉堡按钮。
+  - 样式 `src/styles/header.css`：固定顶部毛玻璃，无 border，响应式断点。
+  - 暴露 `mountHeader()` / `hideHeader()` / `showHeader()` API。
+- [x] **Task 2.3: 模块化页脚 (Footer)**
+  - 组件 `src/components/Footer.ts`：导航开关按钮、社交图标、版权文本、快捷文本链接。
+  - 样式 `src/styles/footer.css`：毛玻璃底栏，三列布局，移动端垂直堆叠。
+  - 暴露 `mountFooter()` / `hideFooter()` / `showFooter()` API。
 - [ ] **Task 2.4: 动态图片灯箱 (Lightbox)**
   - 全屏毛玻璃遮罩覆盖。
   - 功能：支持左右切换、图片缩放。
@@ -51,9 +53,10 @@
 
 ## 📄 Phase 3: 核心页面开发 (Pages)
 
-- [ ] **Task 3.1: 主页 (Home Page)**
-  - 布局：大标题、简短正文、快速行动按钮 (CTA)、快速链接。
-  - 视觉：底层背景图片设置为 `background-attachment: fixed` 视差固定效果。
+- [x] **Task 3.1: 主页 (Home Page)**
+  - 内容：渐变大标题、副标题、主色 CTA 按钮 + Ghost 按钮，全部中对齐。
+  - 视觉：背景渐变占位符，可替换为图片（`body.has-bg` + CSS 变量），支持 `background-attachment: fixed`。
+  - 样式 `src/styles/home.css`：顶部距离开 Header 高度，统一居中对齐。
 - [ ] **Task 3.2: 独立文档页模板 (Document / README Style)**
   - 整体布局：上下双模块，由横向分割线隔开。
   - 上部模块：自定义大标题、摘要正文、Last Updated 日期。
