@@ -72,9 +72,19 @@ class NavigationOverlay {
     const ul = document.createElement('ul');
     ul.className = `nav-list nav-list--d${depth}`;
 
-    items.forEach((item) => {
-      ul.appendChild(this.renderItem(item, depth));
+    items.forEach((item, index) => {
+      const li = this.renderItem(item, depth);
+      // Top-level items get stagger index for CSS animations
+      if (depth === 0) {
+        li.style.setProperty('--item-idx', String(index));
+      }
+      ul.appendChild(li);
     });
+
+    // Store total count for reverse-stagger in exit animation
+    if (depth === 0) {
+      ul.style.setProperty('--nav-total', String(items.length));
+    }
 
     return ul;
   }
@@ -169,17 +179,27 @@ class NavigationOverlay {
   // ── Public controls ─────────────────────────────────────────────────────────
 
   open(): void {
-    this.isOpen = true;
+    // Cancel any in-progress close animation
+    this.overlay.classList.remove('nav-overlay--closing');
     this.overlay.classList.add('nav-overlay--visible');
     this.overlay.setAttribute('aria-hidden', 'false');
+    this.isOpen = true;
     document.body.style.overflow = 'hidden';
   }
 
   close(): void {
     this.isOpen = false;
+    // Trigger exit animation before hiding
+    this.overlay.classList.add('nav-overlay--closing');
     this.overlay.classList.remove('nav-overlay--visible');
     this.overlay.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+    // Clean up closing class after overlay opacity transition ends
+    this.overlay.addEventListener(
+      'transitionend',
+      () => this.overlay.classList.remove('nav-overlay--closing'),
+      { once: true }
+    );
   }
 
   toggle(): void {

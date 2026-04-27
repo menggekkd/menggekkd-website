@@ -70,14 +70,35 @@
   overflow-y: auto;
   overflow-x: hidden;
   padding-block: var(--space-7);
-  /* Fade in slightly after overlay */
-  animation: navContentIn var(--transition-slow) ease both;
+  /* Item-level animations handle entrance — no container animation needed */
 }
 
-@keyframes navContentIn {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: translateY(0); }
+/* ── Item entrance / exit keyframes ─────────────────────────────────── */
+@keyframes navItemIn {
+  from { opacity: 0; transform: translateX(-28px); }
+  to   { opacity: 1; transform: translateX(0); }
 }
+
+@keyframes navItemOut {
+  from { opacity: 1; transform: translateX(0); }
+  to   { opacity: 0; transform: translateX(-28px); }
+}
+
+/* Staggered entry: each top-level item slides in from the left */
+.nav-overlay--visible .nav-list--d0 > .nav-item {
+  animation: navItemIn 320ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  /* 30ms base delay lets the overlay start appearing first */
+  animation-delay: calc(var(--item-idx, 0) * 50ms + 30ms);
+}
+
+/* Staggered exit: reversed order — last item leaves first */
+.nav-overlay--closing .nav-list--d0 > .nav-item {
+  animation: navItemOut 220ms ease both;
+  animation-delay: calc(
+    (var(--nav-total, 7) - 1 - var(--item-idx, 0)) * 25ms
+  );
+}
+
 
 /* Minimal scrollbar */
 .nav-menu-root::-webkit-scrollbar { width: 3px; }
