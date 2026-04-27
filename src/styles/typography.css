@@ -1,6 +1,63 @@
 /* ==========================================================================
    Typography
-   - MiSans (body text)
-   - JetBrains Mono (code / numeric metadata)
-   - Heading scale, line-height, letter-spacing
+   Variable fonts: MiSans (body) + JetBrains Mono (code / numeric)
    ========================================================================== */
+
+/* ── MiSans Variable Font ─────────────────────────────────────────────── */
+@font-face {
+  font-family: 'MiSans';
+  src: url('/fonts/MiSansVF.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ── JetBrains Mono Variable Font ────────────────────────────────────── */
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/JetBrainsMono[wght].ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ── Global Font Stack ───────────────────────────────────────────────── */
+:root {
+  --font-body: 'MiSans', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+}
+
+html,
+body {
+  font-family: var(--font-body);
+  font-weight: 400;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* ── Monospace contexts ──────────────────────────────────────────────── */
+code,
+pre,
+kbd,
+samp,
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+/* ── Heading scale ───────────────────────────────────────────────────── */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-body);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+h1 { font-size: clamp(2rem,   5vw, 3.5rem); }
+h2 { font-size: clamp(1.5rem, 4vw, 2.5rem); }
+h3 { font-size: clamp(1.25rem,3vw, 1.75rem); }
+h4 { font-size: 1.25rem; }
+h5 { font-size: 1.1rem;  }
+h6 { font-size: 1rem;    }

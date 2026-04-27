@@ -1,7 +1,89 @@
 /* ==========================================================================
-   CSS Custom Properties (Design Tokens)
-   - Color palette (dark mode primary)
-   - Glassmorphism parameters (backdrop-filter, opacity, blur)
-   - Spacing scale
-   - Breakpoints
+   CSS Design Tokens (Custom Properties)
+   All theme values live here — consumed by every other stylesheet
    ========================================================================== */
+
+:root {
+
+  /* ── Color Palette ─────────────────────────────────────────────────── */
+
+  /* Backgrounds — layered dark surfaces */
+  --color-bg-base:      #0d0d0f;   /* deepest layer: page background        */
+  --color-bg-surface:   #131316;   /* cards, panels                         */
+  --color-bg-elevated:  #1a1a1f;   /* hover states, tooltips                */
+  --color-bg-overlay:   #07070a;   /* modal backdrops                       */
+
+  /* Text */
+  --color-text-primary:   #f0f0f2; /* high-contrast body text               */
+  --color-text-secondary: #a0a0ab; /* captions, meta, muted text            */
+  --color-text-disabled:  #555560; /* placeholder / disabled                */
+
+  /* Accent — cool indigo-violet */
+  --color-accent:         #7c6ef2; /* primary interactive color             */
+  --color-accent-hover:   #9b8ff7; /* hovered / focused accent              */
+  --color-accent-subtle:  rgba(124, 110, 242, 0.15); /* tinted bg           */
+
+  /* Semantic */
+  --color-danger:   #e05c6a;
+  --color-warning:  #e09c3c;
+  --color-success:  #4caf88;
+
+  /* ── Divider ───────────────────────────────────────────────────────── */
+  /* Only used for explicit <hr> separators — no random borders anywhere  */
+  --color-divider: rgba(255, 255, 255, 0.08);
+
+  /* ── Glassmorphism ──────────────────────────────────────────────────── */
+  --glass-bg:           rgba(255, 255, 255, 0.05);
+  --glass-bg-hover:     rgba(255, 255, 255, 0.09);
+  --glass-bg-strong:    rgba(255, 255, 255, 0.12);
+  --glass-blur:         blur(12px);
+  --glass-blur-heavy:   blur(24px);
+  --glass-border:       rgba(255, 255, 255, 0.10);  /* subtle rim highlight */
+  --glass-shadow:       0 8px 32px rgba(0, 0, 0, 0.45);
+
+  /* ── Spacing Scale ──────────────────────────────────────────────────── */
+  --space-1:   4px;
+  --space-2:   8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  24px;
+  --space-6:  32px;
+  --space-7:  48px;
+  --space-8:  64px;
+  --space-9:  96px;
+  --space-10: 128px;
+
+  /* ── Border Radius ──────────────────────────────────────────────────── */
+  --radius-sm:   6px;
+  --radius-md:  12px;
+  --radius-lg:  20px;
+  --radius-xl:  32px;
+  --radius-full: 9999px;
+
+  /* ── Transitions ────────────────────────────────────────────────────── */
+  --transition-fast:   150ms ease;
+  --transition-base:   250ms ease;
+  --transition-slow:   400ms ease;
+
+  /* ── Z-index layers ─────────────────────────────────────────────────── */
+  --z-base:       0;
+  --z-dropdown:  10;
+  --z-sticky:    20;
+  --z-overlay:   30;
+  --z-modal:     40;
+  --z-toast:     50;
+  --z-nav:       60;   /* full-screen nav sits above everything            */
+
+  /* ── Layout ─────────────────────────────────────────────────────────── */
+  --container-max:   1200px;
+  --container-prose:  720px;  /* comfortable reading width                 */
+  --header-height:     64px;
+  --footer-height:     80px;
+
+  /* ── Breakpoints (for JS reference via CSS custom properties) ──────── */
+  /* Actual media queries live in layout.css                              */
+  --bp-sm:  576px;
+  --bp-md:  768px;
+  --bp-lg: 1024px;
+  --bp-xl: 1280px;
+}

@@ -1,2 +1,10 @@
-/* Global styles — menggekkd personal website */
-/* TODO: Import from styles/ subdirectory modules */
+/* ==========================================================================
+   Global Stylesheet — menggekkd personal website
+   Import order matters: tokens → reset → type → layout → effects
+   ========================================================================== */
+
+@import './styles/variables.css';
+@import './styles/reset.css';
+@import './styles/typography.css';
+@import './styles/layout.css';
+@import './styles/glassmorphism.css';

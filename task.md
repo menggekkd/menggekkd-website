@@ -14,16 +14,16 @@
 - [x] **Task 1.1: 基础工程搭建**
   - 初始化项目结构，分离 `assets`, `components`, `data`, `styles`, `utils` 目录（`utils` 替代 `scripts`，语义更清晰）。
   - 配置全局多语言状态管理（默认 English，支持中英双语切换，所有页面文本从 i18n 数据源读取）。
-- [ ] **Task 1.2: 字体与图标引入**
-  - 引入 `MiSans`（作为主要正文排版字体）。
-  - 引入 `JetBrains Mono`（用于代码块、数字或特殊元数据展示）。
-  - 配置 `Font Awesome` 图标库。
+- [x] **Task 1.2: 字体与图标引入**
+  - 引入 `MiSans`（作为主要正文排版字体，可变字体 `font-weight: 100 900`）。
+  - 引入 `JetBrains Mono`（用于代码块、数字或特殊元数据展示，可变字体）。
+  - 配置 `Font Awesome 6.7.2` 图标库（CDN 引入 `index.html`）。
 - [ ] **Task 1.3: SEO 与爬虫管理**
   - 配置 `sitemap.xml` 自动/手动生成脚本。
   - 编写 `robots.txt`，并通过 Cloudflare 规则进行托管与路由管理。
-- [ ] **Task 1.4: 响应式全局 CSS 系统**
-  - 定义 CSS 变量（色彩主题、毛玻璃背景参数 `backdrop-filter`、边距、断点）。
-  - 确立 PC Web 与 移动端 Web 的流式布局基准。
+- [x] **Task 1.4: 响应式全局 CSS 系统**
+  - 定义 CSS 变量（色彩主题、毛玻璃背景参数 `backdrop-filter`、间距比例、圆角、z-index 层级、断点）。
+  - 确立 PC Web 与移动端 Web 的流式布局基准（断点：576 / 768 / 1024 / 1280px）。
 
 ---
 
