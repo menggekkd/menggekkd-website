@@ -48,18 +48,56 @@ class SiteHeader {
     }
     avatarLink.appendChild(avatarImg)
 
-    // ── Desktop nav links ────────────────────────────────────────────────
+    // ── Desktop nav links (with hover dropdown for items with children) ──
     const nav = document.createElement('nav')
     nav.className = 'header-nav'
     nav.setAttribute('aria-label', 'Main navigation')
 
     navItems.forEach(item => {
-      const a = document.createElement('a')
-      a.href = item.href ?? '#'
-      a.className = 'header-nav-link'
-      a.textContent = item.label[currentLang]
-      nav.appendChild(a)
+      const hasChildren = !!item.children?.length
+
+      // Wrapper — position:relative anchor for dropdown
+      const wrapper = document.createElement('div')
+      wrapper.className = 'header-nav-item' +
+        (hasChildren ? ' header-nav-item--has-dropdown' : '')
+
+      // Parent link
+      const link = document.createElement('a')
+      link.href = item.href ?? '#'
+      link.className = 'header-nav-link'
+
+      const labelSpan = document.createElement('span')
+      labelSpan.textContent = item.label[currentLang]
+      link.appendChild(labelSpan)
+
+      if (hasChildren) {
+        // Chevron icon next to label
+        const chevron = document.createElement('i')
+        chevron.className = 'fa-solid fa-chevron-down header-nav-chevron'
+        link.appendChild(chevron)
+
+        // Dropdown panel
+        const dropdown = document.createElement('div')
+        dropdown.className = 'header-dropdown'
+        // Invisible bridge: prevents hover gap between link and dropdown
+        dropdown.setAttribute('aria-hidden', 'true')
+
+        item.children!.forEach(child => {
+          const childLink = document.createElement('a')
+          childLink.href = child.href ?? '#'
+          childLink.className = 'header-dropdown-item'
+          childLink.textContent = child.label[currentLang]
+          dropdown.appendChild(childLink)
+        })
+
+        wrapper.append(link, dropdown)
+      } else {
+        wrapper.appendChild(link)
+      }
+
+      nav.appendChild(wrapper)
     })
+
 
     // ── Mobile hamburger toggle ──────────────────────────────────────────
     const navToggle = document.createElement('button')
