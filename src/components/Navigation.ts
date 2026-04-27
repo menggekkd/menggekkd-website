@@ -12,7 +12,7 @@
  * The component self-initialises on import (appends to document.body).
  */
 
-import { navItems, NavItem } from '../data/navigation.ts';
+import { navItems, type NavItem } from '../data/navigation.ts';
 
 // ─── Language helper (placeholder — will hook into i18n module in Task 1.1b) ──
 type Lang = 'en' | 'zh';
