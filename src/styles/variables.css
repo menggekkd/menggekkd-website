@@ -18,10 +18,10 @@
   --color-text-secondary: #a0a0ab; /* captions, meta, muted text            */
   --color-text-disabled:  #555560; /* placeholder / disabled                */
 
-  /* Accent — cool indigo-violet */
-  --color-accent:         #7c6ef2; /* primary interactive color             */
-  --color-accent-hover:   #9b8ff7; /* hovered / focused accent              */
-  --color-accent-subtle:  rgba(124, 110, 242, 0.15); /* tinted bg           */
+  /* Accent — deep teal #266980 */
+  --color-accent:         #266980;
+  --color-accent-hover:   #31849f;   /* +15% brightness               */
+  --color-accent-subtle:  rgba(38, 105, 128, 0.15); /* tinted bg      */
 
   /* Semantic */
   --color-danger:   #e05c6a;

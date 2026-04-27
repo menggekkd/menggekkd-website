@@ -48,29 +48,20 @@ class NavigationOverlay {
     overlay.setAttribute('aria-label', 'Navigation menu');
     overlay.setAttribute('aria-hidden', 'true');
 
-    // Click on the dark backdrop to close
-    overlay.addEventListener('click', (e) => {
-      if (e.target === overlay) this.close();
-    });
-
-    const panel = document.createElement('div');
-    panel.className = 'nav-panel glass-strong';
-
-    // ── Close button
+    // ── Close button — top-left corner
     const closeBtn = document.createElement('button');
     closeBtn.className = 'nav-close-btn';
     closeBtn.setAttribute('aria-label', 'Close navigation');
     closeBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
     closeBtn.addEventListener('click', () => this.close());
 
-    // ── Menu
+    // ── Menu (scrollable content area)
     const nav = document.createElement('nav');
     nav.className = 'nav-menu-root';
     nav.appendChild(this.renderMenuLevel(navItems, 0));
 
-    panel.appendChild(closeBtn);
-    panel.appendChild(nav);
-    overlay.appendChild(panel);
+    overlay.appendChild(closeBtn);
+    overlay.appendChild(nav);
 
     return overlay;
   }
@@ -95,6 +86,13 @@ class NavigationOverlay {
     li.className = 'nav-item' + (hasChildren ? ' nav-item--parent' : '');
     li.dataset.id = item.id;
 
+    // ── Create sublist first so the chevron handler can reference it
+    let subList: HTMLUListElement | null = null;
+    if (hasChildren && item.children) {
+      subList = this.renderMenuLevel(item.children, depth + 1);
+      subList.classList.add('nav-sublist');
+    }
+
     // ── Row (label + optional chevron)
     const row = document.createElement('div');
     row.className = 'nav-item-row';
@@ -113,14 +111,13 @@ class NavigationOverlay {
         labelEl.target = '_blank';
         labelEl.rel = 'noopener noreferrer';
       }
-      // Close nav after navigation
       labelEl.addEventListener('click', () => this.close());
     }
 
     row.appendChild(labelEl);
 
     // Chevron button — only for items with children
-    if (hasChildren) {
+    if (hasChildren && subList) {
       const chevron = document.createElement('button');
       chevron.className = 'nav-chevron';
       chevron.setAttribute('aria-label', `Expand ${item.label.en}`);
@@ -134,19 +131,37 @@ class NavigationOverlay {
           'aria-label',
           `${expanded ? 'Collapse' : 'Expand'} ${item.label.en}`
         );
+
+        if (!subList) return;
+
+        if (expanded) {
+          // Expand: 0 → scrollHeight, then release to 'auto'
+          subList.style.height = subList.scrollHeight + 'px';
+          subList.addEventListener(
+            'transitionend',
+            () => {
+              if (li.classList.contains('nav-item--expanded')) {
+                subList!.style.height = 'auto';
+              }
+            },
+            { once: true }
+          );
+        } else {
+          // Collapse: pin to current px height, then animate to 0
+          subList.style.height = subList.offsetHeight + 'px';
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              subList!.style.height = '0';
+            });
+          });
+        }
       });
 
       row.appendChild(chevron);
     }
 
     li.appendChild(row);
-
-    // ── Recursive child list
-    if (hasChildren && item.children) {
-      const subList = this.renderMenuLevel(item.children, depth + 1);
-      subList.classList.add('nav-sublist');
-      li.appendChild(subList);
-    }
+    if (subList) li.appendChild(subList);
 
     return li;
   }

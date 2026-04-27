@@ -4,8 +4,9 @@
 
 - **部署环境**：Cloudflare (Pages/Workers)
 - **技术栈**：HTML, CSS, JavaScript (推荐 TypeScript 增强数据结构的类型检查)
-- **核心风格**：极简主义、深色模式为主、全局无线条（仅分割线）、毛玻璃（Glassmorphism）与半/全透明色块。
-- **设计原则**：高度解耦，数据（JSON/TS对象）与 UI 渲染分离。
+- **核心风格**：极简主义、深色模式为主、**全局无线条**（除明确分割线外，任何地方不出现 border）、毛玻璃（Glassmorphism）与半/全透明色块。
+- **主题色**：`#266980`（深青蓝 Deep Teal），hover 态 `#31849f`。
+- **设计原则**：高度解耦，数据（JSON/TS对象）与 UI 渲染分离；所有视觉层次通过 `backdrop-filter`、`box-shadow`（inset）、透明度实现，严禁用 `border` 制造视觉分割。
 
 ---
 
