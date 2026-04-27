@@ -1,0 +1,211 @@
+/* ==========================================================================
+   Navigation Overlay Styles
+   Uses variables from variables.css and utilities from glassmorphism.css
+   ========================================================================== */
+
+/* ── Full-screen backdrop ─────────────────────────────────────────────── */
+.nav-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-nav);
+  display: flex;
+  align-items: stretch;
+
+  background: rgba(7, 7, 10, 0.70);
+  backdrop-filter: var(--glass-blur-heavy);
+  -webkit-backdrop-filter: var(--glass-blur-heavy);
+
+  /* Hidden by default */
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--transition-slow),
+    visibility var(--transition-slow);
+}
+
+.nav-overlay--visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ── Side panel (slides in from left) ────────────────────────────────── */
+.nav-panel {
+  position: relative;
+  width: min(420px, 85vw);
+  height: 100%;
+  padding: var(--space-8) var(--space-6) var(--space-7);
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  /* glass-strong values inline to avoid dependency order issues */
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: var(--glass-blur-heavy);
+  -webkit-backdrop-filter: var(--glass-blur-heavy);
+  box-shadow:
+    4px 0 48px rgba(0, 0, 0, 0.60),
+    inset -1px 0 0 var(--glass-border);
+
+  transform: translateX(-100%);
+  transition: transform var(--transition-slow) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nav-overlay--visible .nav-panel {
+  transform: translateX(0);
+}
+
+/* Scrollbar — minimal, matches dark theme */
+.nav-panel::-webkit-scrollbar { width: 4px; }
+.nav-panel::-webkit-scrollbar-track { background: transparent; }
+.nav-panel::-webkit-scrollbar-thumb {
+  background: var(--glass-border);
+  border-radius: var(--radius-full);
+}
+
+/* ── Close button ────────────────────────────────────────────────────── */
+.nav-close-btn {
+  position: absolute;
+  top: var(--space-5);
+  right: var(--space-5);
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--glass-bg);
+  color: var(--color-text-secondary);
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.nav-close-btn:hover {
+  background: var(--glass-bg-hover);
+  color: var(--color-text-primary);
+  transform: rotate(90deg);
+}
+
+/* ── Menu root ───────────────────────────────────────────────────────── */
+.nav-menu-root {
+  margin-top: var(--space-6);
+}
+
+/* ── List (all levels) ───────────────────────────────────────────────── */
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* ── Item row ────────────────────────────────────────────────────────── */
+.nav-item-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-sm);
+  transition: background var(--transition-fast);
+}
+
+.nav-item-row:hover {
+  background: var(--glass-bg);
+}
+
+/* ── Label ───────────────────────────────────────────────────────────── */
+.nav-item-label {
+  flex: 1;
+  display: block;
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text-primary);
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+.nav-item--d0 > .nav-item-row .nav-item-label {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.nav-item-label:hover {
+  color: var(--color-accent-hover);
+}
+
+/* ── Chevron button ──────────────────────────────────────────────────── */
+.nav-chevron {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    transform var(--transition-base),
+    background var(--transition-fast);
+}
+
+.nav-chevron:hover {
+  color: var(--color-text-primary);
+  background: var(--glass-bg-hover);
+}
+
+/* Rotate chevron when expanded */
+.nav-item--expanded > .nav-item-row .nav-chevron {
+  transform: rotate(90deg);
+  color: var(--color-accent);
+}
+
+/* ── Sublist ─────────────────────────────────────────────────────────── */
+.nav-sublist {
+  display: none;
+  padding-left: var(--space-4);
+  margin-top: var(--space-1);
+}
+
+.nav-item--expanded > .nav-sublist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+
+  /* Slide-down animation */
+  animation: navSublistIn var(--transition-base) ease forwards;
+}
+
+@keyframes navSublistIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Nested item label — slightly dimmer */
+.nav-sublist .nav-item-label {
+  font-size: 0.97rem;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+.nav-sublist .nav-item-label:hover {
+  color: var(--color-accent-hover);
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────── */
+@media (max-width: 576px) {
+  .nav-panel {
+    width: 100vw;
+    padding-inline: var(--space-4);
+  }
+}

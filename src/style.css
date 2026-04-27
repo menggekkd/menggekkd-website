@@ -1,6 +1,6 @@
 /* ==========================================================================
    Global Stylesheet — menggekkd personal website
-   Import order matters: tokens → reset → type → layout → effects
+   Import order matters: tokens → reset → type → layout → effects → components
    ========================================================================== */
 
 @import './styles/variables.css';
@@ -8,3 +8,4 @@
 @import './styles/typography.css';
 @import './styles/layout.css';
 @import './styles/glassmorphism.css';
+@import './styles/navigation.css';

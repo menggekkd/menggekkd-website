@@ -101,3 +101,22 @@ hr,
     padding-inline: var(--space-3);
   }
 }
+
+/* ── Fixed parallax background ───────────────────────────────────────── */
+/* Add class="has-bg" to <body> and set --page-bg-image via inline style  */
+body.has-bg {
+  background-image: var(--page-bg-image, none);
+  background-attachment: fixed;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Utility: apply fixed-bg to any element (e.g. hero section) */
+.bg-fixed {
+  background-attachment: fixed;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+

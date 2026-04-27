@@ -18,9 +18,9 @@
   - 引入 `MiSans`（作为主要正文排版字体，可变字体 `font-weight: 100 900`）。
   - 引入 `JetBrains Mono`（用于代码块、数字或特殊元数据展示，可变字体）。
   - 配置 `Font Awesome 6.7.2` 图标库（CDN 引入 `index.html`）。
-- [ ] **Task 1.3: SEO 与爬虫管理**
-  - 配置 `sitemap.xml` 自动/手动生成脚本。
-  - 编写 `robots.txt`，并通过 Cloudflare 规则进行托管与路由管理。
+- [x] **Task 1.3: SEO 与爬虫管理**
+  - 创建 `public/sitemap.xml`（仅含主页 URL，域名按实际替换）。
+  - `robots.txt` 由 Cloudflare 边缘节点全权托管，本地不生成。
 - [x] **Task 1.4: 响应式全局 CSS 系统**
   - 定义 CSS 变量（色彩主题、毛玻璃背景参数 `backdrop-filter`、间距比例、圆角、z-index 层级、断点）。
   - 确立 PC Web 与移动端 Web 的流式布局基准（断点：576 / 768 / 1024 / 1280px）。
@@ -29,9 +29,11 @@
 
 ## 🧩 Phase 2: 核心组件开发 (Core UI Components)
 
-- [ ] **Task 2.1: 导航系统 (Navigation Overlay)**
-  - 设计全屏覆盖式导航窗口（独立于单页面的层级）。
-  - 实现递归生成的多层级手风琴/树状菜单（支持父级点击展开及直接跳转，支持无限嵌套，如 `Artworks ▼` -> `3D` / `Videos`）。
+- [x] **Task 2.1: 导航系统 (Navigation Overlay)**
+  - 数据源 `src/data/navigation.ts`：中英双语、无限嵌套 `NavItem` 结构，与 UI 彻底解耦。
+  - 组件 `src/components/Navigation.ts`：单例，递归渲染手风琴树，毛玻璃全屏左侧滑入面板。
+  - 暴露 `toggleNavigation()` / `openNavigation()` / `closeNavigation()` 三个模块 API。
+  - 样式 `src/styles/navigation.css`：chevron 旋转 + 子列表淡入动画，Escape 键关闭。
 - [ ] **Task 2.2: 模块化页眉 (Header)**
   - 默认状态：显示个人 Avatar、三个社交媒体 Icon、支持（Support）按钮、展开的导航链接。
   - 响应式状态：窗口宽度缩小至阈值时，导航链接折叠为“打开全屏导航”的汉堡/图标按钮。
