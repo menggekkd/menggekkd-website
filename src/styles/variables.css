@@ -8,13 +8,13 @@
   /* ── Color Palette ─────────────────────────────────────────────────── */
 
   /* Backgrounds — layered dark surfaces */
-  --color-bg-base:      #0d0d0f;   /* deepest layer: page background        */
-  --color-bg-surface:   #131316;   /* cards, panels                         */
-  --color-bg-elevated:  #1a1a1f;   /* hover states, tooltips                */
+  --color-bg-base:      #070707;   /* deepest layer: page background        */
+  --color-bg-surface:   #0f0f0f;   /* cards, panels                         */
+  --color-bg-elevated:  #141414;   /* hover states, tooltips                */
   --color-bg-overlay:   #07070a;   /* modal backdrops                       */
 
   /* Text */
-  --color-text-primary:   #f0f0f2; /* high-contrast body text               */
+  --color-text-primary:   #eeeeee; /* high-contrast body text               */
   --color-text-secondary: #a0a0ab; /* captions, meta, muted text            */
   --color-text-disabled:  #555560; /* placeholder / disabled                */
 
@@ -24,9 +24,9 @@
   --color-accent-subtle:  rgba(38, 105, 128, 0.15); /* tinted bg      */
 
   /* Semantic */
-  --color-danger:   #e05c6a;
-  --color-warning:  #e09c3c;
-  --color-success:  #4caf88;
+  --color-danger:   #aa3333;
+  --color-warning:  #bbbb44;
+  --color-success:  #409040;
 
   /* ── Divider ───────────────────────────────────────────────────────── */
   /* Only used for explicit <hr> separators — no random borders anywhere  */
