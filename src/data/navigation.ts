@@ -41,7 +41,7 @@ export const navItems: NavItem[] = [
   },
   {
     id: 'artworks',
-    label: { en: 'Artworks', zh: '作品集' },
+    label: { en: 'My Works', zh: '作品集' },
     href: '/artworks',
     children: [
       {
@@ -62,30 +62,19 @@ export const navItems: NavItem[] = [
     ],
   },
   {
+    id: 'assets',
+    label: { en: 'Assets', zh: '资产下载' },
+    href: '/assets',
+  },
+  {
     id: 'oc',
-    label: { en: 'Original Characters', zh: '原创角色' },
-    children: [
-      {
-        id: 'oc-cian',
-        label: { en: 'Cian', zh: 'Cian' },
-        href: '/oc/cian',
-      },
-      {
-        id: 'oc-vera',
-        label: { en: 'Vera', zh: 'Vera' },
-        href: '/oc/vera',
-      },
-    ],
+    label: { en: 'OCs', zh: '原创角色' },
+    href: '/oc',
   },
   {
     id: 'commission',
     label: { en: 'Commission', zh: '约稿' },
     href: '/commission',
-  },
-  {
-    id: 'assets',
-    label: { en: 'Assets', zh: '资产下载' },
-    href: '/assets',
   },
   {
     id: 'contact',
