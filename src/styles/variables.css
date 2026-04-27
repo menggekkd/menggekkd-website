@@ -77,7 +77,7 @@
   /* ── Layout ─────────────────────────────────────────────────────────── */
   --container-max:   1200px;
   --container-prose:  720px;  /* comfortable reading width                 */
-  --header-height:     64px;
+  --header-height:     72px;
   --footer-height:     80px;
 
   /* ── Breakpoints (for JS reference via CSS custom properties) ──────── */
