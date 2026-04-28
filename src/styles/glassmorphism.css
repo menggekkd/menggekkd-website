@@ -6,8 +6,8 @@
 /* ── Base glass card ──────────────────────────────────────────────────── */
 .glass {
   background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   border-radius: var(--radius-md);
   box-shadow: var(--glass-shadow);
   /* Rim highlight via box-shadow inset instead of border — no-line rule */
@@ -24,8 +24,8 @@
 /* ── Stronger glass (for modals / elevated panels) ───────────────────── */
 .glass-strong {
   background: var(--glass-bg-strong);
-  backdrop-filter: var(--glass-blur-heavy);
   -webkit-backdrop-filter: var(--glass-blur-heavy);
+  backdrop-filter: var(--glass-blur-heavy);
   border-radius: var(--radius-lg);
   box-shadow:
     0 16px 48px rgba(0, 0, 0, 0.6),
@@ -37,16 +37,16 @@
   position: fixed;
   inset: 0;
   background: rgba(7, 7, 10, 0.75);
-  backdrop-filter: var(--glass-blur-heavy);
   -webkit-backdrop-filter: var(--glass-blur-heavy);
+  backdrop-filter: var(--glass-blur-heavy);
   z-index: var(--z-overlay);
 }
 
 /* ── Accent-tinted glass (for highlighted cards) ──────────────────── */
 .glass-accent {
   background: var(--color-accent-subtle);
-  backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   border-radius: var(--radius-md);
   box-shadow:
     0 4px 24px rgba(38, 105, 128, 0.20),

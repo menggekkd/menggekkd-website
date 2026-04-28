@@ -13,8 +13,8 @@
 
   /* Glassmorphism: dark semi-transparent fill + heavy blur */
   background: rgba(8, 10, 13, 0.88);
-  backdrop-filter: var(--glass-blur-heavy);
   -webkit-backdrop-filter: var(--glass-blur-heavy);
+  backdrop-filter: var(--glass-blur-heavy);
 
   /* No border — pure glass block */
 

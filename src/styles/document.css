@@ -118,8 +118,8 @@
 .doc-toc {
   padding: var(--space-4);
   background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   border-radius: var(--radius-md);
   box-shadow: var(--glass-shadow);
 }
