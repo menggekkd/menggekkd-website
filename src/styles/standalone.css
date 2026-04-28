@@ -14,6 +14,11 @@ body.standalone-layout {
   text-align: center;
 }
 
+body.standalone-layout #app {
+  align-items: center;
+  justify-content: center;
+}
+
 .standalone-card {
   width: 100%;
   max-width: 480px;
