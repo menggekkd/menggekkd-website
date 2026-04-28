@@ -47,10 +47,10 @@ export const i18n: Record<Lang, I18nDict> = {
     header: {
       openNav:     'Open Navigation',
       support:     'Support Me',
-      supportHref: 'https://ko-fi.com/menggekkd', // ← replace with actual URL
+      supportHref: 'https://patreon.com/MengGe_KKD', // ← replace with actual URL
     },
     footer: {
-      copyrightName:  '© 2025 萌哥坑坑哒',
+      copyrightName:  '© 2026 萌哥坑坑哒',
       copyrightHref:  '/',
       separator:      '|',
       poweredBy:      'Powered by Cloudflare',
@@ -71,9 +71,9 @@ export const i18n: Record<Lang, I18nDict> = {
       ],
     },
     social: [
-      { id: 'twitter',  label: 'X / Twitter', icon: 'fa-brands fa-x-twitter', href: 'https://x.com/menggekkd'             },
-      { id: 'bilibili', label: 'Bilibili',    icon: 'fa-brands fa-bilibili',  href: 'https://space.bilibili.com/'         },
-      { id: 'pixiv',    label: 'Pixiv',       icon: 'fa-solid fa-paintbrush', href: 'https://www.pixiv.net/users/'        },
+      { id: 'twitter',  label: 'X / Twitter', icon: 'fa-brands fa-x-twitter', href: 'https://x.com/MengGekkd'             },
+      { id: 'bilibili', label: 'Bilibili',    icon: 'fa-brands fa-bilibili',  href: 'https://space.bilibili.com/110871903'         },
+      { id: 'pixiv',    label: 'Pixiv',       icon: 'fa-brands fa-pixiv', href: 'https://pixiv.net/users/70363431'        },
     ],
   },
 
@@ -81,17 +81,17 @@ export const i18n: Record<Lang, I18nDict> = {
     header: {
       openNav:     '打开导航',
       support:     '支持我',
-      supportHref: 'https://ko-fi.com/menggekkd',
+      supportHref: 'https://b23.tv/mCPYGcD',
     },
     footer: {
-      copyrightName:  '© 2025 萌哥坑坑哒',
+      copyrightName:  '© 2026 萌哥坑坑哒',
       copyrightHref:  '/',
       separator:      '|',
       poweredBy:      'Powered by Cloudflare',
       poweredByHref:  'https://www.cloudflare.com',
       openNav:        '菜单',
       quickLinks: [
-        { label: 'Home',    href: '/'        },
+        { label: '主页',    href: '/'        },
         { label: 'Empty_1', href: '/empty-1' },
         { label: 'Empty_2', href: '/empty-2' },
       ],
@@ -105,9 +105,9 @@ export const i18n: Record<Lang, I18nDict> = {
       ],
     },
     social: [
-      { id: 'twitter',  label: 'X / 推特', icon: 'fa-brands fa-x-twitter', href: 'https://x.com/menggekkd'      },
-      { id: 'bilibili', label: 'B站',      icon: 'fa-brands fa-bilibili',  href: 'https://space.bilibili.com/' },
-      { id: 'pixiv',    label: 'P站',      icon: 'fa-solid fa-paintbrush', href: 'https://www.pixiv.net/users/'},
+      { id: 'twitter',  label: 'X / 推特', icon: 'fa-brands fa-x-twitter', href: 'https://x.com/MengGekkd'      },
+      { id: 'bilibili', label: '哔哩哔哩', icon: 'fa-brands fa-bilibili',  href: 'https://space.bilibili.com/110871903' },
+      { id: 'pixiv',    label: 'Pixiv', icon: 'fa-brands fa-pixiv', href: 'https://pixiv.net/users/70363431'},
     ],
   },
 }
