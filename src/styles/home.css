@@ -35,7 +35,10 @@
   font-size: clamp(2.4rem, 6vw, 4rem);
   font-weight: 700;
   letter-spacing: -0.03em;
-  line-height: 1.1;
+  /* Generous line-height + padding prevent MiSans glyphs from being
+     clipped by background-clip: text at large sizes.               */
+  line-height: 1.3;
+  padding-bottom: 0.15em;
   background: linear-gradient(
     135deg,
     var(--color-text-primary) 40%,
