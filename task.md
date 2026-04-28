@@ -57,12 +57,12 @@
   - 内容：渐变大标题、副标题、主色 CTA 按钮 + Ghost 按钮，全部中对齐。
   - 视觉：背景渐变占位符，可替换为图片（`body.has-bg` + CSS 变量），支持 `background-attachment: fixed`。
   - 样式 `src/styles/home.css`：顶部距离开 Header 高度，统一居中对齐。
-- [ ] **Task 3.2: 独立文档页模板 (Document / README Style)**
+- [x] **Task 3.2: 独立文档页模板 (Document / README Style)**
   - 整体布局：上下双模块，由横向分割线隔开。
   - 上部模块：自定义大标题、摘要正文、Last Updated 日期。
   - 下部模块：Markdown 格式内容渲染区。
   - 侧边栏：右侧固定（Sticky）渲染目录结构（TOC），支持点击平滑滚动。
-- [ ] **Task 3.3: 自我介绍页 (About Page)**
+- [x] **Task 3.3: 自我介绍页 (About Page)**
   - 个人简介内容排版，包含跨页面跳转的超链接与按钮封装。
 - [ ] **Task 3.4: 联系页面 (Contact Page)**
   - 实现邮箱地址与 `mailto:` 的防爬虫机制（如使用 JS Base64 动态解码渲染，或要求用户交互后才生成 href）。
