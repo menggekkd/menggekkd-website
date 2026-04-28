@@ -44,7 +44,7 @@
   - 组件 `src/components/Footer.ts`：导航开关按钮、社交图标、版权文本、快捷文本链接。
   - 样式 `src/styles/footer.css`：毛玻璃底栏，三列布局，移动端垂直堆叠。
   - 暴露 `mountFooter()` / `hideFooter()` / `showFooter()` API。
-- [ ] **Task 2.4: 动态图片灯箱 (Lightbox)**
+- [x] **Task 2.4: 动态图片灯箱 (Lightbox)**
   - 全屏毛玻璃遮罩覆盖。
   - 功能：支持左右切换、图片缩放。
   - 布局：左下方设计可折叠的详情面板（标题、描述、日期等）。
@@ -71,16 +71,16 @@
 
 ## 🎨 Phase 4: 作品集系统 (Portfolio Page & CMS)
 
-- [ ] **Task 4.1: 图床与数据模块 (Data Layer)**
+- [x] **Task 4.1: 图床与数据模块 (Data Layer)**
   - 建立统一的图片数据结构（JSON）：包含 Image URL, 缩略图 URL, 标题, 描述, 比例, 日期等。
   - 建立嵌入式媒体数据结构（YouTube/Sketchfab iFrame 代码，长宽比等）。
-- [ ] **Task 4.2: 幻灯片箱模块 (Carousel)**
+- [x] **Task 4.2: 幻灯片箱模块 (Carousel)**
   - 实现横向滑动的精选作品模块，支持触屏滑动与按钮切换。
-- [ ] **Task 4.3: 瀑布流图片墙 (Pinterest-style Masonry)**
+- [x] **Task 4.3: 瀑布流图片墙 (Pinterest-style Masonry)**
   - 根据图片比例自动排列。
   - 响应式列数逻辑：最大 3 列 -> 视口缩小至阈值变为 2 列 -> 若仅剩 2 列时继续缩小视口，则触发整体容器宽度等比缩放。
   - CLS 优化策略：基于数据源中的长宽比，渲染图片前先使用占位符（Skeleton/透明块）撑开高度，防止加载导致的布局偏移重叠。
-- [ ] **Task 4.4: 嵌入式内容区 (Embeds Grid)**
+- [x] **Task 4.4: 嵌入式内容区 (Embeds Grid)**
   - 设计类似图床的独立数据源与渲染区域。
   - 响应式列数逻辑：最大 2 列 -> 视口缩小变为 1 列 -> 继续缩小则自适应容器宽度。
 
