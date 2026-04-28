@@ -51,11 +51,7 @@ const btnNo = document.createElement('button')
 btnNo.className = 'standalone-btn standalone-btn-secondary'
 btnNo.innerHTML = `<i class="fa-solid fa-xmark"></i> ${lang === 'zh' ? '否，返回' : 'No, go back'}`
 btnNo.addEventListener('click', () => {
-  if (window.history.length > 1) {
-    window.history.back()
-  } else {
-    window.location.href = '/'
-  }
+  window.location.href = '/'
 })
 
 if (targetURL) {
