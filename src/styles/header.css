@@ -217,6 +217,9 @@
 
 /* Support button */
 .header-support-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   padding: 6px var(--space-4);
   border-radius: var(--radius-full);
   background: var(--color-accent);
@@ -224,13 +227,10 @@
   font-size: 0.875rem;
   font-weight: 600;
   white-space: nowrap;
-  transition:
-    background var(--transition-fast),
-    transform var(--transition-fast);
+  transition: background var(--transition-fast);
 }
 .header-support-btn:hover {
   background: var(--color-accent-hover);
-  transform: translateY(-1px);
 }
 
 /* ── Responsive: collapse nav at ≤ 1024px ───────────────────────────── */

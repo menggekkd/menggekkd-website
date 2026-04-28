@@ -127,7 +127,8 @@ class SiteHeader {
     supportBtn.className = 'header-support-btn'
     supportBtn.target = '_blank'
     supportBtn.rel = 'noopener noreferrer'
-    supportBtn.textContent = dict.header.support
+    supportBtn.setAttribute('aria-label', dict.header.support)
+    supportBtn.innerHTML = `<i class="fa-solid fa-heart" aria-hidden="true"></i><span>${dict.header.support}</span>`
     right.appendChild(supportBtn)
 
     inner.append(avatarLink, nav, navToggle, right)
