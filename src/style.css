@@ -12,3 +12,10 @@
 @import './styles/header.css';
 @import './styles/footer.css';
 @import './styles/home.css';
+
+/* ── Portfolio (conditionally used by portfolio.ts) ──────────────────── */
+@import './styles/portfolio.css';
+@import './styles/carousel.css';
+@import './styles/masonry.css';
+@import './styles/embeds.css';
+@import './styles/lightbox.css';

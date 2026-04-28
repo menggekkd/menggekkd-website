@@ -1,0 +1,137 @@
+/* ==========================================================================
+   Masonry Gallery — CSS Columns + CLS-safe aspect-ratio placeholders
+   ========================================================================== */
+
+/* ── Section header ──────────────────────────────────────────────────── */
+.masonry-section {
+  padding-block: var(--space-7);
+}
+
+.masonry-section-title {
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-5);
+  letter-spacing: -0.02em;
+}
+
+/* ── Column container ────────────────────────────────────────────────── */
+.masonry-grid {
+  /* Default: 3 columns */
+  column-count: 3;
+  column-gap: var(--space-4);
+
+  /* Scale container when only 2 columns remain */
+  --masonry-min-col-width: 220px;
+}
+
+/* ── Individual item ─────────────────────────────────────────────────── */
+.masonry-item {
+  break-inside: avoid;
+  margin-bottom: var(--space-4);
+  position: relative;
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+/* ── Aspect-ratio placeholder (CLS prevention) ───────────────────────── */
+/* The wrapper uses the artwork's aspectRatio CSS var to reserve space     */
+.masonry-item-inner {
+  position: relative;
+  width: 100%;
+  /* aspect-ratio is set inline via style="aspect-ratio: X" */
+  background: var(--color-bg-surface);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: block;
+}
+
+/* Skeleton shimmer while image loads */
+.masonry-item-inner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.04) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: masonry-shimmer 1.6s ease-in-out infinite;
+  z-index: 1;
+}
+
+/* Remove shimmer once image is loaded */
+.masonry-item-inner.is-loaded::before {
+  display: none;
+}
+
+@keyframes masonry-shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+/* ── Actual image ────────────────────────────────────────────────────── */
+.masonry-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transition: opacity var(--transition-base);
+  z-index: 2;
+}
+
+.masonry-img.is-loaded {
+  opacity: 1;
+}
+
+/* ── Hover overlay ───────────────────────────────────────────────────── */
+.masonry-item-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 5, 8, 0.55);
+  display: flex;
+  align-items: flex-end;
+  padding: var(--space-3);
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+  z-index: 3;
+}
+
+.masonry-item:hover .masonry-item-overlay {
+  opacity: 1;
+}
+
+.masonry-item-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  line-height: 1.3;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+}
+
+/* ── Responsive: 3 → 2 columns at 768px ─────────────────────────────── */
+@media (max-width: 768px) {
+  .masonry-grid {
+    column-count: 2;
+  }
+}
+
+/* ── Below 480px: scale the 2-column grid instead of going to 1 column ─ */
+/* Achieved by constraining the container to a scaled-down width           */
+@media (max-width: 480px) {
+  .masonry-grid {
+    column-count: 2;
+    /* Slightly tighter gap on small screens */
+    column-gap: var(--space-2);
+  }
+
+  .masonry-item {
+    margin-bottom: var(--space-2);
+  }
+}
