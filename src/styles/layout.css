@@ -10,8 +10,12 @@ body {
   min-height: 100vh;
   background-color: var(--color-bg-base);
   color: var(--color-text-primary);
-  overflow-x: hidden;
+  /* clip: blocks horizontal overflow without creating a new scroll container.
+     Unlike overflow-x: hidden, this does NOT break position: sticky on
+     any descendant element. */
+  overflow-x: clip;
 }
+
 
 /* ── Page wrapper ────────────────────────────────────────────────────── */
 #app {

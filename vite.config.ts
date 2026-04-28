@@ -7,7 +7,9 @@ export default defineConfig({
       input: {
         main:      resolve(__dirname, 'index.html'),
         portfolio: resolve(__dirname, 'portfolio.html'),
+        document:  resolve(__dirname, 'document.html'),
       },
+
     },
   },
 })

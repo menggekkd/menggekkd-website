@@ -1,0 +1,331 @@
+/* ==========================================================================
+   Document Page — Layout & Markdown Body Styles
+   Namespace: .doc-*, .markdown-body
+   ========================================================================== */
+
+/* ── Page wrapper ────────────────────────────────────────────────────── */
+.doc-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--header-height);
+  min-height: 100vh;
+}
+
+/* ── Centering shell ─────────────────────────────────────────────────── */
+.doc-shell {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--space-5);
+  padding-bottom: var(--space-9);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   SECTION 1 — IDocumentMeta (full-width, no background)
+   ══════════════════════════════════════════════════════════════════════ */
+.doc-meta-section {
+  padding-top: var(--space-7);
+  padding-bottom: var(--space-6);
+  /* intentionally no background — text sits on the page bg */
+}
+
+.doc-title {
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  padding-bottom: 4px; /* prevent MiSans descender clipping */
+  background: linear-gradient(
+    135deg,
+    var(--color-text-primary) 40%,
+    var(--color-accent-hover) 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: var(--space-4);
+}
+
+.doc-summary {
+  font-size: 1rem;
+  color: var(--color-text-secondary);
+  line-height: 1.7;
+  max-width: 72ch;
+  margin-bottom: var(--space-4);
+}
+
+.doc-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.78rem;
+  color: var(--color-text-disabled);
+  font-family: var(--font-mono);
+}
+
+.doc-meta-label {
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   SECTION DIVIDER
+   ══════════════════════════════════════════════════════════════════════ */
+.doc-section-divider {
+  width: 100%;
+  height: 1px;
+  background: var(--color-divider);
+  /* Acts as the sticky top anchor for the TOC */
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   SECTION 2 — Content row: Markdown (left) + TOC (right)
+   ══════════════════════════════════════════════════════════════════════ */
+.doc-content-row {
+  display: grid;
+  grid-template-columns: 1fr 260px;
+  gap: var(--space-7);
+  align-items: start;
+  padding-top: var(--space-6);
+}
+
+/* ── Markdown column (no background) ─────────────────────────────────── */
+.doc-main {
+  min-width: 0;
+}
+
+/* ── Sidebar column ──────────────────────────────────────────────────── */
+/*
+ * position: sticky keeps the TOC panel between the header and the footer.
+ *   - top:        just below the header (= sticky trigger point)
+ *   - max-height: viewport minus header & bottom breathing room
+ *   - The natural bottom of .doc-content-row acts as the bottom anchor,
+ *     so the panel never overlaps the footer.
+ */
+.doc-sidebar {
+  position: sticky;
+  top: calc(var(--header-height) + var(--space-5));
+  max-height: calc(100vh - var(--header-height) - var(--space-5) - var(--space-6));
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   DocumentTOC panel (glass background retained)
+   ══════════════════════════════════════════════════════════════════════ */
+.doc-toc {
+  padding: var(--space-4);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-radius: var(--radius-md);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-border);
+}
+
+.doc-toc-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-disabled);
+  margin-bottom: var(--space-3);
+}
+
+.doc-toc-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.doc-toc-item { line-height: 1.4; }
+.doc-toc-h2   { padding-left: 10px; }
+.doc-toc-h3   { padding-left: 20px; }
+
+.doc-toc-link {
+  display: block;
+  padding: 4px 6px;
+  font-size: 0.8rem;
+  color: var(--color-text-disabled);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  transition: color var(--transition-fast), background var(--transition-fast);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.doc-toc-link:hover {
+  color: var(--color-text-primary);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.doc-toc-link.active {
+  color: var(--color-accent-hover);
+  background: rgba(38, 105, 128, 0.14);
+  font-weight: 600;
+}
+
+.doc-toc-empty {
+  font-size: 0.8rem;
+  color: var(--color-text-disabled);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Markdown body typography (no wrapping card background)
+   ══════════════════════════════════════════════════════════════════════ */
+.markdown-body {
+  font-size: 0.97rem;
+  line-height: 1.78;
+  color: var(--color-text-secondary);
+}
+
+.markdown-body > * + * {
+  margin-top: var(--space-4);
+}
+
+/* Headings */
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4 {
+  font-weight: 700;
+  color: var(--color-text-primary);
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  /* Offset for sticky header so anchor doesn't hide under it */
+  scroll-margin-top: calc(var(--header-height) + 24px);
+}
+
+.markdown-body h1 { font-size: 1.55rem; margin-top: var(--space-7); }
+.markdown-body h2 { font-size: 1.25rem; margin-top: var(--space-6); }
+.markdown-body h3 { font-size: 1.05rem; margin-top: var(--space-5); }
+.markdown-body h4 { font-size: 0.95rem; }
+
+.markdown-body h1:first-child,
+.markdown-body h2:first-child,
+.markdown-body h3:first-child {
+  margin-top: 0;
+}
+
+/* Inline code */
+.markdown-body code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: rgba(255, 255, 255, 0.07);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--color-text-primary);
+}
+
+/* Code blocks */
+.markdown-body pre {
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-5);
+  overflow-x: auto;
+  font-size: 0.85rem;
+  line-height: 1.65;
+}
+
+.markdown-body pre code {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  color: #d4d4d4;
+}
+
+/* Blockquote — accent left bar via box-shadow (no border rule) */
+.markdown-body blockquote {
+  padding: var(--space-3) var(--space-5);
+  box-shadow: inset 3px 0 0 var(--color-accent);
+  background: rgba(38, 105, 128, 0.08);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+.markdown-body blockquote p { margin-top: 0; }
+
+/* Links */
+.markdown-body a {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color var(--transition-fast);
+}
+
+.markdown-body a:hover { color: var(--color-text-primary); }
+
+/* Lists */
+.markdown-body ul,
+.markdown-body ol {
+  padding-left: var(--space-5);
+}
+
+.markdown-body li + li { margin-top: var(--space-2); }
+
+/* HR */
+.markdown-body hr {
+  height: 1px;
+  background: var(--color-divider);
+  margin-block: var(--space-6);
+}
+
+/* Images */
+.markdown-body img {
+  max-width: 100%;
+  border-radius: var(--radius-md);
+  display: block;
+}
+
+/* Tables */
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.markdown-body th {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--color-text-primary);
+  font-weight: 600;
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+}
+
+.markdown-body td {
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-secondary);
+}
+
+.markdown-body tr:nth-child(even) td {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Responsive
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ≤ 1024 px: collapse to single column, hide TOC */
+@media (max-width: 1024px) {
+  .doc-content-row {
+    grid-template-columns: 1fr;
+  }
+  .doc-sidebar { display: none; }
+}
+
+@media (max-width: 768px) {
+  .doc-shell { padding-inline: var(--space-4); }
+}
+
+@media (max-width: 480px) {
+  .doc-shell  { padding-inline: var(--space-3); }
+  .doc-title  { font-size: 1.5rem; }
+}
