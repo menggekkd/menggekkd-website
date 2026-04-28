@@ -62,3 +62,78 @@
     padding-inline: var(--space-3);
   }
 }
+
+/* ── Work Process section ────────────────────────────────────────────── */
+.process-section {
+  padding-block: var(--space-7);
+}
+
+.process-section-title {
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  font-weight: 700;
+  color: var(--color-text-primary);
+  letter-spacing: -0.02em;
+  margin-bottom: var(--space-5);
+}
+
+/* 2-column responsive grid */
+.process-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-5);
+}
+
+@media (max-width: 768px) {
+  .process-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Card — reuse embed-card visual; .embed-card class already handles bg/radius */
+.process-card {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Override embed-card-body to be a horizontal flex row */
+.process-card-body {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+}
+
+/* Text block (title + desc) */
+.process-card-text {
+  flex: 1;
+  min-width: 0;     /* allow text to shrink / ellipsis */
+}
+
+/* Open-in-lightbox button — right side, vertically centered with text block */
+.process-open-btn {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.process-open-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--color-text-primary);
+}
+
+/* Host element: WorkProcessView fills 100% of this 16:9 container */
+.process-host {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  /* border-radius inherited from parent .embed-card (overflow: hidden) */
+  background: var(--color-bg-surface);
+}

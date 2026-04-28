@@ -1,0 +1,134 @@
+/* ==========================================================================
+   Work Process View — Scoped Styles (.embed-work-process / .ewp-*)
+   ========================================================================== */
+
+.embed-work-process {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+/* ── Image layers ─────────────────────────────────────────────────────── */
+.ewp-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  will-change: opacity;
+}
+
+.ewp-layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ── Stage label (top-right) ─────────────────────────────────────────── */
+.ewp-label {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  background: rgba(15, 15, 15, 0.67);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: #eeeeee;
+  font-size: 1.1rem;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 8px;
+  z-index: 20;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.embed-work-process:hover .ewp-label,
+.embed-work-process.ewp-is-dragging .ewp-label {
+  opacity: 1;
+}
+
+/* ── Icon badge (top-left) ───────────────────────────────────────────── */
+.ewp-icon {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  width: 44px;
+  height: 44px;
+  background: rgba(15, 15, 15, 0.67);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  opacity: 0.5;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.embed-work-process:hover .ewp-icon {
+  opacity: 1;
+}
+
+/* ── Slider track (gradient = fill + unfill, no child element needed) ── */
+/*    JS sets backgroundPosition: `${100 - value}% 0`                     */
+.ewp-track {
+  position: absolute;
+  bottom: 20px;
+  left: 12px;
+  right: 12px;
+  width: calc(100% - 24px);
+  height: 10px;
+  z-index: 10;
+  cursor: pointer;
+  border-radius: 5px;
+  outline: none;
+  opacity: 0.5;
+  transition: opacity 0.3s ease;
+  /* Gradient: left=light(filled) / right=dark(unfilled), 200% wide */
+  background: linear-gradient(
+    to right,
+    #eeeeee 50%,
+    #151515 50%
+  );
+  background-size: 200% 100%;
+  background-position: 100% 0; /* default: no fill */
+}
+
+.embed-work-process:hover .ewp-track,
+.embed-work-process.ewp-is-dragging .ewp-track {
+  opacity: 1;
+}
+
+/* ── Drag thumb ──────────────────────────────────────────────────────── */
+.ewp-thumb {
+  position: absolute;
+  top: 50%;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-color: #0f0f0f;
+  /* Double-arrow SVG icon (matches original repo) */
+  background-image: url("data:image/svg+xml,%3Csvg%20width%3D%22444%22%20height%3D%22220%22%20viewBox%3D%220%200%20444%20220%22%20fill%3D%22none%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20d%3D%22M32.7158%20142.579C14.311%20131.888%205.1086%20126.542%202.02031%20119.563C-0.673435%20113.476%20-0.673435%20106.524%202.02031%20100.437C5.1086%2093.4577%2014.311%2088.1121%2032.7158%2077.4207L139.626%2015.3165C158.031%204.62517%20167.234%20-0.720489%20174.785%200.0780597C181.371%200.774588%20187.355%204.25037%20191.248%209.64128C195.711%2015.8218%20195.711%2026.5131%20195.711%2047.8958V172.104C195.711%20193.487%20195.711%20204.178%20191.248%20210.359C187.355%20215.75%20181.371%20219.225%20174.785%20219.922C167.234%20220.72%20158.031%20215.375%20139.626%20204.684L32.7158%20142.579Z%22%20fill%3D%22%23EEEEEE%22/%3E%3Cpath%20d%3D%22M411.284%20142.579C429.689%20131.888%20438.891%20126.542%20441.98%20119.563C444.673%20113.476%20444.673%20106.524%20441.98%20100.437C438.891%2093.4577%20429.689%2088.1121%20411.284%2077.4207L304.374%2015.3165C285.969%204.62517%20276.766%20-0.720489%20269.215%200.0780597C262.629%200.774588%20256.645%204.25037%20252.752%209.64128C248.289%2015.8218%20248.289%2026.5131%20248.289%2047.8958V172.104C248.289%20193.487%20248.289%20204.178%20252.752%20210.359C256.645%20215.75%20262.629%20219.225%20269.215%20219.922C276.766%20220.72%20285.969%20215.375%20304.374%20204.684L411.284%20142.579Z%22%20fill%3D%22%23EEEEEE%22/%3E%3C/svg%3E");
+  background-size: 16px 10px;
+  background-repeat: no-repeat;
+  background-position: center;
+  box-shadow: 0 2px 6px rgba(15, 15, 15, 0.67);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  pointer-events: none; /* track handles events */
+  transition: transform 0.15s ease;
+}
+
+.embed-work-process.ewp-is-dragging .ewp-thumb {
+  transform: translate(-50%, -50%) scale(1.15);
+}
