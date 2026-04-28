@@ -200,14 +200,14 @@
 }
 
 .header-social-link {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-sm);
   color: var(--color-text-secondary);
-  font-size: 0.95rem;
+  font-size: 1.1rem;
   transition: color var(--transition-fast), background var(--transition-fast);
 }
 .header-social-link:hover {

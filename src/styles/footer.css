@@ -70,7 +70,7 @@
   justify-content: center;
   border-radius: var(--radius-sm);
   color: var(--color-text-secondary);
-  font-size: 0.95rem;
+  font-size: 1.1rem;
   transition: color var(--transition-fast), background var(--transition-fast);
 }
 .footer-social-link:hover {
