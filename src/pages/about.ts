@@ -163,10 +163,11 @@ const software2D = [
 
 const software3D = [
   { image: '/assets/icons/blender.jpg',           label: 'Blender' },
-  { image: '/assets/icons/unreal.jpg',            label: 'Unreal Engine' },
   { image: '/assets/icons/zbrush.jpg',            label: 'ZBrush' },
-  { image: '/assets/icons/3dsmax.jpg',            label: '3ds Max' },
   { image: '/assets/icons/substance-painter.jpg', label: 'Substance Painter' },
+  { image: '/assets/icons/unreal.jpg',            label: 'Unreal Engine' },
+  { image: '/assets/icons/unity.jpg',             label: 'Unity' },
+  { image: '/assets/icons/3dsmax.jpg',            label: '3ds Max' },
 ]
 
 const softwareOther = [
@@ -176,7 +177,7 @@ const softwareOther = [
 
 intro.appendChild(makeTagGroup(lang === 'zh' ? '2D 软件' : '2D SOFTWARE', software2D))
 intro.appendChild(makeTagGroup(lang === 'zh' ? '3D 软件' : '3D SOFTWARE', software3D))
-intro.appendChild(makeTagGroup(lang === 'zh' ? '视频动画' : 'VIDEO & ANIMATION', softwareOther))
+intro.appendChild(makeTagGroup(lang === 'zh' ? '视频 & 动画' : 'VIDEO & ANIMATION', softwareOther))
 
 // ── Social media icon buttons (Customizable for hero section) ─────────────────
 const heroSocialLinks = [
