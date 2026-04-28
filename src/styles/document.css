@@ -121,9 +121,7 @@
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   border-radius: var(--radius-md);
-  box-shadow:
-    var(--glass-shadow),
-    inset 0 1px 0 var(--glass-border);
+  box-shadow: var(--glass-shadow);
 }
 
 .doc-toc-label {
