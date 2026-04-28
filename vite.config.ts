@@ -10,6 +10,9 @@ export default defineConfig({
         document:  resolve(__dirname, 'document.html'),
         about:     resolve(__dirname, 'about.html'),
         contact:   resolve(__dirname, 'contact.html'),
+        '404':     resolve(__dirname, '404.html'),
+        redirect:  resolve(__dirname, 'redirect.html'),
+        'age-gate': resolve(__dirname, 'age-gate.html'),
       },
 
     },

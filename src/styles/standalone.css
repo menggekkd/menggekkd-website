@@ -1,0 +1,156 @@
+/* ==========================================================================
+   Standalone Page Styles (404, Redirect, Age Gate)
+   These pages do NOT use the global Header or Footer.
+   ========================================================================== */
+
+body.standalone-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  margin: 0;
+  padding: var(--space-5);
+  background: var(--color-bg-base);
+  text-align: center;
+}
+
+.standalone-card {
+  width: 100%;
+  max-width: 480px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6) var(--space-5);
+  box-shadow: var(--glass-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  animation: fade-in 0.4s ease-out forwards;
+}
+
+.standalone-icon {
+  font-size: 3rem;
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-2);
+}
+
+.standalone-title {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 800;
+  color: var(--color-text-primary);
+  line-height: 1.2;
+}
+
+.standalone-desc {
+  font-size: 1rem;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+.standalone-countdown {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  color: var(--color-accent-hover);
+  background: var(--color-bg-elevated);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  margin-top: var(--space-2);
+}
+
+.standalone-actions {
+  display: flex;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  width: 100%;
+}
+
+.standalone-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 12px 24px;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 1rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  border: none;
+  font-family: inherit;
+}
+
+.standalone-btn-primary {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.standalone-btn-primary:hover {
+  background: var(--color-accent-hover);
+  transform: translateY(-2px);
+}
+
+.standalone-btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--color-text-primary);
+}
+
+.standalone-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* Red warning theme for Redirect page */
+.standalone-theme-warning .standalone-card {
+  background: rgba(170, 51, 51, 0.08); /* --color-danger */
+  border: 1px solid rgba(170, 51, 51, 0.3);
+}
+
+.standalone-theme-warning .standalone-icon {
+  color: var(--color-danger);
+}
+
+.standalone-theme-warning .standalone-title {
+  color: var(--color-danger);
+}
+
+/* Age Gate Form */
+.age-gate-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  margin-top: var(--space-2);
+}
+
+.age-gate-inputs {
+  display: flex;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.age-gate-select {
+  flex: 1;
+  background: var(--color-bg-elevated);
+  color: var(--color-text-primary);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  font-family: inherit;
+  font-size: 1rem;
+  transition: border-color var(--transition-fast);
+  cursor: pointer;
+  appearance: auto; /* Allow native dropdown arrow */
+  -webkit-appearance: auto;
+}
+
+.age-gate-select:focus {
+  border-color: var(--color-accent);
+}
+
+.age-gate-select option {
+  background: var(--color-bg-base);
+  color: var(--color-text-primary);
+}

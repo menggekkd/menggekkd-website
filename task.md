@@ -88,15 +88,15 @@
 
 ## 🚧 Phase 5: 实用工具页与网关 (Utility & Gateway Pages)
 
-- [ ] **Task 5.1: 404 Not Found 页面**
+- [x] **Task 5.1: 404 Not Found 页面**
   - 隐藏 Header & Footer。
   - 居中展示：自定义配图、404 标题、简短说明。
   - 功能：5秒倒计时文本提示并自动 Redirect 至主页；提供手动“返回主页”按钮。
-- [ ] **Task 5.2: 外部链接跳转确认页 (External Redirect Warning)**
+- [x] **Task 5.2: 外部链接跳转确认页 (External Redirect Warning)**
   - 隐藏标准 Header/Footer，替换为矮尺寸红色背景、深色块区块，白字显示 `WARNING`。
   - 居中展示：自定义配图、跳转警告标题与正文（提示即将离开本站）。
   - 功能：提供“是”（执行跳转）与“否”（执行 `history.back()`）的按钮。
-- [ ] **Task 5.3: 限制级内容网关 (NSFW Age Gate)**
+- [x] **Task 5.3: 限制级内容网关 (NSFW Age Gate)**
   - 界面输入：出生日期表单选择（仅客户端 JS 验证，绝对不提交或存储）。
   - 逻辑：
     - 计算满 18 岁 -> 允许放行跳转目标页面（可写入 Session Storage 避免重复验证）。
