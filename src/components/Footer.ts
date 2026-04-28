@@ -1,6 +1,11 @@
 /**
  * Footer Component — Bottom bar
  * ─────────────────────────────────────────────────────────────────────────────
+ * Layout (3 rows):
+ *   Row 1: [nav toggle]  ←left      right→  [social icons]
+ *   Row 2:              [copyright — centered]
+ *   Row 3: [quick links — left-aligned]
+ *
  * Reads all text from i18n.ts.
  *
  * Public API:
@@ -30,16 +35,18 @@ class SiteFooter {
     const inner = document.createElement('div')
     inner.className = 'footer-inner'
 
-    // ── Left: nav toggle + social icons ─────────────────────────────────
-    const left = document.createElement('div')
-    left.className = 'footer-left'
+    // ── Row 1: nav toggle (left) + social icons (right) ──────────────────
+    const row1 = document.createElement('div')
+    row1.className = 'footer-row footer-row--top'
 
     const navToggle = document.createElement('button')
     navToggle.className = 'footer-nav-toggle'
     navToggle.setAttribute('aria-label', dict.footer.openNav)
     navToggle.innerHTML = '<i class="fa-solid fa-bars"></i>'
     navToggle.addEventListener('click', toggleNavigation)
-    left.appendChild(navToggle)
+
+    const socials = document.createElement('div')
+    socials.className = 'footer-socials'
 
     dict.social.forEach(s => {
       const a = document.createElement('a')
@@ -49,30 +56,33 @@ class SiteFooter {
       a.rel = 'noopener noreferrer'
       a.setAttribute('aria-label', s.label)
       a.innerHTML = `<i class="${s.icon}"></i>`
-      left.appendChild(a)
+      socials.appendChild(a)
     })
 
-    // ── Center: copyright ────────────────────────────────────────────────
-    const center = document.createElement('div')
-    center.className = 'footer-center'
+    row1.append(navToggle, socials)
+
+    // ── Row 2: copyright (centered) ───────────────────────────────────────
+    const row2 = document.createElement('div')
+    row2.className = 'footer-row footer-row--copy'
+
     const copy = document.createElement('span')
     copy.className = 'footer-copyright'
     copy.textContent = dict.footer.copyright
-    center.appendChild(copy)
+    row2.appendChild(copy)
 
-    // ── Right: quick text links ──────────────────────────────────────────
-    const right = document.createElement('div')
-    right.className = 'footer-right'
+    // ── Row 3: quick links (left-aligned) ────────────────────────────────
+    const row3 = document.createElement('div')
+    row3.className = 'footer-row footer-row--links'
 
     dict.footer.quickLinks.forEach(link => {
       const a = document.createElement('a')
       a.href = link.href
       a.className = 'footer-link'
       a.textContent = link.label
-      right.appendChild(a)
+      row3.appendChild(a)
     })
 
-    inner.append(left, center, right)
+    inner.append(row1, row2, row3)
     footer.appendChild(inner)
     return footer
   }

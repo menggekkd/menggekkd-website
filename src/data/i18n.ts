@@ -49,9 +49,9 @@ export const i18n: Record<Lang, I18nDict> = {
       copyright: '© 2025 萌哥坑坑哒 | Powered by Cloudflare',
       openNav:   'Menu',
       quickLinks: [
-        { label: 'About',      href: '/about'      },
-        { label: 'Commission', href: '/commission' },
-        { label: 'Contact',    href: '/contact'    },
+        { label: 'Home',    href: '/'        },
+        { label: 'Empty_1', href: '/empty-1' },
+        { label: 'Empty_2', href: '/empty-2' },
       ],
     },
     home: {
@@ -79,9 +79,9 @@ export const i18n: Record<Lang, I18nDict> = {
       copyright: '© 2025 萌哥坑坑哒 | Powered by Cloudflare',
       openNav:   '菜单',
       quickLinks: [
-        { label: '关于我', href: '/about'      },
-        { label: '约稿',   href: '/commission' },
-        { label: '联系',   href: '/contact'    },
+        { label: 'Home',    href: '/'        },
+        { label: 'Empty_1', href: '/empty-1' },
+        { label: 'Empty_2', href: '/empty-2' },
       ],
     },
     home: {

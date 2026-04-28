@@ -1,5 +1,9 @@
 /* ==========================================================================
-   Footer Styles — bottom bar, glassmorphism, no borders
+   Footer Styles — 3-row layout, glassmorphism, no borders
+   ==========================================================================
+   Row 1: nav toggle (left) ─────────────── social icons (right)
+   Row 2:              copyright (centered)
+   Row 3: quick links (left-aligned)
    ========================================================================== */
 
 .site-footer {
@@ -11,22 +15,34 @@
   box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.25);
 }
 
-/* ── Inner layout ────────────────────────────────────────────────────── */
+/* ── Inner container ─────────────────────────────────────────────────── */
 .footer-inner {
   max-width: var(--container-max);
   margin-inline: auto;
-  padding: var(--space-5) var(--space-5);
+  padding-top: var(--space-5);
+  padding-bottom: var(--space-7);
+  padding-inline: var(--space-5);
   display: flex;
-  align-items: center;
-  gap: var(--space-5);
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
-/* ── Left: nav toggle + socials ──────────────────────────────────────── */
-.footer-left {
+/* ── Shared row base ─────────────────────────────────────────────────── */
+.footer-row {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  width: 100%;
+}
+
+/* ── Row 1: nav toggle + socials ─────────────────────────────────────── */
+.footer-row--top {
+  justify-content: space-between;
+}
+
+.footer-socials {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .footer-nav-toggle {
@@ -62,10 +78,9 @@
   background: var(--glass-bg);
 }
 
-/* ── Center: copyright ───────────────────────────────────────────────── */
-.footer-center {
-  flex: 1;
-  text-align: center;
+/* ── Row 2: copyright ────────────────────────────────────────────────── */
+.footer-row--copy {
+  justify-content: center;
 }
 
 .footer-copyright {
@@ -75,11 +90,11 @@
   letter-spacing: 0.02em;
 }
 
-/* ── Right: quick links ──────────────────────────────────────────────── */
-.footer-right {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+/* ── Row 3: quick links ──────────────────────────────────────────────── */
+.footer-row--links {
+  justify-content: flex-start;
+  gap: var(--space-1);
+  flex-wrap: wrap;
 }
 
 .footer-link {
@@ -97,10 +112,17 @@
 /* ── Responsive ──────────────────────────────────────────────────────── */
 @media (max-width: 768px) {
   .footer-inner {
-    flex-direction: column;
     gap: var(--space-4);
-    text-align: center;
+    padding-top: var(--space-5);
+    padding-bottom: var(--space-7);
+    padding-inline: var(--space-4);
   }
-  .footer-center { order: -1; }  /* copyright on top on mobile */
-  .footer-right  { flex-wrap: wrap; justify-content: center; }
+
+  .footer-row--copy {
+    order: -1; /* copyright on top on mobile */
+  }
+
+  .footer-row--links {
+    justify-content: flex-start;
+  }
 }
