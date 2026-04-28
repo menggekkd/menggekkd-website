@@ -63,8 +63,8 @@ export const i18n: Record<Lang, I18nDict> = {
       ],
     },
     home: {
-      title:    "Hi, I'm MenggeKKD",
-      subtitle: 'Artist · 3D Modeler · Content Creator',
+      title:    "MengGe's website",
+      subtitle: 'This is MengGe’s site, Welcome!',
       cta: [
         { label: 'View My Works', href: '/artworks', variant: 'primary' },
         { label: 'About Me',      href: '/about',    variant: 'ghost'   },
@@ -97,8 +97,8 @@ export const i18n: Record<Lang, I18nDict> = {
       ],
     },
     home: {
-      title:    '你好，我是萌哥坑坑哒',
-      subtitle: '画师 · 3D 建模师 · 内容创作者',
+      title:    '萌哥坑坑哒的网站',
+      subtitle: '这里是萌哥的网站，欢迎你来！',
       cta: [
         { label: '查看作品', href: '/artworks', variant: 'primary' },
         { label: '关于我',   href: '/about',    variant: 'ghost'   },
