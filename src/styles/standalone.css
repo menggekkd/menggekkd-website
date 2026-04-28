@@ -90,7 +90,7 @@ body.standalone-layout #app {
 
 .standalone-btn-primary {
   background: var(--color-accent);
-  color: #fff;
+  color: #eee;
 }
 
 .standalone-btn-primary:hover {
@@ -108,16 +108,15 @@ body.standalone-layout #app {
 
 /* Red warning theme for Redirect page */
 .standalone-theme-warning .standalone-card {
-  background: rgba(170, 51, 51, 0.08); /* --color-danger */
-  border: 1px solid rgba(170, 51, 51, 0.3);
+  background: rgba(154, 154, 48, 0.15); /* --color-warning */
 }
 
 .standalone-theme-warning .standalone-icon {
-  color: var(--color-danger);
+  color: var(--color-warning);
 }
 
 .standalone-theme-warning .standalone-title {
-  color: var(--color-danger);
+  color: var(--color-warning);
 }
 
 /* Age Gate Form */
