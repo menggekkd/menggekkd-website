@@ -5,7 +5,10 @@ import '../styles/pages.css'
 import { mountHeader } from '../components/Header.ts'
 import { mountFooter } from '../components/Footer.ts'
 import { mountMasonryGallery } from '../components/MasonryGallery.ts'
+import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
 import { currentLang } from '../data/i18n.ts'
+
+setupExternalLinkInterceptor()
 import { artworks } from '../data/artworks.ts'
 
 const lang = currentLang

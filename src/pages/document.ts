@@ -5,8 +5,11 @@ import '../styles/document.css'
 import { mountHeader } from '../components/Header.ts'
 import { mountFooter } from '../components/Footer.ts'
 import { DocumentTOC } from '../components/DocumentTOC.ts'
+import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
 import type { IDocumentData } from '../data/document.ts'
 import { sampleDocument } from '../data/document.ts'
+
+setupExternalLinkInterceptor()
 
 /**
  * Initialise the document page.

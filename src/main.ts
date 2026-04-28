@@ -2,6 +2,9 @@
 import './style.css'
 import { mountHeader } from './components/Header.ts'
 import { mountFooter } from './components/Footer.ts'
+import { setupExternalLinkInterceptor } from './utils/interceptor.ts'
+
+setupExternalLinkInterceptor()
 import { i18n, currentLang } from './data/i18n.ts'
 
 // ── Mount global shell components ────────────────────────────────────────────

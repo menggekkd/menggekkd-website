@@ -83,7 +83,7 @@ body.standalone-layout #app {
   font-size: 1rem;
   text-decoration: none;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background var(--transition-fast);
   border: none;
   font-family: inherit;
 }
@@ -95,7 +95,6 @@ body.standalone-layout #app {
 
 .standalone-btn-primary:hover {
   background: var(--color-accent-hover);
-  transform: translateY(-2px);
 }
 
 .standalone-btn-secondary {

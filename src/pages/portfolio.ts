@@ -8,10 +8,13 @@ import { mountMasonryGallery } from '../components/MasonryGallery.ts'
 import { mountEmbedsGrid } from '../components/EmbedsGrid.ts'
 import { WorkProcessView } from '../components/WorkProcessView.ts'
 import { openLightbox } from '../components/Lightbox.ts'
+import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
 import type { Artwork } from '../data/artworks.ts'
 import { artworks } from '../data/artworks.ts'
 import { embeds } from '../data/embeds.ts'
 import { currentLang } from '../data/i18n.ts'
+
+setupExternalLinkInterceptor()
 import type { IProcessLayer } from '../components/WorkProcessView.ts'
 
 // ── Mount global shell ────────────────────────────────────────────────────────

@@ -28,6 +28,9 @@ import '../styles/pages.css'
 import { mountHeader } from '../components/Header.ts'
 import { mountFooter } from '../components/Footer.ts'
 import { currentLang } from '../data/i18n.ts'
+import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
+
+setupExternalLinkInterceptor()
 
 // ══════════════════════════════════════════════════════════════════════════════
 // SecureContact — email anti-scraping utility
@@ -242,12 +245,9 @@ const socialLinks: Array<{ icon: string; label: string; url: string; handle: str
 socialLinks.forEach(({ icon, label, url, handle }) => {
   const row = makeMethod(icon, label, handle)
   // Make the whole row a link
-  const link = document.createElement('a')
-  link.href = url
-  link.target = '_blank'
-  link.rel = 'noopener noreferrer'
-  link.style.cssText = 'display:contents; text-decoration:none; color:inherit;'
-  row.addEventListener('click', () => window.open(url, '_blank', 'noopener'))
+  row.addEventListener('click', () => {
+    window.open(`/redirect.html?target=${encodeURIComponent(url)}`, '_blank', 'noopener')
+  })
   row.style.cursor = 'pointer'
   methods.appendChild(row)
 })
@@ -280,7 +280,9 @@ const communityLinks = lang === 'zh' ? [
 communityLinks.forEach(({ icon, label, url, handle }) => {
   const row = makeMethod(icon, label, handle)
   if (url !== '#') {
-    row.addEventListener('click', () => window.open(url, '_blank', 'noopener'))
+    row.addEventListener('click', () => {
+      window.open(`/redirect.html?target=${encodeURIComponent(url)}`, '_blank', 'noopener')
+    })
     row.style.cursor = 'pointer'
   }
   communityMethods.appendChild(row)
