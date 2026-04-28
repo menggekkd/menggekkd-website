@@ -78,16 +78,32 @@
   background: var(--glass-bg);
 }
 
-/* ── Row 2: copyright ────────────────────────────────────────────────── */
+/* ── Row 2: copyright links ──────────────────────────────────────────── */
 .footer-row--copy {
   justify-content: center;
+  gap: 0;
 }
 
-.footer-copyright {
+.footer-copy-link {
+  font-family: var(--font-body);
   font-size: 0.8rem;
+  font-weight: 300;
   color: var(--color-text-disabled);
-  font-family: var(--font-mono);
   letter-spacing: 0.02em;
+  transition: font-weight var(--transition-base), color var(--transition-fast);
+}
+.footer-copy-link:hover {
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.footer-copy-sep {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 300;
+  color: var(--color-text-disabled);
+  margin-inline: var(--space-2);
+  user-select: none;
 }
 
 /* ── Row 3: quick links ──────────────────────────────────────────────── */

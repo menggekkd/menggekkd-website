@@ -65,10 +65,23 @@ class SiteFooter {
     const row2 = document.createElement('div')
     row2.className = 'footer-row footer-row--copy'
 
-    const copy = document.createElement('span')
-    copy.className = 'footer-copyright'
-    copy.textContent = dict.footer.copyright
-    row2.appendChild(copy)
+    const copyName = document.createElement('a')
+    copyName.href = dict.footer.copyrightHref
+    copyName.className = 'footer-copy-link'
+    copyName.textContent = dict.footer.copyrightName
+
+    const sep = document.createElement('span')
+    sep.className = 'footer-copy-sep'
+    sep.textContent = dict.footer.separator
+
+    const poweredBy = document.createElement('a')
+    poweredBy.href = dict.footer.poweredByHref
+    poweredBy.className = 'footer-copy-link'
+    poweredBy.target = '_blank'
+    poweredBy.rel = 'noopener noreferrer'
+    poweredBy.textContent = dict.footer.poweredBy
+
+    row2.append(copyName, sep, poweredBy)
 
     // ── Row 3: quick links (left-aligned) ────────────────────────────────
     const row3 = document.createElement('div')

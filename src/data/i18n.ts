@@ -26,8 +26,12 @@ export interface I18nDict {
     supportHref: string
   }
   footer: {
-    copyright: string
-    openNav: string
+    copyrightName:    string
+    copyrightHref:    string
+    separator:        string
+    poweredBy:        string
+    poweredByHref:    string
+    openNav:          string
     quickLinks: { label: string; href: string }[]
   }
   home: {
@@ -46,8 +50,12 @@ export const i18n: Record<Lang, I18nDict> = {
       supportHref: 'https://ko-fi.com/menggekkd', // ← replace with actual URL
     },
     footer: {
-      copyright: '© 2025 萌哥坑坑哒 | Powered by Cloudflare',
-      openNav:   'Menu',
+      copyrightName:  '© 2025 萌哥坑坑哒',
+      copyrightHref:  '/',
+      separator:      '|',
+      poweredBy:      'Powered by Cloudflare',
+      poweredByHref:  'https://www.cloudflare.com',
+      openNav:        'Menu',
       quickLinks: [
         { label: 'Home',    href: '/'        },
         { label: 'Empty_1', href: '/empty-1' },
@@ -76,8 +84,12 @@ export const i18n: Record<Lang, I18nDict> = {
       supportHref: 'https://ko-fi.com/menggekkd',
     },
     footer: {
-      copyright: '© 2025 萌哥坑坑哒 | Powered by Cloudflare',
-      openNav:   '菜单',
+      copyrightName:  '© 2025 萌哥坑坑哒',
+      copyrightHref:  '/',
+      separator:      '|',
+      poweredBy:      'Powered by Cloudflare',
+      poweredByHref:  'https://www.cloudflare.com',
+      openNav:        '菜单',
       quickLinks: [
         { label: 'Home',    href: '/'        },
         { label: 'Empty_1', href: '/empty-1' },
