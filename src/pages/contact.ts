@@ -99,7 +99,7 @@ class SecureContact {
         valueEl.textContent = 'Verifying...'
         window.turnstile!.render(widgetContainer, {
           sitekey: SecureContact.SITEKEY,
-          callback: (token: string) => {
+          callback: () => {
             // Verification passed
             widgetContainer.remove()
             btn.style.display = '' // Show button again

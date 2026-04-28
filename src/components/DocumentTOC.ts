@@ -32,11 +32,9 @@ function slugify(text: string): string {
 export class DocumentTOC {
   private entries:  HeadingEntry[] = []
   private observer: IntersectionObserver | null = null
-  private sidebar:  HTMLElement
   private tocRoot:  HTMLElement
 
   constructor(contentEl: HTMLElement, sidebarEl: HTMLElement) {
-    this.sidebar = sidebarEl
     this.tocRoot = document.createElement('nav')
     this.tocRoot.className = 'doc-toc'
     this.tocRoot.setAttribute('aria-label', 'Table of contents')

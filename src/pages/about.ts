@@ -6,11 +6,9 @@ import { mountHeader } from '../components/Header.ts'
 import { mountFooter } from '../components/Footer.ts'
 import { mountMasonryGallery } from '../components/MasonryGallery.ts'
 import { currentLang } from '../data/i18n.ts'
-import { i18n } from '../data/i18n.ts'
 import { artworks } from '../data/artworks.ts'
 
 const lang = currentLang
-const t    = i18n[lang]
 
 mountHeader()
 mountFooter()

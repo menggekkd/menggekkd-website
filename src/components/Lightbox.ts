@@ -30,10 +30,7 @@ class LightboxManager {
   private titleEl:    HTMLElement
   private descEl:     HTMLElement
   private dateEl:     HTMLElement
-  private chevron:    HTMLElement
   private counter:    HTMLElement
-  private bodyWrap:   HTMLElement   // max-height container
-  private bodyInner:  HTMLElement   // animated text wrapper
 
   private list:         Artwork[] = []
   private currentIndex  = 0
@@ -53,10 +50,7 @@ class LightboxManager {
     this.titleEl    = this.overlay.querySelector('.lightbox-title')!
     this.descEl     = this.overlay.querySelector('.lightbox-desc')!
     this.dateEl     = this.overlay.querySelector('.lightbox-date')!
-    this.chevron    = this.overlay.querySelector('.lightbox-chevron')!
     this.counter    = this.overlay.querySelector('.lightbox-counter')!
-    this.bodyWrap   = this.overlay.querySelector('.lightbox-details-body')!
-    this.bodyInner  = this.overlay.querySelector('.lightbox-details-body-inner')!
 
     document.body.appendChild(this.overlay)
     this.bindEvents()
