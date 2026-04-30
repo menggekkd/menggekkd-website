@@ -39,7 +39,7 @@ class SiteHeader {
     avatarLink.setAttribute('aria-label', 'Home')
 
     const avatarImg = document.createElement('img')
-    avatarImg.src = '/src/assets/icons/profile/MengGe_KKD.webp'
+    avatarImg.src = 'src/assets/icons/profile/MengGe_KKD.webp'
     avatarImg.alt = 'MenggeKKD'
     avatarImg.className = 'header-avatar-img'
     avatarImg.onerror = () => {
