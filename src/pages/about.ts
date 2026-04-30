@@ -154,26 +154,26 @@ intro.appendChild(makeTagGroup(lang === 'zh' ? '技能' : 'SKILLS', skillTags))
 
 // ── Software tags (Categorized) ──────────────────────────────────────────────────
 const software2D = [
-  { image: '/assets/icons/clipstudio.jpg',          label: 'Clip Studio Paint' },
-  { image: '/assets/icons/procreate.jpg',           label: 'Procreate' },
-  { image: '/assets/icons/affinity.jpg',            label: 'Affinity' },
-  { image: '/assets/icons/photoshop.jpg',           label: 'Photoshop' },
-  { image: '/assets/icons/illustrator.jpg',         label: 'Illustrator' },
-  { image: '/assets/icons/figma.jpg',               label: 'Figma' },
+  { image: '/src/assets/icons/software/Icon-software_ClipStudioPaint.webp',     label: 'Clip Studio Paint' },
+  { image: '/src/assets/icons/software/Icon-software_Procreate.webp',           label: 'Procreate' },
+  { image: '/src/assets/icons/software/Icon-software_Affinity.webp',            label: 'Affinity' },
+  { image: '/src/assets/icons/software/Icon-software_Photoshop.webp',           label: 'Photoshop' },
+  { image: '/src/assets/icons/software/Icon-software_Illustrator.webp',         label: 'Illustrator' },
+  { image: '/src/assets/icons/software/Icon-software_Figma.webp',               label: 'Figma' },
 ]
 
 const software3D = [
-  { image: '/assets/icons/blender.jpg',           label: 'Blender' },
-  { image: '/assets/icons/zbrush.jpg',            label: 'ZBrush' },
-  { image: '/assets/icons/substance-painter.jpg', label: 'Substance Painter' },
-  { image: '/assets/icons/unreal.jpg',            label: 'Unreal Engine' },
-  { image: '/assets/icons/unity.jpg',             label: 'Unity' },
-  { image: '/assets/icons/3dsmax.jpg',            label: '3ds Max' },
+  { image: '/src/assets/icons/software/Icon-software_Blender.webp',             label: 'Blender' },
+  { image: '/src/assets/icons/software/Icon-software_ZBrush.webp',              label: 'ZBrush' },
+  { image: '/src/assets/icons/software/Icon-software_Substance3DPainter.webp',  label: 'Substance Painter' },
+  { image: '/src/assets/icons/software/Icon-software_UnrealEngine.webp',        label: 'Unreal Engine' },
+  { image: '/src/assets/icons/software/Icon-software_UnityEngine.webp',         label: 'Unity' },
+  { image: '/src/assets/icons/software/Icon-software_3dsMax.webp',              label: '3ds Max' },
 ]
 
 const softwareOther = [
-  { image: '/assets/icons/davinci.jpg',           label: 'DaVinci Resolve' },
-  { image: '/assets/icons/aftereffects.jpg',      label: 'After Effects' },
+  { image: '/src/assets/icons/software/Icon-software_DaVinciResolve.webp',      label: 'DaVinci Resolve' },
+  { image: '/src/assets/icons/software/Icon-software_AfterEffects.webp',        label: 'After Effects' },
 ]
 
 intro.appendChild(makeTagGroup(lang === 'zh' ? '2D 软件' : '2D SOFTWARE', software2D))
