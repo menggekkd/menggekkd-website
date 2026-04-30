@@ -389,9 +389,9 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: var(--color-accent-subtle);
-  color: var(--color-accent-hover);
-  font-size: 1.25rem;
+  background: var(--glass-bg);
+  color: var(--color-accent-primary);
+  font-size: 1.35rem;
   flex-shrink: 0;
 }
 
@@ -439,7 +439,7 @@
 .secure-email-btn.is-revealed { color: var(--color-accent-hover); }
 
 .contact-note {
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   color: var(--color-text-disabled);
   line-height: 1.6;
   margin-top: var(--space-5);
