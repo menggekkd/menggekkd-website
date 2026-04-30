@@ -222,7 +222,7 @@ const ctaContact = document.createElement('a')
 ctaContact.className = 'page-cta-ghost'
 ctaContact.href = '/contact.html'
 ctaContact.innerHTML = `<i class="fa-solid fa-envelope" aria-hidden="true"></i>
-  ${lang === 'zh' ? '和我说说话' : 'Contact Me'}`
+  ${lang === 'zh' ? '和我聊天' : 'Contact Me'}`
 
 ctaGroup.append(ctaPortfolio, ctaContact)
 intro.appendChild(ctaGroup)
