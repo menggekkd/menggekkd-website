@@ -138,16 +138,20 @@ function makeTagGroup(
 // ── Skill tags ────────────────────────────────────────────────────────────────
 const skillTags = lang === 'zh'
   ? [
-      { icon: 'fa-solid fa-pen-nib',        label: '插画' },
+      { icon: 'fa-solid fa-paintbrush',     label: '插画' },
       { icon: 'fa-solid fa-cube',           label: '3D 建模' },
-      { icon: 'fa-solid fa-palette',        label: '数字绘画' },
-      { icon: 'fa-solid fa-pencil',         label: '绘画' },
+      { icon: 'fa-solid fa-bezier-curve',   label: '数字绘画' },
+      { icon: 'fa-solid fa-palette',        label: '绘画' },
+      { icon: 'fa-solid fa-film',           label: '动画' },
+      { icon: 'fa-solid fa-gamepad',        label: '游戏' },
     ]
   : [
-      { icon: 'fa-solid fa-pen-nib',        label: 'Illustration' },
+      { icon: 'fa-solid fa-paintbrush',     label: 'Illustration' },
       { icon: 'fa-solid fa-cube',           label: '3D Modeling' },
-      { icon: 'fa-solid fa-palette',        label: 'Digital Painting' },
-      { icon: 'fa-solid fa-pencil',         label: 'Drawing' },
+      { icon: 'fa-solid fa-bezier-curve',   label: 'Digital Painting' },
+      { icon: 'fa-solid fa-palette',        label: 'Drawing' },
+      { icon: 'fa-solid fa-film',           label: 'Animation' },
+      { icon: 'fa-solid fa-gamepad',        label: 'Games' },
     ]
 
 intro.appendChild(makeTagGroup(lang === 'zh' ? '技能' : 'SKILLS', skillTags))
@@ -176,8 +180,8 @@ const softwareOther = [
   { image: '/src/assets/icons/software/Icon-software_AfterEffects.webp',        label: 'After Effects' },
 ]
 
-intro.appendChild(makeTagGroup(lang === 'zh' ? '2D 软件' : '2D SOFTWARE', software2D))
-intro.appendChild(makeTagGroup(lang === 'zh' ? '3D 软件' : '3D SOFTWARE', software3D))
+intro.appendChild(makeTagGroup(lang === 'zh' ? '平面软件' : '2D SOFTWARE', software2D))
+intro.appendChild(makeTagGroup(lang === 'zh' ? '三维软件' : '3D SOFTWARE', software3D))
 intro.appendChild(makeTagGroup(lang === 'zh' ? '视频 & 动画' : 'VIDEO & ANIMATION', softwareOther))
 
 // ── Social media icon buttons (Customizable for hero section) ─────────────────
@@ -212,13 +216,13 @@ const ctaPortfolio = document.createElement('a')
 ctaPortfolio.className = 'page-cta-primary'
 ctaPortfolio.href = '/portfolio.html'
 ctaPortfolio.innerHTML = `<i class="fa-solid fa-images" aria-hidden="true"></i>
-  ${lang === 'zh' ? '查看我的作品集' : 'View My Works'}`
+  ${lang === 'zh' ? '看看我的作品' : 'View My Works'}`
 
 const ctaContact = document.createElement('a')
 ctaContact.className = 'page-cta-ghost'
 ctaContact.href = '/contact.html'
 ctaContact.innerHTML = `<i class="fa-solid fa-envelope" aria-hidden="true"></i>
-  ${lang === 'zh' ? '联系我' : 'Contact Me'}`
+  ${lang === 'zh' ? '和我说说话' : 'Contact Me'}`
 
 ctaGroup.append(ctaPortfolio, ctaContact)
 intro.appendChild(ctaGroup)
