@@ -39,7 +39,7 @@ avatarWrap.className = 'about-avatar-wrap'
 
 const avatarImg = document.createElement('img')
 avatarImg.className = 'about-avatar'
-avatarImg.src    = '/assets/avatar.jpg'
+avatarImg.src    = '/src/assets/icons/profile/MengGe_KKD.webp'
 avatarImg.alt    = 'MenggeKKD avatar'
 avatarImg.loading = 'lazy'
 
