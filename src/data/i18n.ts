@@ -71,16 +71,16 @@ export const i18n: Record<Lang, I18nDict> = {
       ],
     },
     social: [
-      { id: 'twitter',  label: 'X / Twitter', icon: 'fa-brands fa-x-twitter', href: 'https://x.com/MengGekkd'             },
-      { id: 'bilibili', label: 'Bilibili',    icon: 'fa-brands fa-bilibili',  href: 'https://space.bilibili.com/110871903'         },
-      { id: 'pixiv',    label: 'Pixiv',       icon: 'fa-brands fa-pixiv', href: 'https://pixiv.net/users/70363431'        },
+      { id: 'twitter',  label: 'X / Twitter', icon: 'fa-brands fa-x-twitter', href: 'https://x.com/MengGekkd'              },
+      { id: 'bilibili', label: 'Bilibili',    icon: 'fa-brands fa-bilibili',  href: 'https://space.bilibili.com/110871903' },
+      { id: 'pixiv',    label: 'Pixiv',       icon: 'fa-brands fa-pixiv', href: 'https://pixiv.net/users/70363431'         },
     ],
   },
 
   zh: {
     header: {
       openNav:     '打开导航',
-      support:     '支持我',
+      support:     '支持萌哥',
       supportHref: 'https://b23.tv/mCPYGcD',
     },
     footer: {
