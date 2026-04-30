@@ -39,7 +39,7 @@ avatarWrap.className = 'about-avatar-wrap'
 
 const avatarImg = document.createElement('img')
 avatarImg.className = 'about-avatar'
-avatarImg.src    = '/src/assets/icons/profile/MengGe_KKD.webp'
+avatarImg.src    = 'src/assets/icons/profile/MengGe_KKD.webp'
 avatarImg.alt    = 'MenggeKKD avatar'
 avatarImg.loading = 'lazy'
 
@@ -158,26 +158,26 @@ intro.appendChild(makeTagGroup(lang === 'zh' ? '技能' : 'SKILLS', skillTags))
 
 // ── Software tags (Categorized) ──────────────────────────────────────────────────
 const software2D = [
-  { image: '/src/assets/icons/software/Icon-software_ClipStudioPaint.webp',     label: 'Clip Studio Paint' },
-  { image: '/src/assets/icons/software/Icon-software_Procreate.webp',           label: 'Procreate' },
-  { image: '/src/assets/icons/software/Icon-software_Affinity.webp',            label: 'Affinity' },
-  { image: '/src/assets/icons/software/Icon-software_Photoshop.webp',           label: 'Photoshop' },
-  { image: '/src/assets/icons/software/Icon-software_Illustrator.webp',         label: 'Illustrator' },
-  { image: '/src/assets/icons/software/Icon-software_Figma.webp',               label: 'Figma' },
+  { image: 'src/assets/icons/software/Icon-software_ClipStudioPaint.webp',     label: 'Clip Studio Paint' },
+  { image: 'src/assets/icons/software/Icon-software_Procreate.webp',           label: 'Procreate' },
+  { image: 'src/assets/icons/software/Icon-software_Affinity.webp',            label: 'Affinity' },
+  { image: 'src/assets/icons/software/Icon-software_Photoshop.webp',           label: 'Photoshop' },
+  { image: 'src/assets/icons/software/Icon-software_Illustrator.webp',         label: 'Illustrator' },
+  { image: 'src/assets/icons/software/Icon-software_Figma.webp',               label: 'Figma' },
 ]
 
 const software3D = [
-  { image: '/src/assets/icons/software/Icon-software_Blender.webp',             label: 'Blender' },
-  { image: '/src/assets/icons/software/Icon-software_ZBrush.webp',              label: 'ZBrush' },
-  { image: '/src/assets/icons/software/Icon-software_Substance3DPainter.webp',  label: 'Substance Painter' },
-  { image: '/src/assets/icons/software/Icon-software_UnrealEngine.webp',        label: 'Unreal Engine' },
-  { image: '/src/assets/icons/software/Icon-software_UnityEngine.webp',         label: 'Unity' },
-  { image: '/src/assets/icons/software/Icon-software_3dsMax.webp',              label: '3ds Max' },
+  { image: 'src/assets/icons/software/Icon-software_Blender.webp',             label: 'Blender' },
+  { image: 'src/assets/icons/software/Icon-software_ZBrush.webp',              label: 'ZBrush' },
+  { image: 'src/assets/icons/software/Icon-software_Substance3DPainter.webp',  label: 'Substance Painter' },
+  { image: 'src/assets/icons/software/Icon-software_UnrealEngine.webp',        label: 'Unreal Engine' },
+  { image: 'src/assets/icons/software/Icon-software_UnityEngine.webp',         label: 'Unity' },
+  { image: 'src/assets/icons/software/Icon-software_3dsMax.webp',              label: '3ds Max' },
 ]
 
 const softwareOther = [
-  { image: '/src/assets/icons/software/Icon-software_DaVinciResolve.webp',      label: 'DaVinci Resolve' },
-  { image: '/src/assets/icons/software/Icon-software_AfterEffects.webp',        label: 'After Effects' },
+  { image: 'src/assets/icons/software/Icon-software_DaVinciResolve.webp',      label: 'DaVinci Resolve' },
+  { image: 'src/assets/icons/software/Icon-software_AfterEffects.webp',        label: 'After Effects' },
 ]
 
 intro.appendChild(makeTagGroup(lang === 'zh' ? '平面软件' : '2D SOFTWARE', software2D))
