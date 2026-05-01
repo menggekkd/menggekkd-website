@@ -271,9 +271,9 @@ platformLinks.className = 'about-platform-links'
 
 // Customizable platform links
 const platformLinksData = [
-  { icon: 'fa-brands fa-bilibili', label: lang === 'zh' ? '哔哩哔哩' : 'Bilibili', href: 'https://space.bilibili.com/110871903' },
-  { icon: 'fa-brands fa-youtube', label: 'YouTube', href: 'https://youtube.com/@MengGe_KKD' },
-  { icon: 'fa-brands fa-pixiv', label: 'Pixiv', href: 'https://pixiv.net/users/70363431' },
+  { icon: 'fa-brands fa-bilibili',   label: lang === 'zh' ? '哔哩哔哩' : 'Bilibili', href: 'https://space.bilibili.com/110871903' },
+  { icon: 'fa-brands fa-youtube',    label: 'YouTube', href: 'https://youtube.com/@MengGe_KKD' },
+  { icon: 'fa-brands fa-pixiv',      label: 'Pixiv', href: 'https://pixiv.net/users/70363431' },
   { icon: 'fa-brands fa-artstation', label: 'Artstation', href: 'https://www.artstation.com/mengge_kkd' },
 ]
 
