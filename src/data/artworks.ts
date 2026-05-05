@@ -164,6 +164,7 @@ export const artworks: Artwork[] = [
     externalUrl: [
       'https://bilibili.com/video/BV1LCAweAEap',
       'https://youtube.com/shorts/aQeS11u-OvQ?si=aXjEa42suW2_Z1NA',
+      'https://steamcommunity.com/sharedfiles/filedetails/?id=3427647252',
       'https://www.pixiv.net/artworks/127276077',
       'https://www.artstation.com/artwork/GvdvdW'
     ]
@@ -214,6 +215,7 @@ export const artworks: Artwork[] = [
     externalUrl: [
       'https://www.bilibili.com/video/BV1SVD2Y7Ey3',
       'https://youtu.be/4iPXvY0JHWs',
+      'https://steamcommunity.com/sharedfiles/filedetails/?id=3368794255',
       'https://www.pixiv.net/artworks/124069022',
       'https://www.artstation.com/artwork/5WdOgJ'
     ]
@@ -232,6 +234,7 @@ export const artworks: Artwork[] = [
     externalUrl: [
       'https://www.bilibili.com/video/BV1SVD2Y7Ey3',
       'https://youtu.be/4iPXvY0JHWs',
+      'https://steamcommunity.com/sharedfiles/filedetails/?id=3368794255',
       'https://www.pixiv.net/artworks/124069022',
       'https://www.artstation.com/artwork/5WdOgJ'
     ]
