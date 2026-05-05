@@ -48,7 +48,7 @@ export const embeds: EmbedItem[] = [
   {
     id: 'em-004',
     type: 'bilibili',
-    iframeUrl: '//player.bilibili.com/player.html?bvid=BV1xx411c7mD&page=1&high_quality=1&danmaku=0',
+    iframeUrl: '//player.bilibili.com/player.html?bvid=BV1xx411c7mD&page=1&high_quality=1&danmaku=0&autoplay=0',
     title: 'Sample Bilibili Video',
     description: 'A placeholder Bilibili embed.',
     aspectRatio: 16 / 9,
