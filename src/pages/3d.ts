@@ -80,7 +80,7 @@ if (threeDWorks.length > 0) {
 const sketchfabEmbeds = embeds.filter(e => e.type === 'sketchfab')
 if (sketchfabEmbeds.length > 0) {
   mountEmbedsGrid(contentModule, sketchfabEmbeds, {
-    title: lang === 'zh' ? '互动模型 (Sketchfab)' : 'Interactive Models (Sketchfab)'
+    title: lang === 'zh' ? '互动模型' : 'Interactive Models'
   })
 }
 
