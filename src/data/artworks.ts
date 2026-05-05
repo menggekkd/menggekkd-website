@@ -114,8 +114,8 @@ export const artworks: Artwork[] = [
     featured: false,
     tags: ['illustration', '2d', 'hatsune-miku', 'ame-chan'],
     externalUrl: [
-      '',
-      ''
+      'https://www.pixiv.net/artworks/133480720',
+      'https://www.artstation.com/artwork/1NgvQo'
     ]
   },
   {
@@ -130,24 +130,8 @@ export const artworks: Artwork[] = [
     featured: true,
     tags: ['illustration', '2d', 'hatsune-miku'],
     externalUrl: [
-      '',
-      ''
-    ]
-  },
-  {
-    id: 'aw-20250215-001',
-    url: '/artworks/animations/Cappie_RabbitHole.webp',
-    thumbnail: '/artworks/animations/Cappie_RabbitHole.webp',
-    title: 'Cappie 🐇 🕳',
-    description: 'Love Blah Blah Blah Blah Blah Blah Blah~',
-    date: '2025-02-15',
-    category: 'videos',
-    aspectRatio: 16 / 9,
-    featured: true,
-    tags: ['viedo', 'animation', 'after-effects', 'illustration'],
-    externalUrl: [
-      '',
-      ''
+      'https://www.pixiv.net/artworks/130031009',
+      'https://www.artstation.com/artwork/XJ2L6Y'
     ]
   },
   {
@@ -161,6 +145,22 @@ export const artworks: Artwork[] = [
     aspectRatio: 4 / 3,
     featured: false,
     tags: ['illustration', '2d', 'oc', 'cian'],
+    externalUrl: [
+      'https://www.pixiv.net/artworks/129285321',
+      'https://www.artstation.com/artwork/x3KNKX'
+    ]
+  },
+  {
+    id: 'aw-20250215-001',
+    url: '/artworks/animations/Cappie_RabbitHole.webp',
+    thumbnail: '/artworks/animations/Cappie_RabbitHole.webp',
+    title: 'Cappie 🐇 🕳',
+    description: 'Love Blah Blah Blah Blah Blah Blah Blah~',
+    date: '2025-02-15',
+    category: 'videos',
+    aspectRatio: 16 / 9,
+    featured: true,
+    tags: ['viedo', 'animation', 'after-effects', 'illustration'],
     externalUrl: [
       '',
       ''
