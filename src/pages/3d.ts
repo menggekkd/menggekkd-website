@@ -33,8 +33,8 @@ title.textContent = lang === 'zh' ? '3D 作品' : '3D Works'
 const desc = document.createElement('p')
 desc.className = 'works-desc'
 desc.textContent = lang === 'zh'
-  ? '这是我的 3D 模型与渲染作品集，包含人物建模、资产以及实时互动演示。'
-  : 'A collection of my 3D models and renders, featuring character modeling, assets, and real-time interactive demos.'
+  ? '这里是萌哥的3D作品。'
+  : 'Here are MengGe’s 3D works.'
 
 const btn = document.createElement('a')
 btn.className = 'works-action-btn'
