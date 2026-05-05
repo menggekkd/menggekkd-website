@@ -6,7 +6,7 @@ export function getPlatformIcon(url: string | undefined): string {
   if (u.includes('artstation.com')) return 'fa-brands fa-artstation'
   if (u.includes('bilibili.com')) return 'fa-brands fa-bilibili'
   if (u.includes('youtube.com') || u.includes('youtu.be')) return 'fa-brands fa-youtube'
-  if (u.includes('sketchfab.com')) return 'fa-solid fa-cube' // FontAwesome may not have sketchfab natively
+  if (u.includes('sketchfab.com') || u.includes('skfb.ly')) return 'fa-solid fa-cube' // FontAwesome may not have sketchfab natively
   if (u.includes('fab.com')) return 'fa-solid fa-store' // Epic Fab
   if (u.includes('itch.io')) return 'fa-brands fa-itch-io'
   if (u.includes('steampowered.com') || u.includes('steamcommunity.com') || u.includes('steamgames.com')) return 'fa-brands fa-steam'
