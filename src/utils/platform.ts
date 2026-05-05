@@ -3,7 +3,7 @@ export function getPlatformIcon(url: string | undefined): string {
 
   // Normalize URL
   const u = url.toLowerCase()
-  
+
   // Set social media icons
   if (u.includes('pixiv.net')) return 'fa-brands fa-pixiv'              // Pixiv or FANBOX
   if (u.includes('artstation.com')) return 'fa-brands fa-artstation'    // Artstation
