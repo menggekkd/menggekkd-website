@@ -448,8 +448,8 @@ export const artworks: Artwork[] = [
   },
   {
     id: 'aw-20240208-001',
-    url: '/artworks/3dworks/Unity3d_TheRoom.webp',
-    thumbnail: '/artworks/3dworks/Unity3d_TheRoom.webp',
+    url: '/artworks/3dworks/Unity3D_TheRoom.webp',
+    thumbnail: '/artworks/3dworks/Unity3D_TheRoom.webp',
     title: 'Unity 3D｜The room',
     description: 'Unity3D The Room is a 3D visualization project created using the Unity engine based on MengGe_KKD\'s previous Blender project The Room.',
     date: '2024-02-08',
