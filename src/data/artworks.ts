@@ -14,6 +14,7 @@ export interface Artwork {
   title: string
   description: string
   date: string          // ISO 8601 date string, e.g. "2025-08-15"
+  category: 'illustrations' | '3d' | 'videos'
   aspectRatio: number   // width ÷ height
   featured: boolean     // shown in the hero Carousel
   tags?: string[]
@@ -27,6 +28,7 @@ export const artworks: Artwork[] = [
     title: 'Sample Artwork 1',
     description: 'A placeholder artwork. Replace with your actual work.',
     date: '2025-01-15',
+    category: 'illustrations',
     aspectRatio: 16 / 9,
     featured: true,
     tags: ['illustration', '2d'],
@@ -37,10 +39,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/assets/artworks/thumb/aw-002.jpg',
     title: 'Sample Artwork 2',
     description: 'A placeholder artwork. Replace with your actual work.',
-    date: '2025-02-20',
-    aspectRatio: 3 / 4,
-    featured: true,
-    tags: ['character', '2d'],
+    date: '2024-12-01',
+    category: 'illustrations',
+    aspectRatio: 4 / 5,
+    featured: false,
+    tags: ['character', 'concept'],
   },
   {
     id: 'aw-003',
@@ -48,8 +51,9 @@ export const artworks: Artwork[] = [
     thumbnail: '/assets/artworks/thumb/aw-003.jpg',
     title: 'Sample Artwork 3',
     description: 'A placeholder artwork. Replace with your actual work.',
-    date: '2025-03-10',
-    aspectRatio: 1 / 1,
+    date: '2024-08-11',
+    category: '3d',
+    aspectRatio: 4 / 3,
     featured: false,
     tags: ['3d', 'model'],
   },
@@ -59,8 +63,9 @@ export const artworks: Artwork[] = [
     thumbnail: '/assets/artworks/thumb/aw-004.jpg',
     title: 'Sample Artwork 4',
     description: 'A placeholder artwork. Replace with your actual work.',
-    date: '2025-04-05',
-    aspectRatio: 4 / 5,
+    date: '2024-09-05',
+    category: 'illustrations',
+    aspectRatio: 16 / 9,
     featured: false,
     tags: ['illustration'],
   },
@@ -71,6 +76,7 @@ export const artworks: Artwork[] = [
     title: 'Sample Artwork 5',
     description: 'A placeholder artwork. Replace with your actual work.',
     date: '2025-05-18',
+    category: '3d',
     aspectRatio: 16 / 10,
     featured: true,
     tags: ['scene', '3d'],
@@ -82,6 +88,7 @@ export const artworks: Artwork[] = [
     title: 'Sample Artwork 6',
     description: 'A placeholder artwork. Replace with your actual work.',
     date: '2025-06-22',
+    category: 'illustrations',
     aspectRatio: 2 / 3,
     featured: false,
     tags: ['character'],

@@ -102,6 +102,7 @@ function layersToArtworks(layers: IProcessLayer[]): Artwork[] {
     title:       l.label,
     description: '',
     date:        '',
+    category:    'illustrations',
     aspectRatio: 16 / 9,
     featured:    false,
   }))

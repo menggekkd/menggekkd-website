@@ -7,7 +7,7 @@
  * aspectRatio: width / height of the iframe (16/9 for most video content)
  */
 
-export type EmbedType = 'youtube' | 'sketchfab' | 'generic'
+export type EmbedType = 'youtube' | 'bilibili' | 'sketchfab' | 'generic'
 
 export interface EmbedItem {
   id: string
@@ -43,6 +43,14 @@ export const embeds: EmbedItem[] = [
     iframeUrl: 'https://sketchfab.com/models/MODEL_ID/embed?autospin=0&autostart=0',
     title: 'Sample 3D Model',
     description: 'A placeholder Sketchfab embed. Replace with your actual model.',
+    aspectRatio: 16 / 9,
+  },
+  {
+    id: 'em-004',
+    type: 'bilibili',
+    iframeUrl: '//player.bilibili.com/player.html?bvid=BV1xx411c7mD&page=1&high_quality=1&danmaku=0',
+    title: 'Sample Bilibili Video',
+    description: 'A placeholder Bilibili embed.',
     aspectRatio: 16 / 9,
   },
 ]

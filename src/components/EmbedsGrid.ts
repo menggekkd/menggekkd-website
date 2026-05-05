@@ -37,6 +37,7 @@ export function mountEmbedsGrid(
   embeds.forEach(em => {
     const card = document.createElement('div')
     card.className = 'embed-card'
+    card.dataset.embedType = em.type
 
     // iFrame wrapper — pre-allocate height with aspect-ratio
     const frameWrap = document.createElement('div')

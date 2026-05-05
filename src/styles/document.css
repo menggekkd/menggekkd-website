@@ -36,14 +36,7 @@
   letter-spacing: -0.03em;
   line-height: 1.25;
   padding-bottom: 4px; /* prevent MiSans descender clipping */
-  background: linear-gradient(
-    135deg,
-    var(--color-text-primary) 40%,
-    var(--color-accent-hover) 100%
-  );
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--color-text-primary);
   margin-bottom: var(--space-4);
 }
 

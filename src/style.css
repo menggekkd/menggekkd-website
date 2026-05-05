@@ -15,6 +15,7 @@
 
 /* ── Portfolio (conditionally used by portfolio.ts) ──────────────────── */
 @import './styles/portfolio.css';
+@import './styles/works.css';
 @import './styles/carousel.css';
 @import './styles/masonry.css';
 @import './styles/embeds.css';

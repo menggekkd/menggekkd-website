@@ -42,22 +42,22 @@ export const navItems: NavItem[] = [
   {
     id: 'artworks',
     label: { en: 'My Works', zh: '作品集' },
-    href: '/artworks',
+    href: '/portfolio.html',
     children: [
       {
         id: 'artworks-illustrations',
         label: { en: 'Illustrations', zh: '插画' },
-        href: '/artworks/illustrations',
+        href: '/works/illustrations.html',
       },
       {
         id: 'artworks-3d',
         label: { en: '3D', zh: '3D 作品' },
-        href: '/artworks/3d',
+        href: '/works/3d.html',
       },
       {
         id: 'artworks-videos',
         label: { en: 'Videos', zh: '视频' },
-        href: '/artworks/videos',
+        href: '/works/videos.html',
       },
     ],
   },

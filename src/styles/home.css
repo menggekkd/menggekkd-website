@@ -39,14 +39,7 @@
      clipped by background-clip: text at large sizes.               */
   line-height: 1.3;
   padding-bottom: 0.15em;
-  background: linear-gradient(
-    135deg,
-    var(--color-text-primary) 40%,
-    var(--color-accent-hover) 100%
-  );
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--color-text-primary);
 }
 
 /* ── Subtitle ────────────────────────────────────────────────────────── */

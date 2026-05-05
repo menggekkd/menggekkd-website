@@ -13,6 +13,9 @@ export default defineConfig({
         '404':     resolve(__dirname, '404.html'),
         redirect:  resolve(__dirname, 'redirect.html'),
         'age-gate': resolve(__dirname, 'age-gate.html'),
+        illustrations: resolve(__dirname, 'works/illustrations.html'),
+        '3d':      resolve(__dirname, 'works/3d.html'),
+        videos:    resolve(__dirname, 'works/videos.html'),
       },
 
     },
