@@ -153,11 +153,18 @@
   overflow: hidden;
 }
 
-/* ── External link button (above details, bottom-left) ──────────────── */
-.lightbox-ext-link {
+/* ── External link buttons (above details, bottom-left) ──────────────── */
+.lightbox-ext-links {
   position: absolute;
   bottom: calc(var(--space-5) + 48px + var(--space-2));
   left: var(--space-5);
+  display: flex;
+  gap: var(--space-2);
+  z-index: 2;
+  transition: opacity 600ms ease;
+}
+
+.lightbox-ext-link {
   width: 40px;
   height: 40px;
   display: flex;
@@ -170,9 +177,7 @@
   color: var(--color-text-secondary);
   font-size: 0.85rem;
   text-decoration: none;
-  z-index: 2;
   transition:
-    opacity 600ms ease,
     background var(--transition-fast),
     color var(--transition-fast);
 }
@@ -182,7 +187,7 @@
   color: var(--color-text-primary);
 }
 
-.lightbox-overlay.is-idle .lightbox-ext-link {
+.lightbox-overlay.is-idle .lightbox-ext-links {
   opacity: 0;
   pointer-events: none;
 }

@@ -32,7 +32,7 @@ class LightboxManager {
   private descEl:     HTMLElement
   private dateEl:     HTMLElement
   private counter:    HTMLElement
-  private extLinkBtn: HTMLAnchorElement
+  private extLinksContainer: HTMLElement
 
   private list:         Artwork[] = []
   private currentIndex  = 0
@@ -53,7 +53,7 @@ class LightboxManager {
     this.descEl     = this.overlay.querySelector('.lightbox-desc')!
     this.dateEl     = this.overlay.querySelector('.lightbox-date')!
     this.counter    = this.overlay.querySelector('.lightbox-counter')!
-    this.extLinkBtn = this.overlay.querySelector('.lightbox-ext-link')!
+    this.extLinksContainer = this.overlay.querySelector('.lightbox-ext-links')!
 
     document.body.appendChild(this.overlay)
     this.bindEvents()
@@ -92,11 +92,8 @@ class LightboxManager {
         </button>
       </div>
 
-      <!-- External link button (above details, bottom-left) -->
-      <a class="lightbox-ext-link" href="#" target="_blank" rel="noopener noreferrer"
-         aria-label="Open external link" style="display:none">
-        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-      </a>
+      <!-- External link buttons container (above details, bottom-left) -->
+      <div class="lightbox-ext-links" aria-label="External links"></div>
 
       <!-- Details panel (bottom-left) -->
       <div class="lightbox-details" role="group" aria-label="Image details">
@@ -234,13 +231,23 @@ class LightboxManager {
     this.prevBtn.style.display = multi ? '' : 'none'
     this.nextBtn.style.display = multi ? '' : 'none'
 
-    // External link button
+    // External link buttons
+    this.extLinksContainer.innerHTML = ''
     if (aw.externalUrl) {
-      this.extLinkBtn.href = aw.externalUrl
-      this.extLinkBtn.style.display = ''
-      this.extLinkBtn.innerHTML = `<i class="${getPlatformIcon(aw.externalUrl)}" aria-hidden="true"></i>`
+      const urls = Array.isArray(aw.externalUrl) ? aw.externalUrl : [aw.externalUrl]
+      urls.forEach(url => {
+        const a = document.createElement('a')
+        a.className = 'lightbox-ext-link'
+        a.href = url
+        a.target = '_blank'
+        a.rel = 'noopener noreferrer'
+        a.setAttribute('aria-label', 'Open external link')
+        a.innerHTML = `<i class="${getPlatformIcon(url)}" aria-hidden="true"></i>`
+        this.extLinksContainer.appendChild(a)
+      })
+      this.extLinksContainer.style.display = ''
     } else {
-      this.extLinkBtn.style.display = 'none'
+      this.extLinksContainer.style.display = 'none'
     }
   }
 

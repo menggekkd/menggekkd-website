@@ -18,7 +18,7 @@ export interface Artwork {
   aspectRatio: number   // width ÷ height
   featured: boolean     // shown in the hero Carousel
   tags?: string[]
-  externalUrl?: string
+  externalUrl?: string | string[]
 }
 
 export const artworks: Artwork[] = [
@@ -33,6 +33,11 @@ export const artworks: Artwork[] = [
     aspectRatio: 1 / 1.414,
     featured: true,
     tags: ['illustration', '2d', 'hatsune-miku'],
+    externalUrl: [
+      'https://www.pixiv.net/artworks/143526293',
+      'https://www.artstation.com/artwork/eRAZg6'
+    ]
+
   },
   {
     id: 'aw-20260218-001',
