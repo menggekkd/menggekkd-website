@@ -5,6 +5,7 @@ import '../styles/pages.css'
 import { mountHeader } from '../components/Header.ts'
 import { mountFooter } from '../components/Footer.ts'
 import { mountMasonryGallery } from '../components/MasonryGallery.ts'
+import { getPlatformIcon } from '../utils/platform.ts'
 import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
 import { currentLang } from '../data/i18n.ts'
 import platformsBg from '../assets/ui/background/BG_WarmthFromMiku.webp'
@@ -187,24 +188,24 @@ intro.appendChild(makeTagGroup(lang === 'zh' ? '视频 & 动画' : 'VIDEO & ANIM
 
 // ── Social media icon buttons (Customizable for hero section) ─────────────────
 const heroSocialLinks = [
-  { icon: 'fa-brands fa-bilibili',   label: 'Bilibili',    href: 'https://space.bilibili.com/110871903' },
-  { icon: 'fa-brands fa-pixiv',      label: 'Pixiv',       href: 'https://pixiv.net/users/70363431' },
-  { icon: 'fa-brands fa-artstation', label: 'Artstation',  href: 'https://www.artstation.com/mengge_kkd' },
-  { icon: 'fa-brands fa-youtube',    label: 'Youtube',     href: 'https://youtube.com/@menggekkd' },
-  { icon: 'fa-brands fa-x-twitter',  label: 'X / Twitter', href: 'https://x.com/MengGekkd' },
+  { label: 'Bilibili',    href: 'https://space.bilibili.com/110871903' },
+  { label: 'Pixiv',       href: 'https://pixiv.net/users/70363431' },
+  { label: 'Artstation',  href: 'https://www.artstation.com/mengge_kkd' },
+  { label: 'Youtube',     href: 'https://youtube.com/@menggekkd' },
+  { label: 'X / Twitter', href: 'https://x.com/MengGekkd' },
 ]
 
 const socialRow = document.createElement('div')
 socialRow.className = 'about-social-icons'
 
-heroSocialLinks.forEach(({ icon, label, href }) => {
+heroSocialLinks.forEach(({ label, href }) => {
   const btn = document.createElement('a')
   btn.className = 'about-social-icon-btn'
   btn.href   = href
   btn.target = '_blank'
   btn.rel    = 'noopener noreferrer'
   btn.setAttribute('aria-label', label)
-  btn.innerHTML = `<i class="${icon}" aria-hidden="true"></i>`
+  btn.innerHTML = `<i class="${getPlatformIcon(href)}" aria-hidden="true"></i>`
   socialRow.appendChild(btn)
 })
 intro.appendChild(socialRow)
@@ -273,19 +274,19 @@ platformLinks.className = 'about-platform-links'
 
 // Customizable platform links
 const platformLinksData = [
-  { icon: 'fa-brands fa-bilibili',   label: lang === 'zh' ? '哔哩哔哩' : 'Bilibili', href: 'https://space.bilibili.com/110871903' },
-  { icon: 'fa-brands fa-youtube',    label: 'YouTube', href: 'https://youtube.com/@MengGe_KKD' },
-  { icon: 'fa-brands fa-pixiv',      label: 'Pixiv', href: 'https://pixiv.net/users/70363431' },
-  { icon: 'fa-brands fa-artstation', label: 'Artstation', href: 'https://www.artstation.com/mengge_kkd' },
+  { label: lang === 'zh' ? '哔哩哔哩' : 'Bilibili', href: 'https://space.bilibili.com/110871903' },
+  { label: 'YouTube', href: 'https://youtube.com/@MengGe_KKD' },
+  { label: 'Pixiv', href: 'https://pixiv.net/users/70363431' },
+  { label: 'Artstation', href: 'https://www.artstation.com/mengge_kkd' },
 ]
 
-platformLinksData.forEach(({ icon, label, href }) => {
+platformLinksData.forEach(({ label, href }) => {
   const link = document.createElement('a')
   link.className = 'about-platform-link-btn'
   link.href   = href
   link.target = '_blank'
   link.rel    = 'noopener noreferrer'
-  link.innerHTML = `<i class="${icon}" aria-hidden="true"></i><span>${label}</span>`
+  link.innerHTML = `<i class="${getPlatformIcon(href)}" aria-hidden="true"></i><span>${label}</span>`
   platformLinks.appendChild(link)
 })
 

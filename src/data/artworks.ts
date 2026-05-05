@@ -18,6 +18,7 @@ export interface Artwork {
   aspectRatio: number   // width ÷ height
   featured: boolean     // shown in the hero Carousel
   tags?: string[]
+  externalUrl?: string
 }
 
 export const artworks: Artwork[] = [

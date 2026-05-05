@@ -9,7 +9,6 @@ export type Lang = 'en' | 'zh'
 export interface SocialLink {
   id: string
   label: string
-  icon: string   // Font Awesome class string
   href: string
 }
 
@@ -71,9 +70,9 @@ export const i18n: Record<Lang, I18nDict> = {
       ],
     },
     social: [
-      { id: 'twitter',  label: 'X / Twitter', icon: 'fa-brands fa-x-twitter', href: 'https://x.com/MengGekkd'              },
-      { id: 'bilibili', label: 'Bilibili',    icon: 'fa-brands fa-bilibili',  href: 'https://space.bilibili.com/110871903' },
-      { id: 'pixiv',    label: 'Pixiv',       icon: 'fa-brands fa-pixiv', href: 'https://pixiv.net/users/70363431'         },
+      { id: 'twitter',  label: 'X / Twitter', href: 'https://x.com/MengGekkd'              },
+      { id: 'bilibili', label: 'Bilibili',    href: 'https://space.bilibili.com/110871903' },
+      { id: 'pixiv',    label: 'Pixiv',       href: 'https://pixiv.net/users/70363431'         },
     ],
   },
 
@@ -105,9 +104,9 @@ export const i18n: Record<Lang, I18nDict> = {
       ],
     },
     social: [
-      { id: 'twitter',  label: 'X / 推特', icon: 'fa-brands fa-x-twitter', href: 'https://x.com/MengGekkd'      },
-      { id: 'bilibili', label: '哔哩哔哩', icon: 'fa-brands fa-bilibili',  href: 'https://space.bilibili.com/110871903' },
-      { id: 'pixiv',    label: 'Pixiv', icon: 'fa-brands fa-pixiv', href: 'https://pixiv.net/users/70363431'},
+      { id: 'twitter',  label: 'X / 推特', href: 'https://x.com/MengGekkd'      },
+      { id: 'bilibili', label: '哔哩哔哩', href: 'https://space.bilibili.com/110871903' },
+      { id: 'pixiv',    label: 'Pixiv',    href: 'https://pixiv.net/users/70363431'},
     ],
   },
 }

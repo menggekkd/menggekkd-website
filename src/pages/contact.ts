@@ -28,6 +28,7 @@ import '../styles/pages.css'
 import { mountHeader } from '../components/Header.ts'
 import { mountFooter } from '../components/Footer.ts'
 import { currentLang } from '../data/i18n.ts'
+import { getPlatformIcon } from '../utils/platform.ts'
 import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
 
 setupExternalLinkInterceptor()
@@ -235,15 +236,15 @@ emailRow.append(emailIcon, emailInfo, emailBtn)
 methods.appendChild(emailRow)
 
 // ── Social links ──────────────────────────────────────────────────────────────
-const socialLinks: Array<{ icon: string; label: string; url: string; handle: string }> = [
-  { icon: 'fa-brands fa-bilibili',  label: 'Bilibili',    url: 'https://space.bilibili.com/110871903', handle: '萌哥坑坑哒' },
-  { icon: 'fa-brands fa-pixiv',     label: 'Pixiv',       url: 'https://www.pixiv.net/users/81582169', handle: '萌哥坑坑哒' },
-  { icon: 'fa-brands fa-x-twitter', label: 'X / Twitter', url: 'https://x.com/MengGekkd',      handle: 'MengGekkd' },
-  { icon: 'fa-brands fa-github',    label: 'GitHub',      url: 'https://github.com/menggekkd',     handle: 'menggekkd' },
+const socialLinks: Array<{ label: string; url: string; handle: string }> = [
+  { label: 'Bilibili',    url: 'https://space.bilibili.com/110871903', handle: '萌哥坑坑哒' },
+  { label: 'Pixiv',       url: 'https://www.pixiv.net/users/81582169', handle: '萌哥坑坑哒' },
+  { label: 'X / Twitter', url: 'https://x.com/MengGekkd',      handle: 'MengGekkd' },
+  { label: 'GitHub',      url: 'https://github.com/menggekkd',     handle: 'menggekkd' },
 ]
 
-socialLinks.forEach(({ icon, label, url, handle }) => {
-  const row = makeMethod(icon, label, handle)
+socialLinks.forEach(({ label, url, handle }) => {
+  const row = makeMethod(getPlatformIcon(url), label, handle)
   // Make the whole row a link
   row.addEventListener('click', () => {
     window.open(`/redirect.html?target=${encodeURIComponent(url)}`, '_blank', 'noopener')
@@ -270,15 +271,15 @@ const communityMethods = document.createElement('div')
 communityMethods.className = 'contact-methods'
 
 const communityLinks = lang === 'zh' ? [
-  { icon: 'fa-brands fa-qq',      label: 'QQ 群',       url: 'https://qm.qq.com/q/uVkmT0CShq', handle: '群号: 554805471' },
-  { icon: 'fa-brands fa-discord', label: 'Discord',     url: 'https://discord.com/invite/CEmCSAFAVE', handle: '加入萌哥的Discord频道' },
+  { label: 'QQ 群',       url: 'https://qm.qq.com/q/uVkmT0CShq', handle: '群号: 554805471' },
+  { label: 'Discord',     url: 'https://discord.com/invite/CEmCSAFAVE', handle: '加入萌哥的Discord频道' },
 ] : [
-  { icon: 'fa-brands fa-qq',      label: 'QQ Group',    url: 'https://qm.qq.com/q/uVkmT0CShq', handle: 'Group ID: 554805471' },
-  { icon: 'fa-brands fa-discord', label: 'Discord',     url: 'https://discord.com/invite/CEmCSAFAVE', handle: 'Join 萌哥的Discord频道' },
+  { label: 'QQ Group',    url: 'https://qm.qq.com/q/uVkmT0CShq', handle: 'Group ID: 554805471' },
+  { label: 'Discord',     url: 'https://discord.com/invite/CEmCSAFAVE', handle: 'Join 萌哥的Discord频道' },
 ]
 
-communityLinks.forEach(({ icon, label, url, handle }) => {
-  const row = makeMethod(icon, label, handle)
+communityLinks.forEach(({ label, url, handle }) => {
+  const row = makeMethod(getPlatformIcon(url), label, handle)
   if (url !== '#') {
     row.addEventListener('click', () => {
       window.open(`/redirect.html?target=${encodeURIComponent(url)}`, '_blank', 'noopener')

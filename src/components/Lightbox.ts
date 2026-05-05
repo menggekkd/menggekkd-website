@@ -15,6 +15,7 @@
  */
 
 import type { Artwork } from '../data/artworks.ts'
+import { getPlatformIcon } from '../utils/platform.ts'
 
 // Idle timeout in milliseconds
 const IDLE_TIMEOUT_MS = 3000
@@ -31,6 +32,7 @@ class LightboxManager {
   private descEl:     HTMLElement
   private dateEl:     HTMLElement
   private counter:    HTMLElement
+  private extLinkBtn: HTMLAnchorElement
 
   private list:         Artwork[] = []
   private currentIndex  = 0
@@ -51,6 +53,7 @@ class LightboxManager {
     this.descEl     = this.overlay.querySelector('.lightbox-desc')!
     this.dateEl     = this.overlay.querySelector('.lightbox-date')!
     this.counter    = this.overlay.querySelector('.lightbox-counter')!
+    this.extLinkBtn = this.overlay.querySelector('.lightbox-ext-link')!
 
     document.body.appendChild(this.overlay)
     this.bindEvents()
@@ -88,6 +91,12 @@ class LightboxManager {
           <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
         </button>
       </div>
+
+      <!-- External link button (above details, bottom-left) -->
+      <a class="lightbox-ext-link" href="#" target="_blank" rel="noopener noreferrer"
+         aria-label="Open external link" style="display:none">
+        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+      </a>
 
       <!-- Details panel (bottom-left) -->
       <div class="lightbox-details" role="group" aria-label="Image details">
@@ -224,6 +233,15 @@ class LightboxManager {
     const multi = this.list.length > 1
     this.prevBtn.style.display = multi ? '' : 'none'
     this.nextBtn.style.display = multi ? '' : 'none'
+
+    // External link button
+    if (aw.externalUrl) {
+      this.extLinkBtn.href = aw.externalUrl
+      this.extLinkBtn.style.display = ''
+      this.extLinkBtn.innerHTML = `<i class="${getPlatformIcon(aw.externalUrl)}" aria-hidden="true"></i>`
+    } else {
+      this.extLinkBtn.style.display = 'none'
+    }
   }
 
   // ── Zoom ───────────────────────────────────────────────────────────────

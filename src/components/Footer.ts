@@ -15,6 +15,7 @@
  */
 
 import { i18n, currentLang } from '../data/i18n.ts'
+import { getPlatformIcon } from '../utils/platform.ts'
 import { toggleNavigation } from './Navigation.ts'
 
 class SiteFooter {
@@ -55,7 +56,7 @@ class SiteFooter {
       a.target = '_blank'
       a.rel = 'noopener noreferrer'
       a.setAttribute('aria-label', s.label)
-      a.innerHTML = `<i class="${s.icon}"></i>`
+      a.innerHTML = `<i class="${getPlatformIcon(s.href)}"></i>`
       socials.appendChild(a)
     })
 
