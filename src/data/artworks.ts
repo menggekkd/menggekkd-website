@@ -346,8 +346,8 @@ export const artworks: Artwork[] = [
     featured: false,
     tags: ['illustration', '2d', 'hatsune-miku'],
     externalUrl: [
-      '',
-      ''
+      'https://www.pixiv.net/artworks/119965119',
+      'https://www.artstation.com/artwork/LRLzDk'
     ]
   },
   {
@@ -362,8 +362,8 @@ export const artworks: Artwork[] = [
     featured: false,
     tags: ['illustration', '2d'],
     externalUrl: [
-      '',
-      ''
+      'https://www.pixiv.net/artworks/119636482',
+      'https://www.artstation.com/artwork/04yN0y'
     ]
   },
   {
@@ -378,8 +378,8 @@ export const artworks: Artwork[] = [
     featured: false,
     tags: ['illustration', '2d'],
     externalUrl: [
-      '',
-      ''
+      'https://www.pixiv.net/artworks/118377721',
+      'https://www.artstation.com/artwork/LR1VwP'
     ]
   },
   {
@@ -394,8 +394,8 @@ export const artworks: Artwork[] = [
     featured: false,
     tags: ['3d', 'blender', 'cycles', 'pbr'],
     externalUrl: [
-      '',
-      ''
+      'https://www.pixiv.net/artworks/117815777',
+      'https://www.artstation.com/artwork/6Nramw'
     ]
   },
   {
@@ -410,8 +410,8 @@ export const artworks: Artwork[] = [
     featured: false,
     tags: ['illustration', '2d', 'oc', 'cian', 'psblastards'],
     externalUrl: [
-      '',
-      ''
+      'https://www.pixiv.net/artworks/116913662',
+      'https://www.artstation.com/artwork/lDkenJ'
     ]
   },
   {
@@ -426,8 +426,8 @@ export const artworks: Artwork[] = [
     featured: false,
     tags: ['illustration', '2d', 'oc', 'cian', 'psblastards'],
     externalUrl: [
-      '',
-      ''
+      'https://www.pixiv.net/artworks/116913662',
+      'https://www.artstation.com/artwork/lDkenJ'
     ]
   },
   {
@@ -442,8 +442,8 @@ export const artworks: Artwork[] = [
     featured: false,
     tags: ['3d', 'blender', 'eevee', 'npr'],
     externalUrl: [
-      '',
-      ''
+      'https://www.pixiv.net/artworks/116825038',
+      'https://www.artstation.com/artwork/XgkzAn'
     ]
   },
   {
@@ -458,8 +458,9 @@ export const artworks: Artwork[] = [
     featured: true,
     tags: ['3d', 'unity3d', 'blender','substance-painter', 'pbr'],
     externalUrl: [
-      '',
-      ''
+      'https://www.artstation.com/artwork/kQ6dJz',
+      'https://menggekkd.itch.io/unity3d-the-room',
+      'https://menggekkd.gumroad.com/l/unity3d-the-room'
     ]
   },
   {
@@ -474,8 +475,8 @@ export const artworks: Artwork[] = [
     featured: false,
     tags: ['illustration', '2d', 'oc'],
     externalUrl: [
-      '',
-      ''
+      'https://www.pixiv.net/artworks/114537263',
+      'https://www.artstation.com/artwork/OG4qa8'
     ]
   },
   {
@@ -490,8 +491,9 @@ export const artworks: Artwork[] = [
     featured: false,
     tags: ['3d', 'blender', 'cycles', 'pbr'],
     externalUrl: [
-      '',
-      ''
+      'https://www.pixiv.net/artworks/113132349',
+      'https://www.artstation.com/artwork/9ELeXO',
+      'https://skfb.ly/oNpCN'
     ]
   },
   {
@@ -506,8 +508,9 @@ export const artworks: Artwork[] = [
     featured: false,
     tags: ['3d', 'blender', 'substance-painter', 'cycles', 'pbr'],
     externalUrl: [
-      '',
-      ''
+      'https://www.pixiv.net/artworks/112938280',
+      'https://www.artstation.com/artwork/492Bzl',
+      'https://skfb.ly/oMQ9Q'
     ]
   },
   {
@@ -522,8 +525,9 @@ export const artworks: Artwork[] = [
     featured: false,
     tags: ['3d', 'blender', 'zbrush', 'substance-painter', 'pbr'],
     externalUrl: [
-      '',
-      ''
+      'https://www.pixiv.net/artworks/109868455',
+      'https://www.artstation.com/artwork/lD5BVV',
+      'https://skfb.ly/oMEwM'
     ]
   },
 ]
