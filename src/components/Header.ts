@@ -13,6 +13,7 @@
 import { navItems } from '../data/navigation.ts'
 import { i18n, currentLang } from '../data/i18n.ts'
 import { toggleNavigation } from './Navigation.ts'
+import avatarSrc from '../assets/icons/profile/MengGe_KKD.webp'
 
 class SiteHeader {
   private el: HTMLElement
@@ -39,7 +40,7 @@ class SiteHeader {
     avatarLink.setAttribute('aria-label', 'Home')
 
     const avatarImg = document.createElement('img')
-    avatarImg.src = '../src/assets/icons/profile/MengGe_KKD.webp'
+    avatarImg.src = avatarSrc
     avatarImg.alt = 'MenggeKKD'
     avatarImg.className = 'header-avatar-img'
     avatarImg.onerror = () => {
