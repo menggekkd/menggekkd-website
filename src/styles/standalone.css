@@ -4,19 +4,22 @@
    ========================================================================== */
 
 body.standalone-layout {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
   margin: 0;
-  padding: var(--space-5);
+  padding: 0;
   background: var(--color-bg-base);
   text-align: center;
+  /* Remove old flex centering — #app handles it below */
 }
 
 body.standalone-layout #app {
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  min-height: 100vh;
+  width: 100%;
+  padding: var(--space-5);
+  box-sizing: border-box;
 }
 
 .standalone-card {
@@ -27,7 +30,6 @@ body.standalone-layout #app {
   backdrop-filter: var(--glass-blur);
   border-radius: var(--radius-lg);
   padding: var(--space-6) var(--space-5);
-  box-shadow: var(--glass-shadow);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -37,7 +39,7 @@ body.standalone-layout #app {
 
 .standalone-icon {
   font-size: 3rem;
-  color: var(--color-text-secondary);
+  color: var(--color-text-primary);
   margin-bottom: var(--space-2);
 }
 
@@ -106,17 +108,20 @@ body.standalone-layout #app {
   background: rgba(255, 255, 255, 0.15);
 }
 
-/* Red warning theme for Redirect page */
-.standalone-theme-warning .standalone-card {
-  background: rgba(154, 154, 48, 0.15); /* --color-warning */
+/* Red warning theme for Redirect page & Age Gate failure */
+.standalone-theme-warning .standalone-card,
+.standalone-theme-danger .standalone-card {
+  background: rgba(170, 51, 51, 0.08);
 }
 
-.standalone-theme-warning .standalone-icon {
-  color: var(--color-warning);
+.standalone-theme-warning .standalone-icon,
+.standalone-theme-danger .standalone-icon {
+  color: var(--color-danger);
 }
 
-.standalone-theme-warning .standalone-title {
-  color: var(--color-warning);
+.standalone-theme-warning .standalone-title,
+.standalone-theme-danger .standalone-title {
+  color: var(--color-danger);
 }
 
 /* Age Gate Form */

@@ -112,10 +112,13 @@ form.addEventListener('submit', (e) => {
 function showDenial() {
   form.style.display = 'none'
 
+  // Apply danger theme via class (like redirect page)
+  document.body.classList.add('standalone-theme-danger')
+
   icon.className = 'fa-solid fa-lock standalone-icon'
-  icon.style.color = 'var(--color-danger)'
 
   title.textContent = lang === 'zh' ? '访问受限' : 'Access Denied'
+  title.style.color = ''  // clear any inline color — CSS class handles it
   desc.textContent = lang === 'zh'
     ? '抱歉，您未达到访问此内容所需的年龄要求。'
     : 'Sorry, you do not meet the age requirement to access this content.'
