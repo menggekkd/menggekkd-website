@@ -37,7 +37,6 @@ export const artworks: Artwork[] = [
       'https://www.pixiv.net/artworks/143526293',
       'https://www.artstation.com/artwork/eRAZg6'
     ]
-
   },
   {
     id: 'aw-20260218-001',
@@ -50,6 +49,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 1 / 1.414,
     featured: true,
     tags: ['illustration', '2d', 'hatsune-miku'],
+    externalUrl: [
+      'https://www.pixiv.net/artworks/141324131',
+      'https://www.artstation.com/artwork/8BJ5NO'
+    ]
   },
   {
     id: 'aw-20251030-001',
@@ -62,6 +65,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 1 / 1,
     featured: true,
     tags: ['illustration', '2d', 'lum'],
+    externalUrl: [
+      'https://www.pixiv.net/artworks/136852953',
+      'https://www.artstation.com/artwork/QK3vk3'
+    ]
   },
   {
     id: 'aw-20250911-001',
@@ -74,6 +81,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 16 / 9,
     featured: true,
     tags: ['illustration', '2d', 'hatsune-miku'],
+    externalUrl: [
+      'https://www.pixiv.net/artworks/134979355',
+      'https://www.artstation.com/artwork/eR6Gkb'
+    ]
   },
   {
     id: 'aw-20250829-001',
@@ -86,6 +97,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 16 / 9,
     featured: false,
     tags: ['3d', 'blender', 'cycles', 'pbr', 'weapons', 'hard-surface'],
+    externalUrl: [
+      'https://www.artstation.com/artwork/8BGrE6',
+      'https://skfb.ly/pACTx'
+    ]
   },
   {
     id: 'aw-20250804-001',
@@ -98,6 +113,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 1.414 / 1,
     featured: false,
     tags: ['illustration', '2d', 'hatsune-miku', 'ame-chan'],
+    externalUrl: [
+      '',
+      ''
+    ]
   },
   {
     id: 'aw-20250504-001',
@@ -110,6 +129,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 16 / 9,
     featured: true,
     tags: ['illustration', '2d', 'hatsune-miku'],
+    externalUrl: [
+      '',
+      ''
+    ]
   },
   {
     id: 'aw-20250215-001',
@@ -122,6 +145,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 16 / 9,
     featured: true,
     tags: ['viedo', 'animation', 'after-effects', 'illustration'],
+    externalUrl: [
+      '',
+      ''
+    ]
   },
   {
     id: 'aw-20250414-001',
@@ -134,6 +161,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 4 / 3,
     featured: false,
     tags: ['illustration', '2d', 'oc', 'cian'],
+    externalUrl: [
+      '',
+      ''
+    ]
   },
   {
     id: 'aw-20241225-001',
@@ -146,6 +177,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 2 / 3,
     featured: false,
     tags: ['illustration', '2d', 'hatsune-miku', 'ame-chan'],
+    externalUrl: [
+      '',
+      ''
+    ]
   },
   {
     id: 'aw-20241212-001',
@@ -158,6 +193,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 3 / 5,
     featured: true,
     tags: ['illustration', '2d', 'bk'],
+    externalUrl: [
+      '',
+      ''
+    ]
   },
   {
     id: 'aw-20241107-002',
@@ -170,6 +209,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 16 / 9,
     featured: true,
     tags: ['3d', 'animation', 'blender', 'eevee', 'npr', 'ame-chan'],
+    externalUrl: [
+      '',
+      ''
+    ]
   },
   {
     id: 'aw-20241107-001',
@@ -182,6 +225,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 16 / 9,
     featured: true,
     tags: ['3d', 'animation', 'blender', 'eevee', 'npr', 'ame-chan'],
+    externalUrl: [
+      '',
+      ''
+    ]
   },
   {
     id: 'aw-20241030-001',
@@ -194,6 +241,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 3 / 4,
     featured: false,
     tags: ['illustration', '2d', 'lum'],
+    externalUrl: [
+      '',
+      ''
+    ]
   },
   {
     id: 'aw-20241019-001',
@@ -206,6 +257,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 16 / 9,
     featured: true,
     tags: ['illustration', '2d', 'oc', 'psbastards', 'cian'],
+    externalUrl: [
+      '',
+      ''
+    ]
   },
   {
     id: 'aw-20241005-001',
@@ -218,6 +273,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 16 / 9,
     featured: false,
     tags: ['3d', 'blender', 'cycles', 'pbr'],
+    externalUrl: [
+      '',
+      ''
+    ]
   },
   {
     id: 'aw-20240911-001',
@@ -230,6 +289,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 16 / 9,
     featured: true,
     tags: ['illustration', '2d'],
+    externalUrl: [
+      '',
+      ''
+    ]
   },
   {
     id: 'aw-20240827-001',
@@ -242,6 +305,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 1 / 1,
     featured: true,
     tags: ['illustration', '2d'],
+    externalUrl: [
+      '',
+      ''
+    ]
   },
   {
     id: 'aw-20240703-001',
@@ -254,6 +321,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 16 / 9,
     featured: true,
     tags: ['3d', 'blender', 'eevee', 'cycles', 'pbr', 'assets', 'character'],
+    externalUrl: [
+      '',
+      ''
+    ]
   },
   {
     id: 'aw-20240625-001',
@@ -266,6 +337,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 16 / 9,
     featured: false,
     tags: ['illustration', '2d', 'hatsune-miku'],
+    externalUrl: [
+      '',
+      ''
+    ]
   },
   {
     id: 'aw-20240614-001',
@@ -278,6 +353,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 1 / 1.414,
     featured: false,
     tags: ['illustration', '2d'],
+    externalUrl: [
+      '',
+      ''
+    ]
   },
   {
     id: 'aw-20240503-001',
@@ -290,6 +369,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 1 / 1,
     featured: false,
     tags: ['illustration', '2d'],
+    externalUrl: [
+      '',
+      ''
+    ]
   },
   {
     id: 'aw-20240414-001',
@@ -302,6 +385,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 16 / 9,
     featured: false,
     tags: ['3d', 'blender', 'cycles', 'pbr'],
+    externalUrl: [
+      '',
+      ''
+    ]
   },
   {
     id: 'aw-20240314-002',
@@ -314,6 +401,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 16 / 9,
     featured: false,
     tags: ['illustration', '2d', 'oc', 'cian', 'psblastards'],
+    externalUrl: [
+      '',
+      ''
+    ]
   },
   {
     id: 'aw-20240314-001',
@@ -326,6 +417,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 16 / 9,
     featured: false,
     tags: ['illustration', '2d', 'oc', 'cian', 'psblastards'],
+    externalUrl: [
+      '',
+      ''
+    ]
   },
   {
     id: 'aw-20240311-001',
@@ -338,6 +433,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 9 / 10,
     featured: false,
     tags: ['3d', 'blender', 'eevee', 'npr'],
+    externalUrl: [
+      '',
+      ''
+    ]
   },
   {
     id: 'aw-20240208-001',
@@ -350,6 +449,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 16 / 9,
     featured: true,
     tags: ['3d', 'unity3d', 'blender','substance-painter', 'pbr'],
+    externalUrl: [
+      '',
+      ''
+    ]
   },
   {
     id: 'aw-20231225-001',
@@ -362,6 +465,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 576 / 419,
     featured: false,
     tags: ['illustration', '2d', 'oc'],
+    externalUrl: [
+      '',
+      ''
+    ]
   },
   {
     id: 'aw-20231104-001',
@@ -374,6 +481,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 5 / 8,
     featured: false,
     tags: ['3d', 'blender', 'cycles', 'pbr'],
+    externalUrl: [
+      '',
+      ''
+    ]
   },
   {
     id: 'aw-20231029-001',
@@ -386,6 +497,10 @@ export const artworks: Artwork[] = [
     aspectRatio: 16 / 9,
     featured: false,
     tags: ['3d', 'blender', 'substance-painter', 'cycles', 'pbr'],
+    externalUrl: [
+      '',
+      ''
+    ]
   },
   {
     id: 'aw-20230713-001',
@@ -398,5 +513,9 @@ export const artworks: Artwork[] = [
     aspectRatio: 16 / 9,
     featured: false,
     tags: ['3d', 'blender', 'zbrush', 'substance-painter', 'pbr'],
+    externalUrl: [
+      '',
+      ''
+    ]
   },
 ]
