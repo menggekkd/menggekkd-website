@@ -3,14 +3,18 @@ import '../styles/standalone.css'
 
 import { currentLang } from '../data/i18n.ts'
 
+import sorryIcon from '../assets/icons/ui/Icon_mengmoji-sorry.webp'
+
 const lang = currentLang
 const app = document.getElementById('app')!
 
 const card = document.createElement('div')
 card.className = 'standalone-card'
 
-const icon = document.createElement('i')
-icon.className = 'fa-solid fa-ghost standalone-icon'
+const icon = document.createElement('img')
+icon.className = 'standalone-icon'
+icon.src = sorryIcon
+icon.alt = '404'
 
 const title = document.createElement('h1')
 title.className = 'standalone-title'

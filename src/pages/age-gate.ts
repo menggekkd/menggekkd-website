@@ -2,6 +2,8 @@ import '../style.css'
 import '../styles/standalone.css'
 
 import { currentLang } from '../data/i18n.ts'
+import thinkingIcon from '../assets/icons/ui/Icon_mengmoji-thinking.webp'
+import susIcon from '../assets/icons/ui/Icon-mengmoji-sus.webp'
 
 const lang = currentLang
 const app = document.getElementById('app')!
@@ -18,8 +20,10 @@ if (sessionStorage.getItem('ageVerified') === 'true') {
 const card = document.createElement('div')
 card.className = 'standalone-card'
 
-const icon = document.createElement('i')
-icon.className = 'fa-solid fa-user-shield standalone-icon'
+const icon = document.createElement('img') as HTMLImageElement
+icon.className = 'standalone-icon'
+icon.src = thinkingIcon
+icon.alt = 'Age Verification'
 
 const title = document.createElement('h1')
 title.className = 'standalone-title'
@@ -115,7 +119,9 @@ function showDenial() {
   // Apply danger theme via class (like redirect page)
   document.body.classList.add('standalone-theme-danger')
 
-  icon.className = 'fa-solid fa-lock standalone-icon'
+  // Swap to sus icon
+  ;(icon as HTMLImageElement).src = susIcon
+  ;(icon as HTMLImageElement).alt = 'Access Denied'
 
   title.textContent = lang === 'zh' ? '访问受限' : 'Access Denied'
   title.style.color = ''  // clear any inline color — CSS class handles it

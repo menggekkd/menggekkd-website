@@ -38,7 +38,10 @@ body.standalone-layout #app {
 }
 
 .standalone-icon {
-  font-size: 3rem;
+  font-size: 4.5rem;    /* for <i> font icons */
+  width: 96px;        /* for <img> */
+  height: 96px;
+  object-fit: contain;
   color: var(--color-text-primary);
   margin-bottom: var(--space-2);
 }
@@ -59,8 +62,8 @@ body.standalone-layout #app {
 .standalone-countdown {
   font-family: 'JetBrains Mono', monospace;
   font-weight: 700;
-  color: var(--color-accent-hover);
-  background: var(--color-bg-elevated);
+  color: var(--color-text-primary);
+  background: var(--glass-bg-strong);
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-sm);
   margin-top: var(--space-2);

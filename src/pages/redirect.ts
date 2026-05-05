@@ -2,6 +2,7 @@ import '../style.css'
 import '../styles/standalone.css'
 
 import { currentLang } from '../data/i18n.ts'
+import thinkingIcon from '../assets/icons/ui/Icon_mengmoji-thinking.webp'
 
 const lang = currentLang
 const app = document.getElementById('app')!
@@ -13,8 +14,10 @@ const targetURL = urlParams.get('target')
 const card = document.createElement('div')
 card.className = 'standalone-card'
 
-const icon = document.createElement('i')
-icon.className = 'fa-solid fa-triangle-exclamation standalone-icon'
+const icon = document.createElement('img')
+icon.className = 'standalone-icon'
+icon.src = thinkingIcon
+icon.alt = 'Warning'
 
 const title = document.createElement('h1')
 title.className = 'standalone-title'
