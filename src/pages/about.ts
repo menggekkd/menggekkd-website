@@ -7,6 +7,7 @@ import { mountFooter } from '../components/Footer.ts'
 import { mountMasonryGallery } from '../components/MasonryGallery.ts'
 import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
 import { currentLang } from '../data/i18n.ts'
+import platformsBg from '../assets/ui/background/BG_WarmthFromMiku.webp'
 
 setupExternalLinkInterceptor()
 import { artworks } from '../data/artworks.ts'
@@ -252,6 +253,7 @@ app.appendChild(shell)
 // ════════════════════════════════════════════════════════════════════════════
 const platformsSection = document.createElement('section')
 platformsSection.className = 'about-platforms-section'
+platformsSection.style.backgroundImage = `url(${platformsBg})`
 
 const cardInner = document.createElement('div')
 cardInner.className = 'about-platforms-inner'
