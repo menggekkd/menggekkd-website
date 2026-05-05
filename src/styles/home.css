@@ -99,20 +99,7 @@
   background: var(--glass-bg-hover);
 }
 
-/* ── Background ──────────────────────────────────────────────────────── */
-/* Use gradient as placeholder; replace with actual image via body.has-bg */
-body:not(.has-bg) {
-  background-image: radial-gradient(
-      ellipse at 20% 50%,
-      rgba(38, 105, 128, 0.18) 0%,
-      transparent 55%
-    ),
-    radial-gradient(
-      ellipse at 80% 20%,
-      rgba(38, 105, 128, 0.10) 0%,
-      transparent 55%
-    );
-}
+/* Background is now purely defined by var(--color-bg-base) in layout.css */
 
 /* ── Responsive ──────────────────────────────────────────────────────── */
 @media (max-width: 576px) {
