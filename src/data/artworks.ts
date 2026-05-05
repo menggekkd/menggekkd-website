@@ -162,8 +162,10 @@ export const artworks: Artwork[] = [
     featured: true,
     tags: ['viedo', 'animation', 'after-effects', 'illustration'],
     externalUrl: [
-      '',
-      ''
+      'https://bilibili.com/video/BV1LCAweAEap',
+      'https://youtube.com/shorts/aQeS11u-OvQ?si=aXjEa42suW2_Z1NA',
+      'https://www.pixiv.net/artworks/127276077',
+      'https://www.artstation.com/artwork/GvdvdW'
     ]
   },
   {
@@ -178,8 +180,8 @@ export const artworks: Artwork[] = [
     featured: false,
     tags: ['illustration', '2d', 'hatsune-miku', 'ame-chan'],
     externalUrl: [
-      '',
-      ''
+      'https://www.pixiv.net/artworks/125512454',
+      'https://www.artstation.com/artwork/V2N9lN'
     ]
   },
   {
@@ -194,8 +196,8 @@ export const artworks: Artwork[] = [
     featured: true,
     tags: ['illustration', '2d', 'bk'],
     externalUrl: [
-      '',
-      ''
+      'https://www.pixiv.net/artworks/125111825',
+      'https://www.artstation.com/artwork/8B1XaO'
     ]
   },
   {
@@ -210,8 +212,10 @@ export const artworks: Artwork[] = [
     featured: true,
     tags: ['3d', 'animation', 'blender', 'eevee', 'npr', 'ame-chan'],
     externalUrl: [
-      '',
-      ''
+      'https://www.bilibili.com/video/BV1SVD2Y7Ey3',
+      'https://youtu.be/4iPXvY0JHWs',
+      'https://www.pixiv.net/artworks/124069022',
+      'https://www.artstation.com/artwork/5WdOgJ'
     ]
   },
   {
@@ -226,8 +230,10 @@ export const artworks: Artwork[] = [
     featured: true,
     tags: ['3d', 'animation', 'blender', 'eevee', 'npr', 'ame-chan'],
     externalUrl: [
-      '',
-      ''
+      'https://www.bilibili.com/video/BV1SVD2Y7Ey3',
+      'https://youtu.be/4iPXvY0JHWs',
+      'https://www.pixiv.net/artworks/124069022',
+      'https://www.artstation.com/artwork/5WdOgJ'
     ]
   },
   {
@@ -242,8 +248,8 @@ export const artworks: Artwork[] = [
     featured: false,
     tags: ['illustration', '2d', 'lum'],
     externalUrl: [
-      '',
-      ''
+      'https://www.pixiv.net/artworks/123802053',
+      'https://www.artstation.com/artwork/Gv1o3d'
     ]
   },
   {
@@ -258,8 +264,8 @@ export const artworks: Artwork[] = [
     featured: true,
     tags: ['illustration', '2d', 'oc', 'psbastards', 'cian'],
     externalUrl: [
-      '',
-      ''
+      'https://www.pixiv.net/artworks/123169451',
+      'https://www.artstation.com/artwork/wrrn4Y'
     ]
   },
   {
@@ -274,8 +280,8 @@ export const artworks: Artwork[] = [
     featured: false,
     tags: ['3d', 'blender', 'cycles', 'pbr'],
     externalUrl: [
-      '',
-      ''
+      'https://www.pixiv.net/artworks/123049944',
+      'https://www.artstation.com/artwork/0llonw',
     ]
   },
   {
@@ -290,8 +296,8 @@ export const artworks: Artwork[] = [
     featured: true,
     tags: ['illustration', '2d'],
     externalUrl: [
-      '',
-      ''
+      'https://www.pixiv.net/artworks/122326671',
+      'https://www.artstation.com/artwork/Jre5qD'
     ]
   },
   {
@@ -306,8 +312,8 @@ export const artworks: Artwork[] = [
     featured: true,
     tags: ['illustration', '2d'],
     externalUrl: [
-      '',
-      ''
+      'https://www.pixiv.net/artworks/121878135',
+      'https://www.artstation.com/artwork/vb2rnD'
     ]
   },
   {
@@ -322,8 +328,10 @@ export const artworks: Artwork[] = [
     featured: true,
     tags: ['3d', 'blender', 'eevee', 'cycles', 'pbr', 'assets', 'character'],
     externalUrl: [
-      '',
-      ''
+      'https://menggekkd.itch.io/pomni-3d-model',
+      'https://fab.com/s/e47155f2260a',
+      'https://menggekkd.gumroad.com/l/pomni-3d-model',
+      'https://www.artstation.com/artwork/oJQQaz'
     ]
   },
   {
