@@ -30,8 +30,8 @@ title.textContent = lang === 'zh' ? '插画作品' : 'Illustrations'
 const desc = document.createElement('p')
 desc.className = 'works-desc'
 desc.textContent = lang === 'zh'
-  ? '这是我的 2D 插画和角色设计作品，探索不同的风格与故事。'
-  : 'A collection of my 2D illustrations and character designs, exploring various styles and stories.'
+  ? '这里是萌哥的插画作品。'
+  : 'Here are MengGe’s illustrations.'
 
 const btn = document.createElement('a')
 btn.className = 'works-action-btn'
