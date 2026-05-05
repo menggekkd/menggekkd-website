@@ -30,8 +30,8 @@ title.textContent = lang === 'zh' ? '视频内容' : 'Videos'
 const desc = document.createElement('p')
 desc.className = 'works-desc'
 desc.textContent = lang === 'zh'
-  ? '这是我的动画与视频剪辑作品，包含创作过程与故事短片。'
-  : 'A collection of my animations and video edits, featuring creative processes and short stories.'
+  ? '这里是萌哥制作的视频。'
+  : 'Here are the videos made by MengGe.'
 
 const btn = document.createElement('a')
 btn.className = 'works-action-btn'
