@@ -27,6 +27,7 @@
 .lightbox-overlay .lightbox-btn,
 .lightbox-overlay .lightbox-close,
 .lightbox-overlay .lightbox-counter,
+.lightbox-overlay .lightbox-info-stack,
 .lightbox-overlay .lightbox-details,
 .lightbox-overlay .lightbox-kb-hints {
   transition:
@@ -38,6 +39,7 @@
 .lightbox-overlay.is-idle .lightbox-btn,
 .lightbox-overlay.is-idle .lightbox-close,
 .lightbox-overlay.is-idle .lightbox-counter,
+.lightbox-overlay.is-idle .lightbox-info-stack,
 .lightbox-overlay.is-idle .lightbox-details,
 .lightbox-overlay.is-idle .lightbox-kb-hints {
   opacity: 0;
@@ -62,12 +64,16 @@
   align-items: center;
   justify-content: center;
   cursor: zoom-in;
-  transition: transform var(--transition-base);
+  overflow: visible;
+  touch-action: none;
 }
 
 .lightbox-img-wrap.is-zoomed {
-  cursor: zoom-out;
-  transform: scale(1.8);
+  cursor: grab;
+}
+
+.lightbox-img-wrap.is-panning {
+  cursor: grabbing;
 }
 
 .lightbox-img {
@@ -76,6 +82,16 @@
   object-fit: contain;
   border-radius: var(--radius-md);
   display: block;
+  transform-origin: center center;
+  will-change: transform;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition:
+    opacity var(--transition-fast),
+    transform 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.lightbox-img-wrap.is-panning .lightbox-img {
   transition: opacity var(--transition-fast);
 }
 
@@ -153,14 +169,22 @@
   overflow: hidden;
 }
 
-/* ── External link buttons (above details, bottom-left) ──────────────── */
-.lightbox-ext-links {
+/* ── Bottom-left information stack ───────────────────────────────────── */
+.lightbox-info-stack {
   position: absolute;
-  bottom: calc(var(--space-5) + 48px + var(--space-2));
+  bottom: var(--space-5);
   left: var(--space-5);
   display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-2);
   z-index: 2;
+}
+
+/* ── External link buttons (above details, bottom-left) ──────────────── */
+.lightbox-ext-links {
+  display: flex;
+  gap: var(--space-2);
   transition: opacity 600ms ease;
 }
 
@@ -187,19 +211,10 @@
   color: var(--color-text-primary);
 }
 
-.lightbox-overlay.is-idle .lightbox-ext-links {
-  opacity: 0;
-  pointer-events: none;
-}
-
 /* ── Details panel (bottom-left, collapsible) ────────────────────────── */
 .lightbox-details {
-  position: absolute;
-  bottom: var(--space-5);
-  left: var(--space-5);
   max-width: min(360px, 40vw);
   cursor: pointer;
-  z-index: 2;
 }
 
 .lightbox-details-header {
@@ -320,6 +335,10 @@
   .lightbox-prev { left: var(--space-2); }
   .lightbox-next { right: var(--space-2); }
   .lightbox-details { max-width: calc(100vw - var(--space-9)); }
+  .lightbox-info-stack {
+    left: var(--space-4);
+    bottom: var(--space-4);
+  }
 }
 
 @media (max-width: 480px) {

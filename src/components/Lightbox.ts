@@ -19,6 +19,7 @@ import { getPlatformIcon } from '../utils/platform.ts'
 
 // Idle timeout in milliseconds
 const IDLE_TIMEOUT_MS = 3000
+const ZOOM_SCALE = 2
 
 class LightboxManager {
   private overlay:    HTMLElement
@@ -39,6 +40,17 @@ class LightboxManager {
   private isOpen        = false
   private isExpanded    = false
   private isZoomed      = false
+  private panX          = 0
+  private panY          = 0
+  private isPanning     = false
+  private didPan        = false
+  private suppressZoomClick = false
+  private panPointerId  = -1
+  private panStartX     = 0
+  private panStartY     = 0
+  private panOriginX    = 0
+  private panOriginY    = 0
+  private scrollYBeforeOpen = 0
   private idleTimer:    ReturnType<typeof setTimeout> | null = null
 
   constructor() {
@@ -92,19 +104,20 @@ class LightboxManager {
         </button>
       </div>
 
-      <!-- External link buttons container (above details, bottom-left) -->
-      <div class="lightbox-ext-links" aria-label="External links"></div>
+      <!-- Bottom-left info stack. External links stay above the details panel. -->
+      <div class="lightbox-info-stack">
+        <div class="lightbox-ext-links" aria-label="External links"></div>
 
-      <!-- Details panel (bottom-left) -->
-      <div class="lightbox-details" role="group" aria-label="Image details">
-        <div class="lightbox-details-header">
-          <span class="lightbox-title"></span>
-          <i class="fa-solid fa-chevron-up lightbox-chevron" aria-hidden="true"></i>
-        </div>
-        <div class="lightbox-details-body">
-          <div class="lightbox-details-body-inner">
-            <p class="lightbox-desc"></p>
-            <span class="lightbox-date"></span>
+        <div class="lightbox-details" role="group" aria-label="Image details">
+          <div class="lightbox-details-header">
+            <span class="lightbox-title"></span>
+            <i class="fa-solid fa-chevron-up lightbox-chevron" aria-hidden="true"></i>
+          </div>
+          <div class="lightbox-details-body">
+            <div class="lightbox-details-body-inner">
+              <p class="lightbox-desc"></p>
+              <span class="lightbox-date"></span>
+            </div>
           </div>
         </div>
       </div>
@@ -150,17 +163,44 @@ class LightboxManager {
 
   // ── Event binding ──────────────────────────────────────────────────────
   private bindEvents(): void {
-    // Close on backdrop click
+    // Close when clicking the empty backdrop/stage, but keep controls interactive.
     this.overlay.addEventListener('click', (e) => {
-      if (e.target === this.overlay) this.close()
+      const target = e.target as HTMLElement
+      const interactive = target.closest(
+        '.lightbox-img-wrap, .lightbox-btn, .lightbox-close, .lightbox-info-stack, .lightbox-counter, .lightbox-kb-hints'
+      )
+      if (!interactive) this.close()
     })
+
+    // Never let wheel/touch scrolling leak to the page behind the lightbox.
+    this.overlay.addEventListener('wheel', (e) => {
+      if (!this.isOpen) return
+      e.preventDefault()
+    }, { passive: false })
+    this.overlay.addEventListener('touchmove', (e) => {
+      if (!this.isOpen) return
+      e.preventDefault()
+    }, { passive: false })
 
     this.closeBtn.addEventListener('click', () => this.close())
     this.prevBtn.addEventListener('click', () => this.navigate(-1))
     this.nextBtn.addEventListener('click', () => this.navigate(1))
 
     // Image zoom
-    this.imgWrap.addEventListener('click', () => this.toggleZoom())
+    this.imgWrap.addEventListener('click', (e) => {
+      if (this.suppressZoomClick) {
+        e.preventDefault()
+        e.stopPropagation()
+        this.suppressZoomClick = false
+        return
+      }
+      this.toggleZoom()
+    })
+    this.imgWrap.addEventListener('wheel', this.onZoomPan, { passive: false })
+    this.imgWrap.addEventListener('pointerdown', this.onPanStart)
+    this.imgWrap.addEventListener('pointermove', this.onPanMove)
+    this.imgWrap.addEventListener('pointerup', this.onPanEnd)
+    this.imgWrap.addEventListener('pointercancel', this.onPanEnd)
 
     // Details panel toggle
     this.details.addEventListener('click', () => this.toggleDetails())
@@ -186,6 +226,7 @@ class LightboxManager {
       touchStartX = e.touches[0].clientX
     }, { passive: true })
     this.overlay.addEventListener('touchend', (e) => {
+      if (this.isZoomed) return
       const dx = e.changedTouches[0].clientX - touchStartX
       if (Math.abs(dx) > 50) this.navigate(dx < 0 ? 1 : -1)
     }, { passive: true })
@@ -205,6 +246,7 @@ class LightboxManager {
     // Reset zoom
     this.isZoomed = false
     this.imgWrap.classList.remove('is-zoomed')
+    this.resetPan()
 
     // Load image
     this.img.classList.add('is-loading')
@@ -255,6 +297,102 @@ class LightboxManager {
   private toggleZoom(): void {
     this.isZoomed = !this.isZoomed
     this.imgWrap.classList.toggle('is-zoomed', this.isZoomed)
+    if (!this.isZoomed) this.resetPan()
+    this.applyImageTransform()
+    this.onActivity()
+  }
+
+  private resetPan(): void {
+    this.panX = 0
+    this.panY = 0
+    this.isPanning = false
+    this.didPan = false
+    this.suppressZoomClick = false
+    this.panPointerId = -1
+    this.imgWrap.classList.remove('is-panning')
+    this.applyImageTransform()
+  }
+
+  private applyImageTransform(): void {
+    if (!this.isZoomed) {
+      this.img.style.transform = ''
+      return
+    }
+
+    this.clampPan()
+    this.img.style.transform = `translate3d(${this.panX}px, ${this.panY}px, 0) scale(${ZOOM_SCALE})`
+  }
+
+  private clampPan(): void {
+    const baseWidth = this.img.clientWidth
+    const baseHeight = this.img.clientHeight
+    const maxX = Math.max(0, (baseWidth * ZOOM_SCALE - window.innerWidth) / 2)
+    const maxY = Math.max(0, (baseHeight * ZOOM_SCALE - window.innerHeight) / 2)
+
+    this.panX = Math.max(-maxX, Math.min(maxX, this.panX))
+    this.panY = Math.max(-maxY, Math.min(maxY, this.panY))
+  }
+
+  private onZoomPan = (e: WheelEvent): void => {
+    if (!this.isOpen || !this.isZoomed) return
+
+    e.preventDefault()
+    e.stopPropagation()
+
+    this.panX -= e.deltaX
+    this.panY -= e.deltaY
+    this.applyImageTransform()
+    this.onActivity()
+  }
+
+  private onPanStart = (e: PointerEvent): void => {
+    if (!this.isOpen || !this.isZoomed || e.button !== 0) return
+
+    e.preventDefault()
+    e.stopPropagation()
+
+    this.isPanning = true
+    this.didPan = false
+    this.panPointerId = e.pointerId
+    this.panStartX = e.clientX
+    this.panStartY = e.clientY
+    this.panOriginX = this.panX
+    this.panOriginY = this.panY
+    this.imgWrap.classList.add('is-panning')
+    this.imgWrap.setPointerCapture(e.pointerId)
+    this.onActivity()
+  }
+
+  private onPanMove = (e: PointerEvent): void => {
+    if (!this.isPanning || e.pointerId !== this.panPointerId) return
+
+    e.preventDefault()
+    e.stopPropagation()
+
+    const dx = e.clientX - this.panStartX
+    const dy = e.clientY - this.panStartY
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) this.didPan = true
+
+    this.panX = this.panOriginX + dx
+    this.panY = this.panOriginY + dy
+    this.applyImageTransform()
+    this.onActivity()
+  }
+
+  private onPanEnd = (e: PointerEvent): void => {
+    if (!this.isPanning || e.pointerId !== this.panPointerId) return
+
+    e.preventDefault()
+    e.stopPropagation()
+
+    this.isPanning = false
+    this.panPointerId = -1
+    this.imgWrap.classList.remove('is-panning')
+    if (this.didPan) this.suppressZoomClick = true
+
+    if (this.imgWrap.hasPointerCapture(e.pointerId)) {
+      this.imgWrap.releasePointerCapture(e.pointerId)
+    }
     this.onActivity()
   }
 
@@ -277,7 +415,7 @@ class LightboxManager {
 
     this.isOpen = true
     this.overlay.classList.add('is-open')
-    document.body.style.overflow = 'hidden'
+    this.lockPageScroll()
 
     this.showAt(this.currentIndex)
     this.startIdleTimer()
@@ -286,11 +424,34 @@ class LightboxManager {
   close(): void {
     this.isOpen = false
     this.overlay.classList.remove('is-open')
-    document.body.style.overflow = ''
+    this.unlockPageScroll()
 
     this.isZoomed = false
     this.imgWrap.classList.remove('is-zoomed')
+    this.resetPan()
     this.stopIdleTimer()
+  }
+
+  private lockPageScroll(): void {
+    this.scrollYBeforeOpen = window.scrollY
+    document.documentElement.style.scrollBehavior = 'auto'
+    document.body.style.position = 'fixed'
+    document.body.style.top = `-${this.scrollYBeforeOpen}px`
+    document.body.style.left = '0'
+    document.body.style.right = '0'
+    document.body.style.width = '100%'
+    document.body.style.overflow = 'hidden'
+  }
+
+  private unlockPageScroll(): void {
+    document.body.style.position = ''
+    document.body.style.top = ''
+    document.body.style.left = ''
+    document.body.style.right = ''
+    document.body.style.width = ''
+    document.body.style.overflow = ''
+    window.scrollTo(0, this.scrollYBeforeOpen)
+    document.documentElement.style.scrollBehavior = ''
   }
 }
 
