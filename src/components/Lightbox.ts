@@ -51,6 +51,7 @@ class LightboxManager {
   private panOriginX    = 0
   private panOriginY    = 0
   private scrollYBeforeOpen = 0
+  private wheelPanTimer: ReturnType<typeof setTimeout> | null = null
   private idleTimer:    ReturnType<typeof setTimeout> | null = null
 
   constructor() {
@@ -310,6 +311,7 @@ class LightboxManager {
     this.suppressZoomClick = false
     this.panPointerId = -1
     this.imgWrap.classList.remove('is-panning')
+    this.stopWheelPan()
     this.applyImageTransform()
   }
 
@@ -341,8 +343,23 @@ class LightboxManager {
 
     this.panX -= e.deltaX
     this.panY -= e.deltaY
+    this.startWheelPan()
     this.applyImageTransform()
     this.onActivity()
+  }
+
+  private startWheelPan(): void {
+    this.imgWrap.classList.add('is-wheel-panning')
+    if (this.wheelPanTimer) clearTimeout(this.wheelPanTimer)
+    this.wheelPanTimer = setTimeout(() => {
+      this.stopWheelPan()
+    }, 90)
+  }
+
+  private stopWheelPan(): void {
+    if (this.wheelPanTimer) clearTimeout(this.wheelPanTimer)
+    this.wheelPanTimer = null
+    this.imgWrap.classList.remove('is-wheel-panning')
   }
 
   private onPanStart = (e: PointerEvent): void => {
