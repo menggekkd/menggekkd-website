@@ -413,12 +413,24 @@
   font-size: 0.95rem;
   color: var(--color-text-primary);
   font-weight: 500;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.contact-method-action {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: max-content;
 }
 
 .secure-email-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
+  max-width: 100%;
   padding: 7px 16px;
   border-radius: var(--radius-full);
   background: rgba(255, 255, 255, 0.06);
@@ -430,6 +442,10 @@
   flex-shrink: 0;
 }
 
+.secure-email-btn span {
+  overflow-wrap: anywhere;
+}
+
 .secure-email-btn:hover,
 .secure-email-btn.is-revealed {
   background: rgba(255, 255, 255, 0.12);
@@ -437,6 +453,11 @@
 }
 
 .secure-email-btn.is-revealed { color: var(--color-accent-hover); }
+
+.turnstile-widget-container {
+  max-width: 100%;
+  overflow: hidden;
+}
 
 .contact-note {
   font-size: 0.9rem;
@@ -453,6 +474,12 @@
   .page-shell { padding-inline: var(--space-4); }
 
   .contact-method { flex-wrap: wrap; }
+
+  .contact-method-action {
+    flex-basis: 100%;
+    justify-content: flex-start;
+    padding-left: calc(46px + var(--space-4));
+  }
 }
 
 @media (max-width: 480px) {
@@ -463,5 +490,20 @@
   .about-hero {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .contact-method {
+    align-items: flex-start;
+    padding: var(--space-4);
+  }
+
+  .contact-method-action {
+    padding-left: 0;
+  }
+
+  .secure-email-btn {
+    width: 100%;
+    min-height: 40px;
+    white-space: normal;
   }
 }

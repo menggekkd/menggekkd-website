@@ -2,8 +2,8 @@
  * SecureContact — Anti-crawler email reveal module
  * ─────────────────────────────────────────────────────────────────────────────
  * The email address is NEVER present in HTML source or in plaintext JS strings.
- * It is stored as a Base64-encoded string and only decoded upon real user
- * interaction (mouseenter or click), keeping static crawlers blind to it.
+ * It is stored as a Base64-encoded string and only decoded after a Turnstile
+ * interaction, keeping static crawlers blind to it.
  *
  * To update the email:
  *   1. Run in browser console: btoa('your@email.com')
@@ -43,14 +43,14 @@ class SecureContact {
    * Plain value: contact@menggekkd.com  (replace with btoa('your@email.com'))
    * Generated via: btoa('contact@menggekkd.com')
    */
-  private static readonly ENCODED = 'Y29udGFjdEBtZW5nZ2Vra2QuY29t'
+  private static readonly ENCODED = 'bWVuZ2dla2tkQGdtYWlsLmNvbQ=='
 
   /** 
    * Cloudflare Turnstile Sitekey
    * Note: The current key is a testing key that always passes.
    * Replace with your production sitekey from the Cloudflare Dashboard!
    */
-  private static readonly SITEKEY = '1x00000000000000000000AA'
+  private static readonly SITEKEY = '0x4AAAAAADK77fLsgHFiO7vX'
 
   /** Decode the email exactly once. */
   private static decode(): string {
@@ -63,14 +63,16 @@ class SecureContact {
    * @param btn    The <button> element acting as the trigger.
    * @param valueEl Optional element to mirror the email text into (e.g. adjacent span).
    */
-  static attachTo(btn: HTMLButtonElement, valueEl: HTMLElement): void {
+  static attachTo(btn: HTMLButtonElement, valueEl: HTMLElement, idleText: string): void {
     let revealed = false
+    let verificationRunning = false
+    let widgetContainer: HTMLDivElement | null = null
 
     const reveal = () => {
       if (revealed) return
       revealed = true
       const email = SecureContact.decode()
-      btn.textContent = email
+      btn.innerHTML = `<i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i><span>${email}</span>`
       btn.classList.add('is-revealed')
       btn.setAttribute('aria-label', email)
       valueEl.textContent = email
@@ -87,35 +89,51 @@ class SecureContact {
         openMail()
         return
       }
+      if (verificationRunning) return
+      verificationRunning = true
 
       // Hide the button during verification
       btn.style.display = 'none'
 
       // Create a container for the Turnstile widget
-      const widgetContainer = document.createElement('div')
+      widgetContainer = document.createElement('div')
       widgetContainer.className = 'turnstile-widget-container'
-      widgetContainer.style.marginTop = '10px'
       
       // Insert after the button
       btn.parentNode?.insertBefore(widgetContainer, btn.nextSibling)
 
       const renderWidget = () => {
-        valueEl.textContent = 'Verifying...'
+        if (!widgetContainer) return
+        valueEl.textContent = lang === 'zh' ? '正在验证...' : 'Verifying...'
         window.turnstile!.render(widgetContainer, {
           sitekey: SecureContact.SITEKEY,
+          theme: 'dark',
           callback: () => {
             // Verification passed
-            widgetContainer.remove()
+            widgetContainer?.remove()
+            widgetContainer = null
             btn.style.display = '' // Show button again
+            verificationRunning = false
             reveal()
           },
           'error-callback': () => {
-            valueEl.textContent = 'Verification failed. Please refresh and try again.'
+            valueEl.textContent = lang === 'zh'
+              ? '验证失败，请稍后重试。'
+              : 'Verification failed. Please try again.'
             setTimeout(() => {
-              widgetContainer.remove()
+              widgetContainer?.remove()
+              widgetContainer = null
               btn.style.display = ''
-              valueEl.textContent = 'Hover or click to reveal'
+              verificationRunning = false
+              valueEl.textContent = idleText
             }, 3000)
+          },
+          'expired-callback': () => {
+            widgetContainer?.remove()
+            widgetContainer = null
+            btn.style.display = ''
+            verificationRunning = false
+            valueEl.textContent = idleText
           }
         })
       }
@@ -124,7 +142,9 @@ class SecureContact {
       if (window.turnstile) {
         renderWidget()
       } else {
-        valueEl.textContent = 'Loading secure challenge...'
+        valueEl.textContent = lang === 'zh'
+          ? '正在加载安全验证...'
+          : 'Loading secure challenge...'
         window.onTurnstileLoad = renderWidget
         const script = document.createElement('script')
         script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad'
@@ -218,9 +238,13 @@ emailLabel.textContent = lang === 'zh' ? '电子邮件' : 'Email'
 // Value placeholder — SecureContact will fill it after interaction
 const emailValue = document.createElement('p')
 emailValue.className = 'contact-method-value'
-emailValue.textContent = lang === 'zh' ? '按下Reveal按钮显示邮件' : 'Press Reveal button to show email'
+const emailIdleText = lang === 'zh' ? '按下Reveal按钮显示邮件' : 'Press Reveal button to show email'
+emailValue.textContent = emailIdleText
 
 emailInfo.append(emailLabel, emailValue)
+
+const emailAction = document.createElement('div')
+emailAction.className = 'contact-method-action'
 
 // Reveal button — the only element that carries the encoded email logic
 const emailBtn = document.createElement('button') as HTMLButtonElement
@@ -228,11 +252,12 @@ emailBtn.className = 'secure-email-btn'
 emailBtn.setAttribute('aria-label', lang === 'zh' ? '点击显示邮件地址' : 'Click to reveal email')
 emailBtn.innerHTML = `<i class="fa-solid fa-lock" aria-hidden="true"></i>
   <span>${lang === 'zh' ? '显示邮件' : 'Reveal'}</span>`
+emailAction.appendChild(emailBtn)
 
 // Wire up anti-crawler logic
-SecureContact.attachTo(emailBtn, emailValue)
+SecureContact.attachTo(emailBtn, emailValue, emailIdleText)
 
-emailRow.append(emailIcon, emailInfo, emailBtn)
+emailRow.append(emailIcon, emailInfo, emailAction)
 methods.appendChild(emailRow)
 
 // ── Social links ──────────────────────────────────────────────────────────────
