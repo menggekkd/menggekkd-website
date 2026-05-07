@@ -13,6 +13,7 @@ export interface EmbedItem {
   id: string
   type: EmbedType
   iframeUrl: string     // the src URL passed directly to <iframe>
+  externalUrl?: string  // optional canonical page URL for the bottom-right link
   title: string
   description?: string
   aspectRatio: number   // width ÷ height

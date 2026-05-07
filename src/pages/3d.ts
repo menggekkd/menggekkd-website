@@ -145,6 +145,18 @@ function mountProcessSection(container: HTMLElement): void {
     })
     processViews.push(view)
 
+    const openBtn = document.createElement('button')
+    openBtn.className = 'works-process-open-link'
+    openBtn.type = 'button'
+    openBtn.setAttribute('aria-label', lang === 'zh' ? `放大查看 ${item.title}` : `Open ${item.title}`)
+    openBtn.innerHTML = '<i class="fa-solid fa-expand" aria-hidden="true"></i>'
+    openBtn.addEventListener('click', (event) => {
+      event.stopPropagation()
+      const target = processArtworks[processArtworks.length - 1] ?? processArtworks[0]
+      openLightbox(target.id, processArtworks)
+    })
+    host.appendChild(openBtn)
+
     const body = document.createElement('div')
     body.className = 'embed-card-body'
 

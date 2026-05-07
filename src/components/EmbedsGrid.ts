@@ -6,9 +6,41 @@
  */
 
 import type { EmbedItem } from '../data/embeds.ts'
+import { getPlatformIcon } from '../utils/platform.ts'
 
 export interface EmbedsGridOptions {
   title?: string
+}
+
+function getEmbedExternalUrl(embed: EmbedItem): string | null {
+  if (embed.externalUrl) return embed.externalUrl
+
+  const iframeUrl = embed.iframeUrl.startsWith('//')
+    ? `https:${embed.iframeUrl}`
+    : embed.iframeUrl
+
+  try {
+    const url = new URL(iframeUrl)
+
+    if (embed.type === 'youtube') {
+      const match = url.pathname.match(/\/embed\/([^/]+)/)
+      return match ? `https://www.youtube.com/watch?v=${match[1]}` : iframeUrl
+    }
+
+    if (embed.type === 'bilibili') {
+      const bvid = url.searchParams.get('bvid')
+      return bvid ? `https://www.bilibili.com/video/${bvid}` : iframeUrl
+    }
+
+    if (embed.type === 'sketchfab') {
+      const match = url.pathname.match(/\/models\/([^/]+)\/embed/)
+      return match ? `https://sketchfab.com/models/${match[1]}` : iframeUrl
+    }
+
+    return iframeUrl
+  } catch {
+    return null
+  }
 }
 
 export function mountEmbedsGrid(
@@ -59,6 +91,18 @@ export function mountEmbedsGrid(
     })
 
     frameWrap.appendChild(iframe)
+
+    const externalUrl = getEmbedExternalUrl(em)
+    if (externalUrl) {
+      const externalLink = document.createElement('a')
+      externalLink.className = 'embed-open-link'
+      externalLink.href = externalUrl
+      externalLink.target = '_blank'
+      externalLink.rel = 'noopener noreferrer'
+      externalLink.setAttribute('aria-label', `Open ${em.title}`)
+      externalLink.innerHTML = `<i class="${getPlatformIcon(externalUrl)}" aria-hidden="true"></i>`
+      frameWrap.appendChild(externalLink)
+    }
 
     // Card body
     const body = document.createElement('div')
