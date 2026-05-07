@@ -452,7 +452,7 @@
   color: var(--color-text-primary);
 }
 
-.secure-email-btn.is-revealed { color: var(--color-accent-hover); }
+.secure-email-btn.is-revealed { color: var(--color-text-primary); }
 
 .turnstile-widget-container {
   max-width: 100%;
