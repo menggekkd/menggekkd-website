@@ -83,7 +83,7 @@ export class WorkProcessView {
   private init(): void {
     this.buildDOM()
     this.bindEvents()
-    this.setValue(0)
+    this.setValue(100)
     // clientWidth may be 0 at construction time if the host isn't laid out yet.
     // Re-sync after the first paint so the thumb lands at the correct edge-safe position.
     requestAnimationFrame(() => this.updateSlider())
