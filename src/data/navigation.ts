@@ -63,12 +63,12 @@ export const navItems: NavItem[] = [
   },
   {
     id: 'assets',
-    label: { en: 'Assets', zh: '资产下载' },
+    label: { en: 'Assets', zh: '资产' },
     href: '/assets',
   },
   {
     id: 'oc',
-    label: { en: 'OCs', zh: '原创角色' },
+    label: { en: 'OCs', zh: 'OC' },
     href: '/oc',
   },
   {
