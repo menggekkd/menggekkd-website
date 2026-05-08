@@ -21,15 +21,17 @@ icon.alt = 'Warning'
 
 const title = document.createElement('h1')
 title.className = 'standalone-title'
-title.textContent = 'WARNING'
+title.textContent = lang === 'zh'
+    ? '注意'
+    : 'WARNING'
 
 const desc = document.createElement('p')
 desc.className = 'standalone-desc'
 
 if (targetURL) {
   desc.innerHTML = lang === 'zh'
-    ? `您即将离开本站，前往：<br><br><strong style="word-break: break-all; color: var(--color-text-primary);">${targetURL}</strong><br><br>该链接由第三方提供，请注意账号与财产安全。是否继续？`
-    : `You are about to leave this site and visit:<br><br><strong style="word-break: break-all; color: var(--color-text-primary);">${targetURL}</strong><br><br>This is an external link. Are you sure you want to continue?`
+    ? `您正要离开萌哥的网站！该链接由第三方提供：<br><br><strong style="word-break: break-all; color: var(--color-text-primary);">${targetURL}</strong><br><br>切勿在不受信任的网站上输入任何您的个人敏感信息！`
+    : `You are about to leave MengGe's website! This link is provided by a third party: <br><br><strong style="word-break: break-all; color: var(--color-text-primary);">${targetURL}</strong><br><br>Never enter any sensitive personal information on untrusted websites!`
 } else {
   desc.textContent = lang === 'zh'
     ? '未提供目标链接。'
@@ -41,7 +43,7 @@ actions.className = 'standalone-actions'
 
 const btnYes = document.createElement('button')
 btnYes.className = 'standalone-btn standalone-btn-primary'
-btnYes.innerHTML = `<i class="fa-solid fa-check"></i> ${lang === 'zh' ? '是的，继续' : 'Yes, continue'}`
+btnYes.innerHTML = `<i class="fa-solid fa-check"></i> ${lang === 'zh' ? '让我访问！' : 'Continue!'}`
 btnYes.addEventListener('click', () => {
   if (targetURL) {
     window.location.href = targetURL
@@ -52,7 +54,7 @@ btnYes.addEventListener('click', () => {
 
 const btnNo = document.createElement('button')
 btnNo.className = 'standalone-btn standalone-btn-secondary'
-btnNo.innerHTML = `<i class="fa-solid fa-xmark"></i> ${lang === 'zh' ? '否，返回' : 'No, go back'}`
+btnNo.innerHTML = `<i class="fa-solid fa-xmark"></i> ${lang === 'zh' ? '算了，返回' : 'Nah, go back'}`
 btnNo.addEventListener('click', () => {
   window.location.href = '/'
 })
