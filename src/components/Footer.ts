@@ -63,7 +63,7 @@ class SiteFooter {
 
     row1.append(navToggle, socials)
 
-    // ── Row 2: copyright (left) + language toggle (right) ────────────────
+    // ── Row 2: copyright (centered) ───────────────────────────────────────
     const row2 = document.createElement('div')
     row2.className = 'footer-row footer-row--copy'
 
@@ -83,13 +83,11 @@ class SiteFooter {
     poweredBy.rel = 'noopener noreferrer'
     poweredBy.textContent = dict.footer.poweredBy
 
-    const leftSection = document.createElement('div')
-    leftSection.className = 'footer-copy-left'
-    leftSection.append(copyName, sep, poweredBy)
+    row2.append(copyName, sep, poweredBy)
 
-    // Language toggle
-    const langToggle = document.createElement('div')
-    langToggle.className = 'footer-lang-toggle'
+    // ── Row 3: language toggle (left-aligned) ────────────────────────────
+    const row3 = document.createElement('div')
+    row3.className = 'footer-row footer-row--lang'
 
     const langLabel = document.createElement('span')
     langLabel.className = 'footer-lang-label'
@@ -115,23 +113,21 @@ class SiteFooter {
     })
 
     langButtons.append(enBtn, zhBtn)
-    langToggle.append(langLabel, langButtons)
+    row3.append(langLabel, langButtons)
 
-    row2.append(leftSection, langToggle)
-
-    // ── Row 3: quick links (left-aligned) ────────────────────────────────
-    const row3 = document.createElement('div')
-    row3.className = 'footer-row footer-row--links'
+    // ── Row 4: quick links (left-aligned) ────────────────────────────────
+    const row4 = document.createElement('div')
+    row4.className = 'footer-row footer-row--links'
 
     dict.footer.quickLinks.forEach(link => {
       const a = document.createElement('a')
       a.href = link.href
       a.className = 'footer-link'
       a.textContent = link.label
-      row3.appendChild(a)
+      row4.appendChild(a)
     })
 
-    inner.append(row1, row2, row3)
+    inner.append(row1, row2, row3, row4)
     footer.appendChild(inner)
     return footer
   }
