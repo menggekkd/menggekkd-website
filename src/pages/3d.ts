@@ -100,6 +100,16 @@ const processItems: Array<{
     ],
   },
   {
+    title: 'Pomni',
+    description: lang === 'zh' ? '线框、白膜、绑定控件与渲染图的阶段对比。' : 'Compare wireframe, solid view, rig, and final render.',
+    layers: [
+      { imageUrl: '/artworks/3dworks/before-and-after_rendering/wireframe/Pomni_Wireframe.webp', label: lang === 'zh' ? '线框' : 'Wireframe', zIndex: 1 },
+      { imageUrl: '/artworks/3dworks/before-and-after_rendering/solid/Pomni_Solid.webp', label: lang === 'zh' ? '白模' : 'Solid', zIndex: 2 },
+      { imageUrl: '/artworks/3dworks/before-and-after_rendering/rig-controller/Pomni_RigController.webp', label: lang === 'zh' ? '绑定控件' : 'Rig Controller', zIndex: 3 },
+      { imageUrl: '/artworks/3dworks/before-and-after_rendering/rendered/Pomni_Rendered.webp', label: lang === 'zh' ? '渲染' : 'Rendered', zIndex: 4 },
+    ],
+  },
+  {
     title: 'Pancake',
     description: lang === 'zh' ? '线框、白模与渲染图的阶段对比。' : 'Compare wireframe, solid view, and final render.',
     layers: [
