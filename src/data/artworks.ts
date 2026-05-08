@@ -203,10 +203,10 @@ export const artworks: Artwork[] = [
   },
   {
     id: 'aw-20241107-003',
-    url: '/artworks/3dworks/Ame-Chan.png',
-    thumbnail: '/artworks/3dworks/Ame-Chan.png',
+    url: '/artworks/3dworks/Ame-Chan.webp',
+    thumbnail: '/artworks/3dworks/Ame-Chan.webp',
     title: 'Ame-Chan',
-    description: 'Ame-Chan.',
+    description: 'suki~',
     date: '2024-11-07',
     category: '3d',
     aspectRatio: 4 / 3,
@@ -336,7 +336,7 @@ export const artworks: Artwork[] = [
     url: '/artworks/3dworks/Pomni_Demo.webp',
     thumbnail: '/artworks/3dworks/Pomni_Demo.webp',
     title: 'Pomni (Demo)',
-    description: 'Blender 3D｜Pomni 3D Model',
+    description: 'O∧O',
     date: '2024-07-03',
     category: '3d',
     aspectRatio: 9 / 16,
@@ -375,6 +375,21 @@ export const artworks: Artwork[] = [
     externalUrl: [
       'https://www.pixiv.net/artworks/119965119',
       'https://www.artstation.com/artwork/LRLzDk'
+    ]
+  },
+  {
+    id: 'aw-20240617-001',
+    url: '/artworks/3dworks/ProsecutorGodot.webp',
+    thumbnail: '/artworks/3dworks/ProsecutorGodot.webp',
+    title: 'Prosecutor Godot',
+    description: 'Godot Plush 3D Model By @FR3NKD',
+    date: '2024-06-17',
+    category: '3d',
+    aspectRatio: 16 / 9,
+    featured: false,
+    tags: ['3d', 'blender', 'eevee', 'cycles', 'pbr'],
+    externalUrl: [
+      'https://x.com/MengGekkd/status/1806287707859284217?s=20'
     ]
   },
   {
@@ -507,6 +522,23 @@ export const artworks: Artwork[] = [
     ]
   },
   {
+    id: 'aw-20231104-002',
+    url: '/artworks/3dworks/Robot_2.webp',
+    thumbnail: '/artworks/3dworks/Robot_2.webp',
+    title: 'Happy Robot',
+    description: 'Just a Robot OvO',
+    date: '2023-11-04',
+    category: '3d',
+    aspectRatio: 5 / 8,
+    featured: false,
+    tags: ['3d', 'blender', 'cycles', 'pbr'],
+    externalUrl: [
+      'https://www.pixiv.net/artworks/113132349',
+      'https://www.artstation.com/artwork/9ELeXO',
+      'https://skfb.ly/oNpCN'
+    ]
+  },
+  {
     id: 'aw-20231104-001',
     url: '/artworks/3dworks/Robot.webp',
     thumbnail: '/artworks/3dworks/Robot.webp',
@@ -519,8 +551,7 @@ export const artworks: Artwork[] = [
     tags: ['3d', 'blender', 'cycles', 'pbr'],
     externalUrl: [
       'https://www.pixiv.net/artworks/113132349',
-      'https://www.artstation.com/artwork/9ELeXO',
-      'https://skfb.ly/oNpCN'
+      'https://www.artstation.com/artwork/9ELeXO'
     ]
   },
   {
