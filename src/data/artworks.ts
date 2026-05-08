@@ -202,6 +202,18 @@ export const artworks: Artwork[] = [
     ]
   },
   {
+    id: 'aw-20241107-003',
+    url: '/artworks/3dworks/Ame-Chan.png',
+    thumbnail: '/artworks/3dworks/Ame-Chan.png',
+    title: 'Ame-Chan',
+    description: 'Ame-Chan.',
+    date: '2024-11-07',
+    category: '3d',
+    aspectRatio: 4 / 3,
+    featured: false,
+    tags: ['3d', 'blender', 'cycles', 'pbr', 'ame-chan'],
+  },
+  {
     id: 'aw-20241107-002',
     url: '/artworks/animations/Ame.webp',
     thumbnail: '/artworks/animations/Ame.webp',
@@ -318,6 +330,18 @@ export const artworks: Artwork[] = [
       'https://www.pixiv.net/artworks/121878135',
       'https://www.artstation.com/artwork/vb2rnD'
     ]
+  },
+  {
+    id: 'aw-20240703-002',
+    url: '/artworks/3dworks/Pomni_Demo.webp',
+    thumbnail: '/artworks/3dworks/Pomni_Demo.webp',
+    title: 'Pomni (Demo)',
+    description: 'Blender 3D｜Pomni 3D Model',
+    date: '2024-07-03',
+    category: '3d',
+    aspectRatio: 9 / 16,
+    featured: false,
+    tags: ['3d', 'blender', 'eevee', 'cycles', 'pbr'],
   },
   {
     id: 'aw-20240703-001',
