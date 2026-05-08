@@ -84,7 +84,7 @@ const processItems: Array<{
 }> = [
   {
     title: 'Silencer Internal Components',
-    description: lang === 'zh' ? '线框、白模与最终渲染的阶段对比。' : 'Compare wireframe, solid view, and final render.',
+    description: lang === 'zh' ? '线框、白模与渲染图的阶段对比。' : 'Compare wireframe, solid view, and final render.',
     layers: [
       { imageUrl: '/artworks/3dworks/before-and-after_rendering/wireframe/SilencerInternalComponents_Wireframe.webp', label: lang === 'zh' ? '线框' : 'Wireframe', zIndex: 1 },
       { imageUrl: '/artworks/3dworks/before-and-after_rendering/solid/SilencerInternalComponents_Solid.webp', label: lang === 'zh' ? '白模' : 'Solid', zIndex: 2 },
@@ -92,8 +92,16 @@ const processItems: Array<{
     ],
   },
   {
-    title: 'Pancake',
+    title: 'BMO',
     description: lang === 'zh' ? '从线框到材质渲染的制作阶段。' : 'From wireframe to material render.',
+    layers: [
+      { imageUrl: '/artworks/3dworks/before-and-after_rendering/solid/BMO_Solid.webp', label: lang === 'zh' ? '白模' : 'Solid', zIndex: 1 },
+      { imageUrl: '/artworks/3dworks/before-and-after_rendering/rendered/BMO_Rendered.webp', label: lang === 'zh' ? '渲染' : 'Rendered', zIndex: 2 },
+    ],
+  },
+  {
+    title: 'Pancake',
+    description: lang === 'zh' ? '线框、白模与渲染图的阶段对比。' : 'Compare wireframe, solid view, and final render.',
     layers: [
       { imageUrl: '/artworks/3dworks/before-and-after_rendering/wireframe/Pancake_Wireframe.webp', label: lang === 'zh' ? '线框' : 'Wireframe', zIndex: 1 },
       { imageUrl: '/artworks/3dworks/before-and-after_rendering/solid/Pancake_Solid.webp', label: lang === 'zh' ? '白模' : 'Solid', zIndex: 2 },
