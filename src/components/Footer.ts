@@ -14,7 +14,7 @@
  *   showFooter()   — restore
  */
 
-import { i18n, currentLang } from '../data/i18n.ts'
+import { i18n, setLang, getLang } from '../data/i18n.ts'
 import { getPlatformIcon } from '../utils/platform.ts'
 import { toggleNavigation } from './Navigation.ts'
 
@@ -24,10 +24,11 @@ class SiteFooter {
   constructor() {
     this.el = this.build()
     document.body.appendChild(this.el)
+    this.setupLanguageListener()
   }
 
   private build(): HTMLElement {
-    const dict = i18n[currentLang]
+    const dict = i18n[getLang()]
 
     const footer = document.createElement('footer')
     footer.id = 'site-footer'
@@ -62,7 +63,7 @@ class SiteFooter {
 
     row1.append(navToggle, socials)
 
-    // ── Row 2: copyright (centered) ───────────────────────────────────────
+    // ── Row 2: copyright (left) + language toggle (right) ────────────────
     const row2 = document.createElement('div')
     row2.className = 'footer-row footer-row--copy'
 
@@ -82,7 +83,41 @@ class SiteFooter {
     poweredBy.rel = 'noopener noreferrer'
     poweredBy.textContent = dict.footer.poweredBy
 
-    row2.append(copyName, sep, poweredBy)
+    const leftSection = document.createElement('div')
+    leftSection.className = 'footer-copy-left'
+    leftSection.append(copyName, sep, poweredBy)
+
+    // Language toggle
+    const langToggle = document.createElement('div')
+    langToggle.className = 'footer-lang-toggle'
+
+    const langLabel = document.createElement('span')
+    langLabel.className = 'footer-lang-label'
+    langLabel.textContent = dict.footer.langLabel
+
+    const langButtons = document.createElement('div')
+    langButtons.className = 'footer-lang-buttons'
+
+    const enBtn = document.createElement('button')
+    enBtn.className = `footer-lang-btn ${getLang() === 'en' ? 'active' : ''}`
+    enBtn.textContent = 'EN'
+    enBtn.setAttribute('aria-label', 'English')
+    enBtn.addEventListener('click', () => {
+      setLang('en')
+    })
+
+    const zhBtn = document.createElement('button')
+    zhBtn.className = `footer-lang-btn ${getLang() === 'zh' ? 'active' : ''}`
+    zhBtn.textContent = '中'
+    zhBtn.setAttribute('aria-label', '中文')
+    zhBtn.addEventListener('click', () => {
+      setLang('zh')
+    })
+
+    langButtons.append(enBtn, zhBtn)
+    langToggle.append(langLabel, langButtons)
+
+    row2.append(leftSection, langToggle)
 
     // ── Row 3: quick links (left-aligned) ────────────────────────────────
     const row3 = document.createElement('div')
@@ -99,6 +134,20 @@ class SiteFooter {
     inner.append(row1, row2, row3)
     footer.appendChild(inner)
     return footer
+  }
+
+  private setupLanguageListener(): void {
+    window.addEventListener('language-changed', () => {
+      this.refresh()
+    })
+  }
+
+  private refresh(): void {
+    if (this.el.parentNode) {
+      const newEl = this.build()
+      this.el.parentNode.replaceChild(newEl, this.el)
+      this.el = newEl
+    }
   }
 
   show(): void { this.el.style.display = '' }

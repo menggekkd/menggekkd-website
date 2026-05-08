@@ -31,6 +31,7 @@ export interface I18nDict {
     poweredBy:        string
     poweredByHref:    string
     openNav:          string
+    langLabel:        string
     quickLinks: { label: string; href: string }[]
   }
   home: {
@@ -55,6 +56,7 @@ export const i18n: Record<Lang, I18nDict> = {
       poweredBy:      'Powered by Cloudflare',
       poweredByHref:  'https://www.cloudflare.com',
       openNav:        'Menu',
+      langLabel:      'Language',
       quickLinks: [
         { label: 'Home',    href: '/'        },
         { label: 'Empty_1', href: '/empty-1' },
@@ -89,6 +91,7 @@ export const i18n: Record<Lang, I18nDict> = {
       poweredBy:      'Powered by Cloudflare',
       poweredByHref:  'https://www.cloudflare.com',
       openNav:        '菜单',
+      langLabel:      '语言',
       quickLinks: [
         { label: '主页',    href: '/'        },
         { label: 'Empty_1', href: '/empty-1' },
@@ -111,9 +114,37 @@ export const i18n: Record<Lang, I18nDict> = {
   },
 }
 
-// ── Active language (will be wired to i18n state manager in a later task) ──
-export let currentLang: Lang = 'en'
+// ── Active language state ───────────────────────────────────────────────────
+const LANG_STORAGE_KEY = 'site-language'
+
+// Initialize language from localStorage or browser preference
+function initializeLanguage(): Lang {
+  // Check localStorage first
+  const stored = localStorage.getItem(LANG_STORAGE_KEY) as Lang | null
+  if (stored && (stored === 'en' || stored === 'zh')) {
+    return stored
+  }
+
+  // Check browser language preference
+  const browserLang = navigator.language.toLowerCase()
+  if (browserLang.startsWith('zh')) {
+    return 'zh'
+  }
+
+  return 'en'
+}
+
+export let currentLang: Lang = initializeLanguage()
 
 export function setLang(lang: Lang): void {
+  if (lang === currentLang) return
   currentLang = lang
+  localStorage.setItem(LANG_STORAGE_KEY, lang)
+  
+  // Dispatch custom event for components to listen
+  window.dispatchEvent(new CustomEvent('language-changed', { detail: { lang } }))
+}
+
+export function getLang(): Lang {
+  return currentLang
 }

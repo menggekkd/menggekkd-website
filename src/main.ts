@@ -5,7 +5,7 @@ import { mountFooter } from './components/Footer.ts'
 import { setupExternalLinkInterceptor } from './utils/interceptor.ts'
 
 setupExternalLinkInterceptor()
-import { i18n, currentLang } from './data/i18n.ts'
+import { i18n, getLang } from './data/i18n.ts'
 
 // ── Mount global shell components ────────────────────────────────────────────
 mountHeader()
@@ -13,19 +13,29 @@ mountFooter()
 
 // ── Render home page content into #app ───────────────────────────────────────
 const app = document.getElementById('app')!
-const dict = i18n[currentLang]
 
-app.className = 'home-page'
-app.innerHTML = `
-  <main class="home-hero" id="home-hero">
-    <div class="home-hero-content">
-      <h1 class="home-title">${dict.home.title}</h1>
-      <p class="home-subtitle">${dict.home.subtitle}</p>
-      <div class="home-cta">
-        ${dict.home.cta.map(btn =>
-          `<a href="${btn.href}" class="btn-${btn.variant}" id="cta-${btn.variant}">${btn.label}</a>`
-        ).join('')}
+function renderHome(): void {
+  const dict = i18n[getLang()]
+  
+  app.className = 'home-page'
+  app.innerHTML = `
+    <main class="home-hero" id="home-hero">
+      <div class="home-hero-content">
+        <h1 class="home-title">${dict.home.title}</h1>
+        <p class="home-subtitle">${dict.home.subtitle}</p>
+        <div class="home-cta">
+          ${dict.home.cta.map(btn =>
+            `<a href="${btn.href}" class="btn-${btn.variant}" id="cta-${btn.variant}">${btn.label}</a>`
+          ).join('')}
+        </div>
       </div>
-    </div>
-  </main>
-`
+    </main>
+  `
+}
+
+renderHome()
+
+// ── Listen for language changes ──────────────────────────────────────────────
+window.addEventListener('language-changed', () => {
+  renderHome()
+})

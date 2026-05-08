@@ -13,13 +13,7 @@
  */
 
 import { navItems, type NavItem } from '../data/navigation.ts';
-
-// ─── Language helper (placeholder — will hook into i18n module in Task 1.1b) ──
-type Lang = 'en' | 'zh';
-let currentLang: Lang = 'en';
-export function setNavLang(lang: Lang): void {
-  currentLang = lang;
-}
+import { getLang } from '../data/i18n.ts';
 
 // ─── Navigation Overlay Class ─────────────────────────────────────────────────
 
@@ -34,6 +28,11 @@ class NavigationOverlay {
     // Close on Escape key
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && this.isOpen) this.close();
+    });
+
+    // Listen for language changes
+    window.addEventListener('language-changed', () => {
+      this.refresh();
     });
   }
 
@@ -113,7 +112,7 @@ class NavigationOverlay {
       : document.createElement('span');
 
     labelEl.className = 'nav-item-label';
-    labelEl.textContent = item.label[currentLang];
+    labelEl.textContent = item.label[getLang()];
 
     if (item.href && labelEl instanceof HTMLAnchorElement) {
       labelEl.href = item.href;
@@ -204,6 +203,16 @@ class NavigationOverlay {
 
   toggle(): void {
     this.isOpen ? this.close() : this.open();
+  }
+
+  private refresh(): void {
+    if (this.overlay.parentNode) {
+      const wasOpen = this.isOpen;
+      const newOverlay = this.buildOverlay();
+      this.overlay.parentNode.replaceChild(newOverlay, this.overlay);
+      this.overlay = newOverlay;
+      if (wasOpen) this.open();
+    }
   }
 
   get opened(): boolean {

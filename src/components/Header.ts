@@ -11,7 +11,7 @@
  */
 
 import { navItems } from '../data/navigation.ts'
-import { i18n, currentLang } from '../data/i18n.ts'
+import { i18n, getLang } from '../data/i18n.ts'
 import { getPlatformIcon } from '../utils/platform.ts'
 import { toggleNavigation } from './Navigation.ts'
 import avatarSrc from '../assets/icons/profile/MengGe_KKD.webp'
@@ -22,10 +22,11 @@ class SiteHeader {
   constructor() {
     this.el = this.build()
     document.body.insertAdjacentElement('afterbegin', this.el)
+    this.setupLanguageListener()
   }
 
   private build(): HTMLElement {
-    const dict = i18n[currentLang]
+    const dict = i18n[getLang()]
 
     const header = document.createElement('header')
     header.id = 'site-header'
@@ -69,7 +70,7 @@ class SiteHeader {
       link.className = 'header-nav-link'
 
       const labelSpan = document.createElement('span')
-      labelSpan.textContent = item.label[currentLang]
+      labelSpan.textContent = item.label[getLang()]
       link.appendChild(labelSpan)
 
       if (hasChildren) {
@@ -88,7 +89,7 @@ class SiteHeader {
           const childLink = document.createElement('a')
           childLink.href = child.href ?? '#'
           childLink.className = 'header-dropdown-item'
-          childLink.textContent = child.label[currentLang]
+          childLink.textContent = child.label[getLang()]
           dropdown.appendChild(childLink)
         })
 
@@ -136,6 +137,20 @@ class SiteHeader {
     inner.append(avatarLink, nav, navToggle, right)
     header.appendChild(inner)
     return header
+  }
+
+  private setupLanguageListener(): void {
+    window.addEventListener('language-changed', () => {
+      this.refresh()
+    })
+  }
+
+  private refresh(): void {
+    if (this.el.parentNode) {
+      const newEl = this.build()
+      this.el.parentNode.replaceChild(newEl, this.el)
+      this.el = newEl
+    }
   }
 
   // ── Public API ───────────────────────────────────────────────────────────
