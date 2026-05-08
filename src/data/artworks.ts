@@ -219,7 +219,7 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/animations/Ame.webp',
     title: 'Ame',
     description: 'Ame - Doodle Dance',
-    date: '2025-01-20',
+    date: '2024-11-07',
     category: '3d',
     aspectRatio: 16 / 9,
     featured: true,
