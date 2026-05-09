@@ -275,9 +275,9 @@ platformLinks.className = 'about-platform-links'
 // Customizable platform links
 const platformLinksData = [
   { label: lang === 'zh' ? '哔哩哔哩' : 'Bilibili', href: 'https://space.bilibili.com/110871903' },
-  { label: 'YouTube', href: 'https://youtube.com/@MengGe_KKD' },
-  { label: 'Pixiv', href: 'https://pixiv.net/users/70363431' },
-  { label: 'Artstation', href: 'https://www.artstation.com/mengge_kkd' },
+  { label: lang === 'zh' ? '油管' : 'YouTube', href: 'https://youtube.com/@MengGe_KKD' },
+  { label: lang === 'zh' ? 'P站' : 'Pixiv', href: 'https://pixiv.net/users/70363431' },
+  { label: lang === 'zh' ? 'A站' : 'Artstation', href: 'https://www.artstation.com/mengge_kkd' },
 ]
 
 platformLinksData.forEach(({ label, href }) => {
