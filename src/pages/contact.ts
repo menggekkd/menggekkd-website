@@ -181,7 +181,7 @@ eyebrow.textContent = lang === 'zh' ? '联系萌哥' : 'Contact MengGe'
 
 const title = document.createElement('h1')
 title.className = 'page-title'
-title.textContent = lang === 'zh' ? '我在这里～ (・ω・)ノ"' : "I'm Here~ (・ω・)ノ"
+title.textContent = lang === 'zh' ? '我在这里～ (・ω・)ノ' : 'I\'m Here~ (・ω・)ノ'
 
 headerGroup.append(eyebrow, title)
 shell.appendChild(headerGroup)
