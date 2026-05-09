@@ -143,8 +143,8 @@ class SecureContact {
         renderWidget()
       } else {
         valueEl.textContent = lang === 'zh'
-          ? '正在加载安全验证...'
-          : 'Loading secure challenge...'
+          ? '正在加载 Cloudflare Turnstile...'
+          : 'Loading Cloudflare Turnstile...'
         window.onTurnstileLoad = renderWidget
         const script = document.createElement('script')
         script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad'
@@ -233,12 +233,12 @@ emailInfo.className = 'contact-method-info'
 
 const emailLabel = document.createElement('p')
 emailLabel.className = 'contact-method-label'
-emailLabel.textContent = lang === 'zh' ? '电子邮件' : 'Email'
+emailLabel.textContent = lang === 'zh' ? '邮箱' : 'Email'
 
 // Value placeholder — SecureContact will fill it after interaction
 const emailValue = document.createElement('p')
 emailValue.className = 'contact-method-value'
-const emailIdleText = lang === 'zh' ? '按下Reveal按钮显示邮件' : 'Press Reveal button to show email'
+const emailIdleText = lang === 'zh' ? '按下 “显示邮箱” 按钮显示邮件' : 'Press "Reveal" button to show email'
 emailValue.textContent = emailIdleText
 
 emailInfo.append(emailLabel, emailValue)
@@ -249,9 +249,9 @@ emailAction.className = 'contact-method-action'
 // Reveal button — the only element that carries the encoded email logic
 const emailBtn = document.createElement('button') as HTMLButtonElement
 emailBtn.className = 'secure-email-btn'
-emailBtn.setAttribute('aria-label', lang === 'zh' ? '点击显示邮件地址' : 'Click to reveal email')
+emailBtn.setAttribute('aria-label', lang === 'zh' ? '点击显示邮箱地址' : 'Click to reveal email')
 emailBtn.innerHTML = `<i class="fa-solid fa-lock" aria-hidden="true"></i>
-  <span>${lang === 'zh' ? '显示邮件' : 'Reveal'}</span>`
+  <span>${lang === 'zh' ? '显示邮箱' : 'Reveal'}</span>`
 emailAction.appendChild(emailBtn)
 
 // Wire up anti-crawler logic
@@ -262,10 +262,10 @@ methods.appendChild(emailRow)
 
 // ── Social links ──────────────────────────────────────────────────────────────
 const socialLinks: Array<{ label: string; url: string; handle: string }> = [
-  { label: 'Bilibili',    url: 'https://space.bilibili.com/110871903', handle: '萌哥坑坑哒' },
-  { label: 'Pixiv',       url: 'https://www.pixiv.net/users/81582169', handle: '萌哥坑坑哒' },
-  { label: 'X / Twitter', url: 'https://x.com/MengGekkd',      handle: 'MengGekkd' },
-  { label: 'GitHub',      url: 'https://github.com/menggekkd',     handle: 'menggekkd' },
+  { label: lang === 'zh' ? '哔哩哔哩' : 'Bilibili',    url: 'https://space.bilibili.com/110871903', handle: '萌哥坑坑哒' },
+  { label: lang === 'zh' ? 'P站' : 'Pixiv',       url: 'https://www.pixiv.net/users/81582169', handle: '萌哥坑坑哒' },
+  { label: lang === 'zh' ? 'X / 推特' : 'X / Twitter', url: 'https://x.com/MengGekkd',      handle: 'MengGekkd' },
+  { label: lang === 'zh' ? 'GitHub' : 'GitHub',      url: 'https://github.com/menggekkd',     handle: 'menggekkd' },
 ]
 
 socialLinks.forEach(({ label, url, handle }) => {
@@ -297,7 +297,7 @@ communityMethods.className = 'contact-methods'
 
 const communityLinks = lang === 'zh' ? [
   { label: 'QQ 群',       url: 'https://qm.qq.com/q/uVkmT0CShq', handle: '群号: 554805471' },
-  { label: 'Discord',     url: 'https://discord.com/invite/CEmCSAFAVE', handle: '加入萌哥的Discord频道' },
+  { label: 'Discord 群',     url: 'https://discord.com/invite/CEmCSAFAVE', handle: '加入萌哥的Discord频道' },
 ] : [
   { label: 'QQ Group',    url: 'https://qm.qq.com/q/uVkmT0CShq', handle: 'Group ID: 554805471' },
   { label: 'Discord',     url: 'https://discord.com/invite/CEmCSAFAVE', handle: 'Join 萌哥的Discord频道' },
