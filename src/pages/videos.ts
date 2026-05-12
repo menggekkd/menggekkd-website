@@ -1,5 +1,5 @@
 /**
- * Videos page – reactive language handling.
+ * Videos page – reactive language handling with language‑specific embeds.
  */
 import '../style.css'
 
@@ -56,8 +56,11 @@ function renderPage(): void {
   const contentModule = document.createElement('div')
   contentModule.className = 'works-content'
 
-  // Video Embeds
-  const videoEmbeds = embeds.filter(e => e.type === 'youtube' || e.type === 'bilibili')
+  // Language‑specific video embeds: YouTube for EN, Bilibili for ZH
+  const videoEmbeds = embeds.filter(e =>
+    lang === 'zh' ? e.type === 'bilibili' : e.type === 'youtube'
+  )
+
   if (videoEmbeds.length > 0) {
     mountEmbedsGrid(contentModule, videoEmbeds, { title: '' })
   }
