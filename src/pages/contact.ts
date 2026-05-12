@@ -27,9 +27,10 @@ import '../styles/pages.css'
 
 import { mountHeader } from '../components/Header.ts'
 import { mountFooter } from '../components/Footer.ts'
-import { currentLang } from '../data/i18n.ts'
+import { getLang } from '../data/i18n.ts'
 import { getPlatformIcon } from '../utils/platform.ts'
 import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
+import { registerPageRerender } from '../utils/language.ts'
 
 setupExternalLinkInterceptor()
 
@@ -63,7 +64,7 @@ class SecureContact {
    * @param btn    The <button> element acting as the trigger.
    * @param valueEl Optional element to mirror the email text into (e.g. adjacent span).
    */
-  static attachTo(btn: HTMLButtonElement, valueEl: HTMLElement, idleText: string): void {
+  static attachTo(btn: HTMLButtonElement, valueEl: HTMLElement, idleTextZh: string, idleTextEn: string): void {
     let revealed = false
     let verificationRunning = false
     let widgetContainer: HTMLDivElement | null = null
@@ -104,6 +105,7 @@ class SecureContact {
 
       const renderWidget = () => {
         if (!widgetContainer) return
+        const lang = getLang()
         valueEl.textContent = lang === 'zh' ? '正在验证...' : 'Verifying...'
         window.turnstile!.render(widgetContainer, {
           sitekey: SecureContact.SITEKEY,
@@ -117,7 +119,7 @@ class SecureContact {
             reveal()
           },
           'error-callback': () => {
-            valueEl.textContent = lang === 'zh'
+            valueEl.textContent = getLang() === 'zh'
               ? '验证失败，请稍后重试。'
               : 'Verification failed. Please try again.'
             setTimeout(() => {
@@ -125,7 +127,7 @@ class SecureContact {
               widgetContainer = null
               btn.style.display = ''
               verificationRunning = false
-              valueEl.textContent = idleText
+              valueEl.textContent = getLang() === 'zh' ? idleTextZh : idleTextEn
             }, 3000)
           },
           'expired-callback': () => {
@@ -133,7 +135,7 @@ class SecureContact {
             widgetContainer = null
             btn.style.display = ''
             verificationRunning = false
-            valueEl.textContent = idleText
+            valueEl.textContent = getLang() === 'zh' ? idleTextZh : idleTextEn
           }
         })
       }
@@ -142,7 +144,7 @@ class SecureContact {
       if (window.turnstile) {
         renderWidget()
       } else {
-        valueEl.textContent = lang === 'zh'
+        valueEl.textContent = getLang() === 'zh'
           ? '正在加载 Cloudflare Turnstile...'
           : 'Loading Cloudflare Turnstile...'
         window.onTurnstileLoad = renderWidget
@@ -160,187 +162,193 @@ class SecureContact {
 // Page assembly
 // ══════════════════════════════════════════════════════════════════════════════
 
-const lang = currentLang
-
 mountHeader()
 mountFooter()
 
-const app = document.getElementById('app')!
-app.className = 'contact-page'
+function renderPage(): void {
+  const lang = getLang()
+  const app = document.getElementById('app')!
+  app.innerHTML = ''
+  app.className = 'contact-page'
 
-const shell = document.createElement('div')
-shell.className = 'page-shell'
+  const shell = document.createElement('div')
+  shell.className = 'page-shell'
 
-const headerGroup = document.createElement('div')
-headerGroup.className = 'contact-header-group'
+  const headerGroup = document.createElement('div')
+  headerGroup.className = 'contact-header-group'
 
-// ── Eyebrow + title ───────────────────────────────────────────────────────────
-const eyebrow = document.createElement('p')
-eyebrow.className = 'page-eyebrow'
-eyebrow.textContent = lang === 'zh' ? '联系萌哥' : 'Contact MengGe'
+  // ── Eyebrow + title ───────────────────────────────────────────────────────────
+  const eyebrow = document.createElement('p')
+  eyebrow.className = 'page-eyebrow'
+  eyebrow.textContent = lang === 'zh' ? '联系萌哥' : 'Contact MengGe'
 
-const title = document.createElement('h1')
-title.className = 'page-title'
-title.textContent = lang === 'zh' ? '我在这里～ (・ω・)ノ' : 'I\'m Here~ (・ω・)ノ'
+  const title = document.createElement('h1')
+  title.className = 'page-title'
+  title.textContent = lang === 'zh' ? '我在这里～ (・ω・)ノ' : 'I\'m Here~ (・ω・)ノ'
 
-headerGroup.append(eyebrow, title)
-shell.appendChild(headerGroup)
+  headerGroup.append(eyebrow, title)
+  shell.appendChild(headerGroup)
 
-// ── Divider ───────────────────────────────────────────────────────────────────
-const div1 = document.createElement('div')
-div1.className = 'page-divider'
-shell.appendChild(div1)
+  // ── Divider ───────────────────────────────────────────────────────────────────
+  const div1 = document.createElement('div')
+  div1.className = 'page-divider'
+  shell.appendChild(div1)
 
-// ── Contact methods ───────────────────────────────────────────────────────────
-const methods = document.createElement('div')
-methods.className = 'contact-methods'
+  // ── Contact methods ───────────────────────────────────────────────────────────
+  const methods = document.createElement('div')
+  methods.className = 'contact-methods'
 
-// Helper: build a generic contact row
-function makeMethod(iconClass: string, label: string, valueText: string): HTMLElement {
-  const row = document.createElement('div')
-  row.className = 'contact-method'
+  // Helper: build a generic contact row
+  function makeMethod(iconClass: string, label: string, valueText: string): HTMLElement {
+    const row = document.createElement('div')
+    row.className = 'contact-method'
 
-  const icon = document.createElement('div')
-  icon.className = 'contact-method-icon'
-  icon.innerHTML = `<i class="${iconClass}" aria-hidden="true"></i>`
+    const icon = document.createElement('div')
+    icon.className = 'contact-method-icon'
+    icon.innerHTML = `<i class="${iconClass}" aria-hidden="true"></i>`
 
-  const info = document.createElement('div')
-  info.className = 'contact-method-info'
+    const info = document.createElement('div')
+    info.className = 'contact-method-info'
 
-  const lbl = document.createElement('p')
-  lbl.className = 'contact-method-label'
-  lbl.textContent = label
+    const lbl = document.createElement('p')
+    lbl.className = 'contact-method-label'
+    lbl.textContent = label
 
-  const val = document.createElement('p')
-  val.className = 'contact-method-value'
-  val.textContent = valueText
+    const val = document.createElement('p')
+    val.className = 'contact-method-value'
+    val.textContent = valueText
 
-  info.append(lbl, val)
-  row.append(icon, info)
-  return row
-}
+    info.append(lbl, val)
+    row.append(icon, info)
+    return row
+  }
 
-// ── Email row (anti-crawler) ──────────────────────────────────────────────────
-const emailRow = document.createElement('div')
-emailRow.className = 'contact-method'
+  // ── Email row (anti-crawler) ──────────────────────────────────────────────────
+  const emailRow = document.createElement('div')
+  emailRow.className = 'contact-method'
 
-const emailIcon = document.createElement('div')
-emailIcon.className = 'contact-method-icon'
-emailIcon.innerHTML = '<i class="fa-solid fa-envelope" aria-hidden="true"></i>'
+  const emailIcon = document.createElement('div')
+  emailIcon.className = 'contact-method-icon'
+  emailIcon.innerHTML = '<i class="fa-solid fa-envelope" aria-hidden="true"></i>'
 
-const emailInfo = document.createElement('div')
-emailInfo.className = 'contact-method-info'
+  const emailInfo = document.createElement('div')
+  emailInfo.className = 'contact-method-info'
 
-const emailLabel = document.createElement('p')
-emailLabel.className = 'contact-method-label'
-emailLabel.textContent = lang === 'zh' ? '邮箱' : 'Email'
+  const emailLabel = document.createElement('p')
+  emailLabel.className = 'contact-method-label'
+  emailLabel.textContent = lang === 'zh' ? '邮箱' : 'Email'
 
-// Value placeholder — SecureContact will fill it after interaction
-const emailValue = document.createElement('p')
-emailValue.className = 'contact-method-value'
-const emailIdleText = lang === 'zh' ? '按下 “显示邮箱” 按钮显示邮件' : 'Press "Reveal" button to show email'
-emailValue.textContent = emailIdleText
+  // Value placeholder — SecureContact will fill it after interaction
+  const emailValue = document.createElement('p')
+  emailValue.className = 'contact-method-value'
+  const emailIdleTextZh = '按下 “显示邮箱” 按钮显示邮件'
+  const emailIdleTextEn = 'Press "Reveal" button to show email'
+  emailValue.textContent = lang === 'zh' ? emailIdleTextZh : emailIdleTextEn
 
-emailInfo.append(emailLabel, emailValue)
+  emailInfo.append(emailLabel, emailValue)
 
-const emailAction = document.createElement('div')
-emailAction.className = 'contact-method-action'
+  const emailAction = document.createElement('div')
+  emailAction.className = 'contact-method-action'
 
-// Reveal button — the only element that carries the encoded email logic
-const emailBtn = document.createElement('button') as HTMLButtonElement
-emailBtn.className = 'secure-email-btn'
-emailBtn.setAttribute('aria-label', lang === 'zh' ? '点击显示邮箱地址' : 'Click to reveal email')
-emailBtn.innerHTML = `<i class="fa-solid fa-lock" aria-hidden="true"></i>
-  <span>${lang === 'zh' ? '显示邮箱' : 'Reveal'}</span>`
-emailAction.appendChild(emailBtn)
+  // Reveal button — the only element that carries the encoded email logic
+  const emailBtn = document.createElement('button') as HTMLButtonElement
+  emailBtn.className = 'secure-email-btn'
+  emailBtn.setAttribute('aria-label', lang === 'zh' ? '点击显示邮箱地址' : 'Click to reveal email')
+  emailBtn.innerHTML = `<i class="fa-solid fa-lock" aria-hidden="true"></i>
+    <span>${lang === 'zh' ? '显示邮箱' : 'Reveal'}</span>`
+  emailAction.appendChild(emailBtn)
 
-// Wire up anti-crawler logic
-SecureContact.attachTo(emailBtn, emailValue, emailIdleText)
+  // Wire up anti-crawler logic
+  SecureContact.attachTo(emailBtn, emailValue, emailIdleTextZh, emailIdleTextEn)
 
-emailRow.append(emailIcon, emailInfo, emailAction)
-methods.appendChild(emailRow)
+  emailRow.append(emailIcon, emailInfo, emailAction)
+  methods.appendChild(emailRow)
 
-// ── Social links ──────────────────────────────────────────────────────────────
-const socialLinks: Array<{ label: string; url: string; handle: string }> = [
-  { label: lang === 'zh' ? '哔哩哔哩' : 'Bilibili',    url: 'https://space.bilibili.com/110871903', handle: '萌哥坑坑哒' },
-  { label: lang === 'zh' ? 'P站' : 'Pixiv',       url: 'https://www.pixiv.net/users/81582169', handle: '萌哥坑坑哒' },
-  { label: lang === 'zh' ? 'X / 推特' : 'X / Twitter', url: 'https://x.com/MengGekkd',      handle: 'MengGekkd' },
-  { label: lang === 'zh' ? 'GitHub' : 'GitHub',      url: 'https://github.com/menggekkd',     handle: 'menggekkd' },
-]
+  // ── Social links ──────────────────────────────────────────────────────────────
+  const socialLinks: Array<{ label: string; url: string; handle: string }> = [
+    { label: lang === 'zh' ? '哔哩哔哩' : 'Bilibili',    url: 'https://space.bilibili.com/110871903', handle: '萌哥坑坑哒' },
+    { label: lang === 'zh' ? 'P站' : 'Pixiv',       url: 'https://www.pixiv.net/users/81582169', handle: '萌哥坑坑哒' },
+    { label: lang === 'zh' ? 'X / 推特' : 'X / Twitter', url: 'https://x.com/MengGekkd',      handle: 'MengGekkd' },
+    { label: lang === 'zh' ? 'GitHub' : 'GitHub',      url: 'https://github.com/menggekkd',     handle: 'menggekkd' },
+  ]
 
-socialLinks.forEach(({ label, url, handle }) => {
-  const row = makeMethod(getPlatformIcon(url), label, handle)
-  // Make the whole row a link
-  row.addEventListener('click', () => {
-    window.open(`/redirect.html?target=${encodeURIComponent(url)}`, '_blank', 'noopener')
-  })
-  row.style.cursor = 'pointer'
-  methods.appendChild(row)
-})
-
-shell.appendChild(methods)
-
-// ── Community links ───────────────────────────────────────────────────────────
-const communitySection = document.createElement('div')
-communitySection.className = 'contact-section-group'
-communitySection.style.display = 'flex'
-communitySection.style.flexDirection = 'column'
-communitySection.style.gap = 'var(--space-4)'
-
-const communityTitle = document.createElement('h2')
-communityTitle.className = 'page-eyebrow'
-communityTitle.textContent = lang === 'zh' ? '社区群组' : 'Community'
-communitySection.appendChild(communityTitle)
-
-const communityMethods = document.createElement('div')
-communityMethods.className = 'contact-methods'
-
-const communityLinks = lang === 'zh' ? [
-  { label: 'QQ 群',       url: 'https://qm.qq.com/q/uVkmT0CShq', handle: '群号: 554805471' },
-  { label: 'Discord 群',     url: 'https://discord.com/invite/CEmCSAFAVE', handle: '加入萌哥的Discord频道' },
-] : [
-  { label: 'QQ Group',    url: 'https://qm.qq.com/q/uVkmT0CShq', handle: 'Group ID: 554805471' },
-  { label: 'Discord',     url: 'https://discord.com/invite/CEmCSAFAVE', handle: 'Join 萌哥的Discord频道' },
-]
-
-communityLinks.forEach(({ label, url, handle }) => {
-  const row = makeMethod(getPlatformIcon(url), label, handle)
-  if (url !== '#') {
+  socialLinks.forEach(({ label, url, handle }) => {
+    const row = makeMethod(getPlatformIcon(url), label, handle)
+    // Make the whole row a link
     row.addEventListener('click', () => {
       window.open(`/redirect.html?target=${encodeURIComponent(url)}`, '_blank', 'noopener')
     })
     row.style.cursor = 'pointer'
-  }
-  communityMethods.appendChild(row)
-})
+    methods.appendChild(row)
+  })
 
-communitySection.appendChild(communityMethods)
+  shell.appendChild(methods)
 
-const communityNote = document.createElement('p')
-communityNote.className = 'contact-note'
-communityNote.style.marginTop = '0'
-communityNote.textContent = lang === 'zh' 
-  ? '*群组交流语言默认为中文。' 
-  : '*The primary language in these groups is Chinese.'
-communitySection.appendChild(communityNote)
+  // ── Community links ───────────────────────────────────────────────────────────
+  const communitySection = document.createElement('div')
+  communitySection.className = 'contact-section-group'
+  communitySection.style.display = 'flex'
+  communitySection.style.flexDirection = 'column'
+  communitySection.style.gap = 'var(--space-4)'
 
-shell.appendChild(communitySection)
+  const communityTitle = document.createElement('h2')
+  communityTitle.className = 'page-eyebrow'
+  communityTitle.textContent = lang === 'zh' ? '社区群组' : 'Community'
+  communitySection.appendChild(communityTitle)
 
-const div2 = document.createElement('div')
-div2.className = 'page-divider'
-shell.appendChild(div2)
+  const communityMethods = document.createElement('div')
+  communityMethods.className = 'contact-methods'
 
-// ── Back to about ─────────────────────────────────────────────────────────────
-const ctaGroup = document.createElement('div')
-ctaGroup.className = 'page-cta-group'
+  const communityLinks = lang === 'zh' ? [
+    { label: 'QQ 群',       url: 'https://qm.qq.com/q/uVkmT0CShq', handle: '群号: 554805471' },
+    { label: 'Discord 群',     url: 'https://discord.com/invite/CEmCSAFAVE', handle: '加入萌哥的Discord频道' },
+  ] : [
+    { label: 'QQ Group',    url: 'https://qm.qq.com/q/uVkmT0CShq', handle: 'Group ID: 554805471' },
+    { label: 'Discord',     url: 'https://discord.com/invite/CEmCSAFAVE', handle: 'Join 萌哥的Discord频道' },
+  ]
 
-const ctaAbout = document.createElement('a')
-ctaAbout.className = 'page-cta-ghost'
-ctaAbout.href = '/about.html'
-ctaAbout.innerHTML = `<i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-  ${lang === 'zh' ? '关于我' : 'About Me'}`
+  communityLinks.forEach(({ label, url, handle }) => {
+    const row = makeMethod(getPlatformIcon(url), label, handle)
+    if (url !== '#') {
+      row.addEventListener('click', () => {
+        window.open(`/redirect.html?target=${encodeURIComponent(url)}`, '_blank', 'noopener')
+      })
+      row.style.cursor = 'pointer'
+    }
+    communityMethods.appendChild(row)
+  })
 
-ctaGroup.appendChild(ctaAbout)
-shell.appendChild(ctaGroup)
+  communitySection.appendChild(communityMethods)
 
-app.appendChild(shell)
+  const communityNote = document.createElement('p')
+  communityNote.className = 'contact-note'
+  communityNote.style.marginTop = '0'
+  communityNote.textContent = lang === 'zh' 
+    ? '*群组交流语言默认为中文。' 
+    : '*The primary language in these groups is Chinese.'
+  communitySection.appendChild(communityNote)
+
+  shell.appendChild(communitySection)
+
+  const div2 = document.createElement('div')
+  div2.className = 'page-divider'
+  shell.appendChild(div2)
+
+  // ── Back to about ─────────────────────────────────────────────────────────────
+  const ctaGroup = document.createElement('div')
+  ctaGroup.className = 'page-cta-group'
+
+  const ctaAbout = document.createElement('a')
+  ctaAbout.className = 'page-cta-ghost'
+  ctaAbout.href = '/about.html'
+  ctaAbout.innerHTML = `<i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+    ${lang === 'zh' ? '关于我' : 'About Me'}`
+
+  ctaGroup.appendChild(ctaAbout)
+  shell.appendChild(ctaGroup)
+
+  app.appendChild(shell)
+}
+
+renderPage()
+registerPageRerender(renderPage)
