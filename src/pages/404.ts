@@ -4,14 +4,10 @@
 import '../style.css'
 import '../styles/standalone.css'
 
-import { mountHeader } from '../components/Header.ts'
-import { mountFooter } from '../components/Footer.ts'
 import { getLang } from '../data/i18n.ts'
 import { registerPageRerender } from '../utils/language.ts'
 import sorryIcon from '../assets/icons/ui/Icon_mengmoji-sorry.webp'
-
-mountHeader()
-mountFooter()
+import { updateSEO } from '../utils/seo.ts'
 
 function renderPage(): void {
   const lang = getLang()
@@ -69,6 +65,12 @@ function renderPage(): void {
       updateCountdown()
     }
   }, 1000)
+
+  updateSEO({
+    title: '404 Not Found',
+    description: lang === 'zh' ? '页面未找到。' : 'Page not found.',
+    canonicalPath: '/404.html'
+  })
 }
 
 renderPage()

@@ -4,16 +4,11 @@
 import '../style.css'
 import '../styles/standalone.css'
 
-import { mountHeader } from '../components/Header.ts'
-import { mountFooter } from '../components/Footer.ts'
 import { getLang } from '../data/i18n.ts'
 import { registerPageRerender } from '../utils/language.ts'
 import thinkingIcon from '../assets/icons/ui/Icon_mengmoji-thinking.webp'
 import susIcon from '../assets/icons/ui/Icon-mengmoji-sus.webp'
 import { updateSEO } from '../utils/seo.ts'
-
-mountHeader()
-mountFooter()
 
 function renderPage(): void {
   const lang = getLang()
