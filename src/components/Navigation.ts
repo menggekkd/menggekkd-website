@@ -13,7 +13,7 @@
  */
 
 import { navItems, type NavItem } from '../data/navigation.ts';
-import { getLang } from '../data/i18n.ts';
+import { getLang, setLang } from '../data/i18n.ts';
 
 // ─── Navigation Overlay Class ─────────────────────────────────────────────────
 
@@ -59,8 +59,31 @@ class NavigationOverlay {
     nav.className = 'nav-menu-root';
     nav.appendChild(this.renderMenuLevel(navItems, 0));
 
+    // ── Language switcher below nav items ────────────────────────────────
+    const langRow = document.createElement('div');
+    langRow.className = 'nav-lang-row';
+
+    const enBtn = document.createElement('button');
+    enBtn.className = `footer-lang-btn${getLang() === 'en' ? ' active' : ''}`;
+    enBtn.textContent = 'EN';
+    enBtn.setAttribute('aria-label', 'English');
+    enBtn.addEventListener('click', () => {
+      setLang('en');
+    });
+
+    const zhBtn = document.createElement('button');
+    zhBtn.className = `footer-lang-btn${getLang() === 'zh' ? ' active' : ''}`;
+    zhBtn.textContent = '中';
+    zhBtn.setAttribute('aria-label', '中文');
+    zhBtn.addEventListener('click', () => {
+      setLang('zh');
+    });
+
+    langRow.append(enBtn, zhBtn);
+
     overlay.appendChild(closeBtn);
     overlay.appendChild(nav);
+    overlay.appendChild(langRow);
 
     return overlay;
   }
