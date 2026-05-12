@@ -24,7 +24,7 @@
 /* ── Global Font Stack ───────────────────────────────────────────────── */
 :root {
   --font-body: 'MiSans', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Consolas', 'MiSans', monospace;
 }
 
 html,
