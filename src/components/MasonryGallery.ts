@@ -39,34 +39,30 @@ export function mountMasonryGallery(
   grid.className = 'masonry-grid'
   grid.setAttribute('role', 'list')
 
-  artworks.forEach(aw => {
-    // Item (role=listitem, clickable)
+  // Create DOM items once
+  const domItems = artworks.map(aw => {
     const item = document.createElement('div')
     item.className = 'masonry-item'
     item.setAttribute('role', 'listitem')
     item.setAttribute('tabindex', '0')
     item.setAttribute('aria-label', getLocalized(aw.title))
 
-    // Inner wrapper — pre-allocate height with aspect-ratio
     const inner = document.createElement('div')
     inner.className = 'masonry-item-inner'
     inner.style.aspectRatio = String(aw.aspectRatio)
 
-    // Image
     const img = document.createElement('img')
     img.className = 'masonry-img'
     img.alt = getLocalized(aw.title)
     img.loading = 'lazy'
     img.decoding = 'async'
 
-    // Reveal image only once it's fully loaded
     img.addEventListener('load', () => {
       img.classList.add('is-loaded')
       inner.classList.add('is-loaded')
     })
     img.src = aw.thumbnail
 
-    // Hover overlay
     const overlay = document.createElement('div')
     overlay.className = 'masonry-item-overlay'
     overlay.setAttribute('aria-hidden', 'true')
@@ -79,7 +75,6 @@ export function mountMasonryGallery(
     inner.append(img, overlay)
     item.appendChild(inner)
 
-    // Click / keyboard → open lightbox
     const open = () => openLightbox(aw.id, artworks)
     item.addEventListener('click', open)
     item.addEventListener('keydown', (e) => {
@@ -89,8 +84,40 @@ export function mountMasonryGallery(
       }
     })
 
-    grid.appendChild(item)
+    return item
   })
+
+  // Distribute items into JS-managed columns
+  let currentCols = 0
+  const renderCols = () => {
+    const numCols = window.innerWidth <= 768 ? 2 : 3
+    if (numCols === currentCols) return
+    currentCols = numCols
+
+    grid.innerHTML = ''
+    const cols: HTMLElement[] = []
+    for (let i = 0; i < numCols; i++) {
+      const col = document.createElement('div')
+      col.className = 'masonry-col'
+      cols.push(col)
+      grid.appendChild(col)
+    }
+
+    // Default newest to oldest, placed Left-to-Right, Top-to-Bottom
+    // by appending items to the columns.
+    domItems.forEach((item, i) => {
+      const colIndex = i % numCols
+      cols[colIndex].appendChild(item)
+    })
+  }
+
+  window.addEventListener('resize', renderCols)
+  renderCols()
+
+  // Clean up listener when unmounted
+  window.addEventListener('pagehide', () => {
+    window.removeEventListener('resize', renderCols)
+  }, { once: true })
 
   section.appendChild(grid)
   container.appendChild(section)

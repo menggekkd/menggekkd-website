@@ -17,18 +17,20 @@
 
 /* ── Column container ────────────────────────────────────────────────── */
 .masonry-grid {
-  /* Default: 3 columns */
-  column-count: 3;
-  column-gap: var(--space-4);
-
-  /* Scale container when only 2 columns remain */
-  --masonry-min-col-width: 220px;
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
 }
 
-/* ── Individual item ─────────────────────────────────────────────────── */
+.masonry-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
 .masonry-item {
-  break-inside: avoid;
-  margin-bottom: var(--space-4);
   position: relative;
   cursor: pointer;
   border-radius: var(--radius-md);
@@ -115,23 +117,13 @@
   text-shadow: 0 1px 4px rgba(0,0,0,0.6);
 }
 
-/* ── Responsive: 3 → 2 columns at 768px ─────────────────────────────── */
-@media (max-width: 768px) {
-  .masonry-grid {
-    column-count: 2;
-  }
-}
-
-/* ── Below 480px: scale the 2-column grid instead of going to 1 column ─ */
-/* Achieved by constraining the container to a scaled-down width           */
+/* ── Responsive: 3 → 2 columns handled via JS, but we can tighten gaps ─ */
 @media (max-width: 480px) {
   .masonry-grid {
-    column-count: 2;
-    /* Slightly tighter gap on small screens */
-    column-gap: var(--space-2);
+    gap: var(--space-2);
   }
 
-  .masonry-item {
-    margin-bottom: var(--space-2);
+  .masonry-col {
+    gap: var(--space-2);
   }
 }

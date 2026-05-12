@@ -75,7 +75,7 @@ export const i18n: Record<Lang, I18nDict> = {
       title:    "MengGe's website",
       subtitle: 'This is MengGe’s site, Welcome!',
       cta: [
-        { label: 'View My Works', href: '/artworks', variant: 'primary' },
+        { label: 'View My Works', href: '/portfolio', variant: 'primary' },
         { label: 'About Me',      href: '/about',    variant: 'ghost'   },
       ],
     },
@@ -110,7 +110,7 @@ export const i18n: Record<Lang, I18nDict> = {
       title:    '萌哥坑坑哒的网站',
       subtitle: '这里是萌哥的网站，欢迎你来！',
       cta: [
-        { label: '查看作品', href: '/artworks', variant: 'primary' },
+        { label: '查看作品', href: '/portfolio', variant: 'primary' },
         { label: '关于我',   href: '/about',    variant: 'ghost'   },
       ],
     },
