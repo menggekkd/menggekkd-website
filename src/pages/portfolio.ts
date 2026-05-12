@@ -31,18 +31,41 @@ function renderPage(): void {
   const wrapper = document.createElement('div')
   wrapper.className = 'portfolio-container'
 
-  // Page heading
+  // ── Page Header ───────────────────────────────────────────────────────
+  const headerSection = document.createElement('section')
+  headerSection.className = 'works-header'
+
   const heading = document.createElement('h1')
-  heading.className = 'portfolio-page-title'
+  heading.className = 'works-title'
   heading.textContent = lang === 'zh' ? '作品集' : 'Portfolio'
 
   const subheading = document.createElement('p')
-  subheading.className = 'portfolio-page-subtitle'
+  subheading.className = 'works-desc'
   subheading.textContent = lang === 'zh'
     ? '插画、3D 模型与创作内容'
     : 'Illustrations, 3D Models & Creative Works'
 
-  wrapper.append(heading, subheading)
+  const actions = document.createElement('div')
+  actions.className = 'works-actions'
+
+  const homeBtn = document.createElement('a')
+  homeBtn.className = 'works-action-btn'
+  homeBtn.href = '/'
+  homeBtn.innerHTML = `<i class="fa-solid fa-house" aria-hidden="true"></i><span>${lang === 'zh' ? '返回主页' : 'Back to Home'}</span>`
+
+  const aboutBtn = document.createElement('a')
+  aboutBtn.className = 'works-action-btn'
+  aboutBtn.href = '/about.html'
+  aboutBtn.innerHTML = `<i class="fa-solid fa-user" aria-hidden="true"></i><span>${lang === 'zh' ? '关于萌哥' : 'About MengGe'}</span>`
+
+  actions.append(homeBtn, aboutBtn)
+  headerSection.append(heading, subheading, actions)
+  wrapper.appendChild(headerSection)
+
+  // ── Divider ───────────────────────────────────────────────────────────
+  const divHeader = document.createElement('hr')
+  divHeader.className = 'works-divider'
+  wrapper.appendChild(divHeader)
 
   // Carousel (featured)
   mountCarousel(wrapper, artworks, artworks, {

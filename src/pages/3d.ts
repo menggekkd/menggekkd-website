@@ -45,12 +45,16 @@ function renderPage(): void {
     ? '这里是萌哥的3D作品。'
     : 'Here are MengGe’s 3D works.'
 
+  const actions = document.createElement('div')
+  actions.className = 'works-actions'
+
   const btn = document.createElement('a')
   btn.className = 'works-action-btn'
   btn.href = '/portfolio.html'
-  btn.innerHTML = `<i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>${lang === 'zh' ? '返回作品集' : 'Back to Works'}</span>`
+  btn.innerHTML = `<i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>${lang === 'zh' ? '返回作品集' : 'Back to Portfolio'}</span>`
 
-  headerSection.append(title, desc, btn)
+  actions.appendChild(btn)
+  headerSection.append(title, desc, actions)
   wrapper.appendChild(headerSection)
 
   // ── Divider ───────────────────────────────────────────────────────────
