@@ -16,7 +16,7 @@
 
 import type { Artwork } from '../data/artworks.ts'
 import { getPlatformIcon } from '../utils/platform.ts'
-import { getLocalized } from '../data/i18n.ts'
+import { getLocalized, getLang } from '../data/i18n.ts'
 
 // Idle timeout in milliseconds
 const IDLE_TIMEOUT_MS = 3000
@@ -35,6 +35,9 @@ class LightboxManager {
   private dateEl:     HTMLElement
   private counter:    HTMLElement
   private extLinksContainer: HTMLElement
+  private hintNav:    HTMLElement
+  private hintClose:  HTMLElement
+  private hintZoom:   HTMLElement
 
   private list:         Artwork[] = []
   private currentIndex  = 0
@@ -68,6 +71,9 @@ class LightboxManager {
     this.dateEl     = this.overlay.querySelector('.lightbox-date')!
     this.counter    = this.overlay.querySelector('.lightbox-counter')!
     this.extLinksContainer = this.overlay.querySelector('.lightbox-ext-links')!
+    this.hintNav    = this.overlay.querySelector('.lightbox-hint-nav')!
+    this.hintClose  = this.overlay.querySelector('.lightbox-hint-close')!
+    this.hintZoom   = this.overlay.querySelector('.lightbox-hint-zoom')!
 
     document.body.appendChild(this.overlay)
     this.bindEvents()
@@ -129,15 +135,15 @@ class LightboxManager {
         <div class="lightbox-kb-hint">
           <span class="lightbox-key"><i class="fa-solid fa-arrow-left"></i></span>
           <span class="lightbox-key"><i class="fa-solid fa-arrow-right"></i></span>
-          <span>Navigate</span>
+          <span class="lightbox-hint-nav">${getLang() === 'zh' ? '切换图片' : 'Navigate'}</span>
         </div>
         <div class="lightbox-kb-hint">
           <span class="lightbox-key">Esc</span>
-          <span>Close</span>
+          <span class="lightbox-hint-close">${getLang() === 'zh' ? '关闭灯箱' : 'Close'}</span>
         </div>
         <div class="lightbox-kb-hint">
           <span class="lightbox-key"><i class="fa-solid fa-computer-mouse"></i></span>
-          <span>Zoom</span>
+          <span class="lightbox-hint-zoom">${getLang() === 'zh' ? '缩放图片' : 'Zoom'}</span>
         </div>
       </div>
     `
@@ -235,11 +241,19 @@ class LightboxManager {
 
     // Language switch
     window.addEventListener('language-changed', () => {
+      const lang = getLang()
+      this.hintNav.textContent = lang === 'zh' ? '切换图片' : 'Navigate'
+      this.hintClose.textContent = lang === 'zh' ? '关闭灯箱' : 'Close'
+      this.hintZoom.textContent = lang === 'zh' ? '缩放图片' : 'Zoom'
+
       if (this.isOpen && this.list[this.currentIndex]) {
         const aw = this.list[this.currentIndex]
         this.titleEl.textContent = getLocalized(aw.title)
         this.descEl.textContent  = getLocalized(aw.description)
         this.img.alt = getLocalized(aw.title)
+        this.dateEl.textContent  = new Date(aw.date).toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-US', {
+          year: 'numeric', month: 'long', day: 'numeric',
+        })
       }
     })
   }
@@ -274,7 +288,7 @@ class LightboxManager {
     // Metadata
     this.titleEl.textContent = getLocalized(aw.title)
     this.descEl.textContent  = getLocalized(aw.description)
-    this.dateEl.textContent  = new Date(aw.date).toLocaleDateString(undefined, {
+    this.dateEl.textContent  = new Date(aw.date).toLocaleDateString(getLang() === 'zh' ? 'zh-CN' : 'en-US', {
       year: 'numeric', month: 'long', day: 'numeric',
     })
 
