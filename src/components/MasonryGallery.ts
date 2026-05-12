@@ -103,11 +103,22 @@ export function mountMasonryGallery(
       grid.appendChild(col)
     }
 
-    // Default newest to oldest, placed Left-to-Right, Top-to-Bottom
-    // by appending items to the columns.
-    domItems.forEach((item, i) => {
-      const colIndex = i % numCols
-      cols[colIndex].appendChild(item)
+    // Track relative height of each column (1 / aspect ratio)
+    const colHeights = new Array(numCols).fill(0)
+
+    // Place each item in the column with the shortest current height
+    artworks.forEach((aw, i) => {
+      let minColIndex = 0
+      let minHeight = colHeights[0]
+      for (let j = 1; j < numCols; j++) {
+        if (colHeights[j] < minHeight) {
+          minHeight = colHeights[j]
+          minColIndex = j
+        }
+      }
+
+      cols[minColIndex].appendChild(domItems[i])
+      colHeights[minColIndex] += 1 / aw.aspectRatio
     })
   }
 
