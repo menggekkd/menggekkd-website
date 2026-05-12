@@ -8,7 +8,6 @@ import { mountFooter } from '../components/Footer.ts'
 import { mountCarousel } from '../components/Carousel.ts'
 import { mountMasonryGallery } from '../components/MasonryGallery.ts'
 import { mountEmbedsGrid } from '../components/EmbedsGrid.ts'
-import { WorkProcessView } from '../components/WorkProcessView.ts'
 import { openLightbox } from '../components/Lightbox.ts'
 import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
 import type { Artwork } from '../data/artworks.ts'
@@ -90,109 +89,12 @@ function renderPage(): void {
   // Embeds grid (videos & 3D)
   mountEmbedsGrid(wrapper, embeds, { title: lang === 'zh' ? '视频与 3D 展示' : 'Videos & 3D Embeds' })
 
-  // Divider
-  const div3 = document.createElement('hr')
-  div3.className = 'portfolio-divider'
-  wrapper.appendChild(div3)
-
-  // Work Process section (demo)
-  const processSection = document.createElement('section')
-  processSection.className = 'process-section'
-  processSection.id = 'process'
-
-  const processTitle = document.createElement('h2')
-  processTitle.className = 'process-section-title'
-  processTitle.textContent = lang === 'zh' ? '创作过程' : 'Work Process'
-  processSection.appendChild(processTitle)
-
-  const processGrid = document.createElement('div')
-  processGrid.className = 'process-grid'
-
-  // Helper to convert layers to artworks for lightbox
-  function layersToArtworks(layers: any[]): Artwork[] {
-    return layers.map((l, i) => ({
-      id: `process-${i}-${l.imageUrl}`,
-      url: l.imageUrl,
-      thumbnail: l.imageUrl,
-      title: l.label,
-      description: '',
-      date: '',
-      category: 'illustrations',
-      aspectRatio: 16 / 9,
-      featured: false,
-    }))
-  }
-
-  const processItems = [
-    {
-      title: lang === 'zh' ? '作品 1 制作过程' : 'Artwork 1 Process',
-      desc: lang === 'zh' ? '拖动滑块查看从线稿到最终效果的创作阶段' : 'Drag the slider to scrub through creation stages',
-      layers: [
-        { zIndex: 1, label: { zh: '线稿', en: 'Line Art' }, imageUrl: artworks[0]?.thumbnail ?? '' },
-        { zIndex: 2, label: { zh: '上色', en: 'Coloring' }, imageUrl: artworks[1]?.thumbnail ?? '' },
-        { zIndex: 3, label: { zh: '最终效果', en: 'Final Render' }, imageUrl: artworks[4]?.thumbnail ?? '' },
-      ],
-    },
-    {
-      title: lang === 'zh' ? '作品 2 制作过程' : 'Artwork 2 Process',
-      desc: lang === 'zh' ? '拖动滑块查看从草稿到渲染的创作阶段' : 'Drag the slider to explore the 3D workflow',
-      layers: [
-        { zIndex: 1, label: { zh: '草稿', en: 'Sketch' }, imageUrl: artworks[2]?.thumbnail ?? '' },
-        { zIndex: 2, label: { zh: '白模', en: 'Base Model' }, imageUrl: artworks[3]?.thumbnail ?? '' },
-        { zIndex: 3, label: { zh: '渲染', en: 'Render' }, imageUrl: artworks[5]?.thumbnail ?? '' },
-      ],
-    },
-  ]
-
-  const processViews: WorkProcessView[] = []
-
-  processItems.forEach(item => {
-    const card = document.createElement('div')
-    card.className = 'process-card embed-card'
-
-    const host = document.createElement('div')
-    host.className = 'process-host'
-    const view = new WorkProcessView({ container: host, layers: item.layers })
-    processViews.push(view)
-
-    const body = document.createElement('div')
-    body.className = 'embed-card-body process-card-body'
-
-    const textBlock = document.createElement('div')
-    textBlock.className = 'process-card-text'
-    const titleEl = document.createElement('h3')
-    titleEl.className = 'embed-card-title'
-    titleEl.textContent = item.title
-    textBlock.appendChild(titleEl)
-    if (item.desc) {
-      const descEl = document.createElement('p')
-      descEl.className = 'embed-card-desc'
-      descEl.textContent = item.desc
-      textBlock.appendChild(descEl)
-    }
-
-    const openBtn = document.createElement('button')
-    openBtn.className = 'process-open-btn'
-    openBtn.setAttribute('aria-label', lang === 'zh' ? '在灯箱中查看' : 'Open in lightbox')
-    openBtn.innerHTML = '<i class="fa-solid fa-expand" aria-hidden="true"></i>'
-    openBtn.addEventListener('click', () => {
-      const list = layersToArtworks(item.layers)
-      openLightbox(list[0].id, list)
-    })
-
-    body.append(textBlock, openBtn)
-    card.append(host, body)
-    processGrid.appendChild(card)
-  })
-
-  processSection.appendChild(processGrid)
-  wrapper.appendChild(processSection)
 
   app.appendChild(wrapper)
 
   // Cleanup
   window.addEventListener('pagehide', () => {
-    processViews.forEach(v => v.destroy())
+    // any cleanup here
   }, { once: true })
 }
 
