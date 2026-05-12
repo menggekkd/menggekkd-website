@@ -89,9 +89,7 @@ class SiteFooter {
     const row3 = document.createElement('div')
     row3.className = 'footer-row footer-row--lang'
 
-    const langLabel = document.createElement('span')
-    langLabel.className = 'footer-lang-label'
-    langLabel.textContent = dict.footer.langLabel
+    
 
     const langButtons = document.createElement('div')
     langButtons.className = 'footer-lang-buttons'
@@ -113,7 +111,7 @@ class SiteFooter {
     })
 
     langButtons.append(enBtn, zhBtn)
-    row3.append(langLabel, langButtons)
+    row3.append(langButtons)
 
     // ── Row 4: quick links (left-aligned) ────────────────────────────────
     const row4 = document.createElement('div')
