@@ -13,6 +13,7 @@ import { getLang } from '../data/i18n.ts'
 import platformsBg from '../assets/ui/background/BG_WarmthFromMiku.webp'
 import { artworks } from '../data/artworks.ts'
 import { registerPageRerender } from '../utils/language.ts'
+import { updateSEO } from '../utils/seo.ts'
 
 setupExternalLinkInterceptor()
 
@@ -249,6 +250,13 @@ function renderPage(): void {
   platformsSection.appendChild(cardInner)
   app.appendChild(shell)
   app.appendChild(platformsSection)
+
+  updateSEO({
+    title: lang === 'zh' ? '关于萌哥' : 'About MengGe',
+    description: lang === 'zh' ? '关于萌哥 —— 插画师与 3D 建模师。' : 'About MengGe — Illustrator & 3D Modeler.',
+    canonicalPath: '/about.html',
+    type: 'profile'
+  })
 }
 
 renderPage()

@@ -8,6 +8,7 @@ import { DocumentTOC } from '../components/DocumentTOC.ts'
 import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
 import type { IDocumentData } from '../data/document.ts'
 import { sampleDocument } from '../data/document.ts'
+import { updateSEO } from '../utils/seo.ts'
 
 setupExternalLinkInterceptor()
 
@@ -102,6 +103,13 @@ export function initDocumentPage(data: IDocumentData): void {
 
   // ── TOC (must init AFTER markdown-body is in DOM) ─────────────────────────
   new DocumentTOC(markdownBody, sidebar)
+
+  updateSEO({
+    title: data.meta.title,
+    description: data.meta.summary,
+    canonicalPath: '/document.html',
+    type: 'article'
+  })
 }
 
 // ── Auto-init with sample data ────────────────────────────────────────────────

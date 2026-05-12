@@ -10,6 +10,7 @@ import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
 import { artworks } from '../data/artworks.ts'
 import { getLang } from '../data/i18n.ts'
 import { registerPageRerender } from '../utils/language.ts'
+import { updateSEO } from '../utils/seo.ts'
 
 setupExternalLinkInterceptor()
 
@@ -65,6 +66,12 @@ function renderPage(): void {
 
   wrapper.appendChild(contentModule)
   app.appendChild(wrapper)
+
+  updateSEO({
+    title: lang === 'zh' ? '插画作品' : 'Illustrations',
+    description: lang === 'zh' ? '这里是萌哥的插画作品。' : 'Here are MengGe’s illustrations.',
+    canonicalPath: '/illustrations.html'
+  })
 }
 
 renderPage()

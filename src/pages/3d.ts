@@ -16,6 +16,7 @@ import { embeds } from '../data/embeds.ts'
 import { getLang } from '../data/i18n.ts'
 import type { IProcessLayer } from '../components/WorkProcessView.ts'
 import { registerPageRerender } from '../utils/language.ts'
+import { updateSEO } from '../utils/seo.ts'
 
 setupExternalLinkInterceptor()
 
@@ -206,6 +207,12 @@ function renderPage(): void {
 
   wrapper.appendChild(contentModule)
   app.appendChild(wrapper)
+
+  updateSEO({
+    title: lang === 'zh' ? '3D 作品' : '3D Works',
+    description: lang === 'zh' ? '这里是萌哥的3D作品。' : 'Here are MengGe’s 3D works.',
+    canonicalPath: '/3d.html'
+  })
 
   // Cleanup on unload
   window.addEventListener('pagehide', () => {

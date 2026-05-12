@@ -31,6 +31,7 @@ import { getLang } from '../data/i18n.ts'
 import { getPlatformIcon } from '../utils/platform.ts'
 import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
 import { registerPageRerender } from '../utils/language.ts'
+import { updateSEO } from '../utils/seo.ts'
 
 setupExternalLinkInterceptor()
 
@@ -348,6 +349,13 @@ function renderPage(): void {
   shell.appendChild(ctaGroup)
 
   app.appendChild(shell)
+
+  updateSEO({
+    title: lang === 'zh' ? '联系我' : 'Contact Me',
+    description: lang === 'zh' ? '联系萌哥，合作咨询或反馈。' : 'Contact MengGe for business or feedback.',
+    canonicalPath: '/contact.html',
+    type: 'profile'
+  })
 }
 
 renderPage()

@@ -10,6 +10,7 @@ import { getLang } from '../data/i18n.ts'
 import { registerPageRerender } from '../utils/language.ts'
 import thinkingIcon from '../assets/icons/ui/Icon_mengmoji-thinking.webp'
 import susIcon from '../assets/icons/ui/Icon-mengmoji-sus.webp'
+import { updateSEO } from '../utils/seo.ts'
 
 mountHeader()
 mountFooter()
@@ -157,6 +158,12 @@ function renderPage(): void {
       }
     }, 1000)
   }
+
+  updateSEO({
+    title: lang === 'zh' ? '年龄验证' : 'Age Verification',
+    description: lang === 'zh' ? '年龄验证页面。' : 'Age verification required.',
+    canonicalPath: '/age-gate.html'
+  })
 }
 
 renderPage()

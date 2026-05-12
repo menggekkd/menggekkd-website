@@ -13,6 +13,7 @@ import { artworks } from '../data/artworks.ts'
 import { embeds } from '../data/embeds.ts'
 import { getLang } from '../data/i18n.ts'
 import { registerPageRerender } from '../utils/language.ts'
+import { updateSEO } from '../utils/seo.ts'
 
 setupExternalLinkInterceptor()
 
@@ -90,10 +91,16 @@ function renderPage(): void {
 
   app.appendChild(wrapper)
 
-  // Cleanup
+  // Clean up listener when unmounted
   window.addEventListener('pagehide', () => {
     // any cleanup here
   }, { once: true })
+
+  updateSEO({
+    title: lang === 'zh' ? '作品集' : 'Portfolio',
+    description: lang === 'zh' ? '插画、3D 模型与创作内容' : 'Illustrations, 3D Models & Creative Works',
+    canonicalPath: '/portfolio.html'
+  })
 }
 
 renderPage()

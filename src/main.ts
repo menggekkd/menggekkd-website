@@ -7,6 +7,8 @@ import { setupExternalLinkInterceptor } from './utils/interceptor.ts'
 setupExternalLinkInterceptor()
 import { i18n, getLang } from './data/i18n.ts'
 
+import { updateSEO } from './utils/seo.ts'
+
 // ── Mount global shell components ────────────────────────────────────────────
 mountHeader()
 mountFooter()
@@ -31,6 +33,13 @@ function renderHome(): void {
       </div>
     </main>
   `
+
+  updateSEO({
+    title: '',
+    description: dict.home.subtitle,
+    canonicalPath: '/',
+    type: 'website'
+  })
 }
 
 renderHome()

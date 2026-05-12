@@ -7,6 +7,7 @@ import '../styles/standalone.css'
 import { getLang } from '../data/i18n.ts'
 import { registerPageRerender } from '../utils/language.ts'
 import thinkingIcon from '../assets/icons/ui/Icon_mengmoji-thinking.webp'
+import { updateSEO } from '../utils/seo.ts'
 
 function renderPage(): void {
   const lang = getLang()
@@ -64,6 +65,12 @@ function renderPage(): void {
 
   card.append(icon, title, desc, actions)
   app.appendChild(card)
+
+  updateSEO({
+    title: lang === 'zh' ? '页面重定向' : 'Redirect',
+    description: lang === 'zh' ? '正在前往外部链接...' : 'Redirecting to external link...',
+    canonicalPath: '/redirect.html'
+  })
 }
 
 renderPage()

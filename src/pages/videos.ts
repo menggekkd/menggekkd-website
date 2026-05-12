@@ -10,6 +10,7 @@ import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
 import { embeds } from '../data/embeds.ts'
 import { getLang } from '../data/i18n.ts'
 import { registerPageRerender } from '../utils/language.ts'
+import { updateSEO } from '../utils/seo.ts'
 
 setupExternalLinkInterceptor()
 
@@ -71,6 +72,12 @@ function renderPage(): void {
 
   wrapper.appendChild(contentModule)
   app.appendChild(wrapper)
+
+  updateSEO({
+    title: lang === 'zh' ? '视频内容' : 'Videos',
+    description: lang === 'zh' ? '这里是萌哥制作的视频。' : 'Here are the videos made by MengGe.',
+    canonicalPath: '/videos.html'
+  })
 }
 
 renderPage()
