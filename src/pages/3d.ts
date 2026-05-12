@@ -96,36 +96,36 @@ function renderPage(): void {
       title: 'BMO',
       description: lang === 'zh' ? '从线框到材质渲染的制作阶段。' : 'From wireframe to material render.',
       layers: [
-        { imageUrl: '/artworks/3dworks/before-and-after_rendering/solid/BMO_Solid.webp', label: lang === 'zh' ? '白模' : 'Solid', zIndex: 1 },
-        { imageUrl: '/artworks/3dworks/before-and-after_rendering/rendered/BMO_Rendered.webp', label: lang === 'zh' ? '渲染' : 'Rendered', zIndex: 2 },
+        { imageUrl: '/artworks/3dworks/before-and-after_rendering/solid/BMO_Solid.webp', label: { zh: '白模', en: 'Solid' }, zIndex: 1 },
+        { imageUrl: '/artworks/3dworks/before-and-after_rendering/rendered/BMO_Rendered.webp', label: { zh: '渲染', en: 'Rendered' }, zIndex: 2 },
       ],
     },
     {
       title: 'Pomni',
       description: lang === 'zh' ? '线框、白模、绑定控件与渲染图的阶段对比。' : 'Compare wireframe, solid view, rig, and final render.',
       layers: [
-        { imageUrl: '/artworks/3dworks/before-and-after_rendering/wireframe/Pomni_Wireframe.webp', label: lang === 'zh' ? '线框' : 'Wireframe', zIndex: 1 },
-        { imageUrl: '/artworks/3dworks/before-and-after_rendering/solid/Pomni_Solid.webp', label: lang === 'zh' ? '白模' : 'Solid', zIndex: 2 },
-        { imageUrl: '/artworks/3dworks/before-and-after_rendering/rig-controller/Pomni_RigController.webp', label: lang === 'zh' ? '绑定控件' : 'Rig Controller', zIndex: 3 },
-        { imageUrl: '/artworks/3dworks/before-and-after_rendering/rendered/Pomni_Rendered.webp', label: lang === 'zh' ? '渲染' : 'Rendered', zIndex: 4 },
+        { imageUrl: '/artworks/3dworks/before-and-after_rendering/wireframe/Pomni_Wireframe.webp', label: { zh: '线框', en: 'Wireframe' }, zIndex: 1 },
+        { imageUrl: '/artworks/3dworks/before-and-after_rendering/solid/Pomni_Solid.webp', label: { zh: '白模', en: 'Solid' }, zIndex: 2 },
+        { imageUrl: '/artworks/3dworks/before-and-after_rendering/rig-controller/Pomni_RigController.webp', label: { zh: '绑定控件', en: 'Rig Controller' }, zIndex: 3 },
+        { imageUrl: '/artworks/3dworks/before-and-after_rendering/rendered/Pomni_Rendered.webp', label: { zh: '渲染', en: 'Rendered' }, zIndex: 4 },
       ],
     },
     {
       title: 'Pancake',
       description: lang === 'zh' ? '线框、白模与渲染图的阶段对比。' : 'Compare wireframe, solid view, and final render.',
       layers: [
-        { imageUrl: '/artworks/3dworks/before-and-after_rendering/wireframe/Pancake_Wireframe.webp', label: lang === 'zh' ? '线框' : 'Wireframe', zIndex: 1 },
-        { imageUrl: '/artworks/3dworks/before-and-after_rendering/solid/Pancake_Solid.webp', label: lang === 'zh' ? '白模' : 'Solid', zIndex: 2 },
-        { imageUrl: '/artworks/3dworks/before-and-after_rendering/rendered/Pancake_Rendered.webp', label: lang === 'zh' ? '渲染' : 'Rendered', zIndex: 3 },
+        { imageUrl: '/artworks/3dworks/before-and-after_rendering/wireframe/Pancake_Wireframe.webp', label: { zh: '线框', en: 'Wireframe' }, zIndex: 1 },
+        { imageUrl: '/artworks/3dworks/before-and-after_rendering/solid/Pancake_Solid.webp', label: { zh: '白模', en: 'Solid' }, zIndex: 2 },
+        { imageUrl: '/artworks/3dworks/before-and-after_rendering/rendered/Pancake_Rendered.webp', label: { zh: '渲染', en: 'Rendered' }, zIndex: 3 },
       ],
     },
     {
       title: 'Cake',
       description: lang === 'zh' ? '对比不同制作阶段的形体和材质表现。' : 'Compare form and material treatment across stages.',
       layers: [
-        { imageUrl: '/artworks/3dworks/before-and-after_rendering/wireframe/Cake_Wireframe.webp', label: lang === 'zh' ? '线框' : 'Wireframe', zIndex: 1 },
-        { imageUrl: '/artworks/3dworks/before-and-after_rendering/solid/Cake_Solid.webp', label: lang === 'zh' ? '白模' : 'Solid', zIndex: 2 },
-        { imageUrl: '/artworks/3dworks/before-and-after_rendering/rendered/Cake_Rendered.webp', label: lang === 'zh' ? '渲染' : 'Rendered', zIndex: 3 },
+        { imageUrl: '/artworks/3dworks/before-and-after_rendering/wireframe/Cake_Wireframe.webp', label: { zh: '线框', en: 'Wireframe' }, zIndex: 1 },
+        { imageUrl: '/artworks/3dworks/before-and-after_rendering/solid/Cake_Solid.webp', label: { zh: '白模', en: 'Solid' }, zIndex: 2 },
+        { imageUrl: '/artworks/3dworks/before-and-after_rendering/rendered/Cake_Rendered.webp', label: { zh: '渲染', en: 'Rendered' }, zIndex: 3 },
       ],
     },
   ]

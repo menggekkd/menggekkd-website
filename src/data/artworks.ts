@@ -7,12 +7,14 @@
  * aspectRatio: width / height  (e.g. 16/9 = 1.777, 1/1 = 1, 4/5 = 0.8)
  */
 
+import type { LocalizedString } from './i18n.ts'
+
 export interface Artwork {
   id: string
   url: string           // full-resolution image URL
   thumbnail: string     // smaller thumbnail for grid view
-  title: string
-  description: string
+  title: LocalizedString
+  description: LocalizedString
   date: string          // ISO 8601 date string, e.g. "2025-08-15"
   category: 'illustrations' | '3d' | 'videos'
   aspectRatio: number   // width ÷ height
@@ -26,8 +28,14 @@ export const artworks: Artwork[] = [
     id: 'aw-20260414-001',
     url: '/artworks/illustrations/MikuWishedMeAHappyBirthday.webp',
     thumbnail: '/artworks/illustrations/MikuWishedMeAHappyBirthday.webp',
-    title: '2026 - Happy Birthday to Me',
-    description: 'Cian\'s style of Miku, Happy birthday to me.',
+    title: {
+      en: '2026 - Happy Birthday to Me',
+      zh: '2026 - 祝我生日快乐'
+    },
+    description: {
+      en: 'Cian\'s style of Miku, Happy birthday to me.',
+      zh: '萌汐风格的Miku，祝我生日快乐。'
+    },
     date: '2026-04-14',
     category: 'illustrations',
     aspectRatio: 1 / 1.414,

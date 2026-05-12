@@ -105,18 +105,18 @@ function renderPage(): void {
       title: lang === 'zh' ? '作品 1 制作过程' : 'Artwork 1 Process',
       desc: lang === 'zh' ? '拖动滑块查看从线稿到最终效果的创作阶段' : 'Drag the slider to scrub through creation stages',
       layers: [
-        { zIndex: 1, label: lang === 'zh' ? '线稿' : 'Line Art', imageUrl: artworks[0]?.thumbnail ?? '' },
-        { zIndex: 2, label: lang === 'zh' ? '上色' : 'Coloring', imageUrl: artworks[1]?.thumbnail ?? '' },
-        { zIndex: 3, label: lang === 'zh' ? '最终效果' : 'Final Render', imageUrl: artworks[4]?.thumbnail ?? '' },
+        { zIndex: 1, label: { zh: '线稿', en: 'Line Art' }, imageUrl: artworks[0]?.thumbnail ?? '' },
+        { zIndex: 2, label: { zh: '上色', en: 'Coloring' }, imageUrl: artworks[1]?.thumbnail ?? '' },
+        { zIndex: 3, label: { zh: '最终效果', en: 'Final Render' }, imageUrl: artworks[4]?.thumbnail ?? '' },
       ],
     },
     {
       title: lang === 'zh' ? '作品 2 制作过程' : 'Artwork 2 Process',
       desc: lang === 'zh' ? '拖动滑块查看从草稿到渲染的创作阶段' : 'Drag the slider to explore the 3D workflow',
       layers: [
-        { zIndex: 1, label: lang === 'zh' ? '草稿' : 'Sketch', imageUrl: artworks[2]?.thumbnail ?? '' },
-        { zIndex: 2, label: lang === 'zh' ? '白模' : 'Base Model', imageUrl: artworks[3]?.thumbnail ?? '' },
-        { zIndex: 3, label: lang === 'zh' ? '渲染' : 'Render', imageUrl: artworks[5]?.thumbnail ?? '' },
+        { zIndex: 1, label: { zh: '草稿', en: 'Sketch' }, imageUrl: artworks[2]?.thumbnail ?? '' },
+        { zIndex: 2, label: { zh: '白模', en: 'Base Model' }, imageUrl: artworks[3]?.thumbnail ?? '' },
+        { zIndex: 3, label: { zh: '渲染', en: 'Render' }, imageUrl: artworks[5]?.thumbnail ?? '' },
       ],
     },
   ]

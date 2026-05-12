@@ -7,6 +7,8 @@
  * aspectRatio: width / height of the iframe (16/9 for most video content)
  */
 
+import type { LocalizedString } from './i18n.ts'
+
 export type EmbedType = 'youtube' | 'bilibili' | 'sketchfab' | 'generic'
 
 export interface EmbedItem {
@@ -14,8 +16,8 @@ export interface EmbedItem {
   type: EmbedType
   iframeUrl: string     // the src URL passed directly to <iframe>
   externalUrl?: string  // optional canonical page URL for the bottom-right link
-  title: string
-  description?: string
+  title: LocalizedString
+  description?: LocalizedString
   aspectRatio: number   // width ÷ height
 }
 

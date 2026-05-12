@@ -9,6 +9,7 @@
 
 import type { Artwork } from '../data/artworks.ts'
 import { openLightbox } from './Lightbox.ts'
+import { getLocalized } from '../data/i18n.ts'
 
 export interface MasonryOptions {
   title?: string
@@ -44,7 +45,7 @@ export function mountMasonryGallery(
     item.className = 'masonry-item'
     item.setAttribute('role', 'listitem')
     item.setAttribute('tabindex', '0')
-    item.setAttribute('aria-label', aw.title)
+    item.setAttribute('aria-label', getLocalized(aw.title))
 
     // Inner wrapper — pre-allocate height with aspect-ratio
     const inner = document.createElement('div')
@@ -54,7 +55,7 @@ export function mountMasonryGallery(
     // Image
     const img = document.createElement('img')
     img.className = 'masonry-img'
-    img.alt = aw.title
+    img.alt = getLocalized(aw.title)
     img.loading = 'lazy'
     img.decoding = 'async'
 
@@ -72,7 +73,7 @@ export function mountMasonryGallery(
 
     const label = document.createElement('span')
     label.className = 'masonry-item-label'
-    label.textContent = aw.title
+    label.textContent = getLocalized(aw.title)
     overlay.appendChild(label)
 
     inner.append(img, overlay)

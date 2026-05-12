@@ -11,9 +11,11 @@
 
 // ── Interfaces ────────────────────────────────────────────────────────────────
 
+import { type LocalizedString, getLocalized } from '../data/i18n.ts'
+
 export interface IProcessLayer {
   imageUrl: string
-  label: string
+  label: LocalizedString
   zIndex: number
 }
 
@@ -102,7 +104,7 @@ export class WorkProcessView {
 
       const img = document.createElement('img')
       img.src = layer.imageUrl
-      img.alt = layer.label
+      img.alt = getLocalized(layer.label)
       img.draggable = false
       img.loading = 'lazy'
       img.decoding = 'async'
@@ -258,9 +260,9 @@ export class WorkProcessView {
       el.style.opacity = String(Math.round(opacity * 1000) / 1000)
     })
 
-    this.labelEl.textContent = this.currentLayer().label
+    this.labelEl.textContent = getLocalized(this.currentLayer().label)
     this.track.setAttribute('aria-valuenow', String(Math.round(this.value)))
-    this.track.setAttribute('aria-valuetext', this.currentLayer().label)
+    this.track.setAttribute('aria-valuetext', getLocalized(this.currentLayer().label))
   }
 
   /**

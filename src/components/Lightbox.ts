@@ -16,6 +16,7 @@
 
 import type { Artwork } from '../data/artworks.ts'
 import { getPlatformIcon } from '../utils/platform.ts'
+import { getLocalized } from '../data/i18n.ts'
 
 // Idle timeout in milliseconds
 const IDLE_TIMEOUT_MS = 3000
@@ -231,6 +232,16 @@ class LightboxManager {
       const dx = e.changedTouches[0].clientX - touchStartX
       if (Math.abs(dx) > 50) this.navigate(dx < 0 ? 1 : -1)
     }, { passive: true })
+
+    // Language switch
+    window.addEventListener('language-changed', () => {
+      if (this.isOpen && this.list[this.currentIndex]) {
+        const aw = this.list[this.currentIndex]
+        this.titleEl.textContent = getLocalized(aw.title)
+        this.descEl.textContent  = getLocalized(aw.description)
+        this.img.alt = getLocalized(aw.title)
+      }
+    })
   }
 
   // ── Navigation ─────────────────────────────────────────────────────────
@@ -251,7 +262,7 @@ class LightboxManager {
 
     // Load image
     this.img.classList.add('is-loading')
-    this.img.alt = aw.title
+    this.img.alt = getLocalized(aw.title)
 
     const tmp = new Image()
     tmp.onload = () => {
@@ -261,8 +272,8 @@ class LightboxManager {
     tmp.src = aw.url
 
     // Metadata
-    this.titleEl.textContent = aw.title
-    this.descEl.textContent  = aw.description
+    this.titleEl.textContent = getLocalized(aw.title)
+    this.descEl.textContent  = getLocalized(aw.description)
     this.dateEl.textContent  = new Date(aw.date).toLocaleDateString(undefined, {
       year: 'numeric', month: 'long', day: 'numeric',
     })

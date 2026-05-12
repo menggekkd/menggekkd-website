@@ -7,6 +7,7 @@
 
 import type { Artwork } from '../data/artworks.ts'
 import { openLightbox } from './Lightbox.ts'
+import { getLocalized } from '../data/i18n.ts'
 
 export interface CarouselOptions {
   title?: string
@@ -48,12 +49,12 @@ export function mountCarousel(
   featured.forEach(aw => {
     const slide = document.createElement('div')
     slide.className = 'carousel-slide'
-    slide.setAttribute('aria-label', aw.title)
+    slide.setAttribute('aria-label', getLocalized(aw.title))
 
     const img = document.createElement('img')
     img.className = 'carousel-slide-img'
     img.src = aw.url
-    img.alt = aw.title
+    img.alt = getLocalized(aw.title)
     img.loading = 'lazy'
     img.decoding = 'async'
 
@@ -63,7 +64,7 @@ export function mountCarousel(
 
     const captionTitle = document.createElement('span')
     captionTitle.className = 'carousel-slide-caption-title'
-    captionTitle.textContent = aw.title
+    captionTitle.textContent = getLocalized(aw.title)
     caption.appendChild(captionTitle)
 
     slide.append(img, caption)

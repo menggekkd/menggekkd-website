@@ -6,6 +6,14 @@
 
 export type Lang = 'en' | 'zh'
 
+export type LocalizedString = string | Record<Lang, string>
+
+export function getLocalized(text: LocalizedString, lang: Lang = getLang()): string {
+  if (typeof text === 'string') return text
+  return text[lang] || text['en'] || ''
+}
+
+
 export interface SocialLink {
   id: string
   label: string

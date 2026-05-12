@@ -7,6 +7,7 @@
 
 import type { EmbedItem } from '../data/embeds.ts'
 import { getPlatformIcon } from '../utils/platform.ts'
+import { getLocalized } from '../data/i18n.ts'
 
 export interface EmbedsGridOptions {
   title?: string
@@ -79,7 +80,7 @@ export function mountEmbedsGrid(
     const iframe = document.createElement('iframe')
     iframe.className = 'embed-iframe'
     iframe.src = em.iframeUrl
-    iframe.title = em.title
+    iframe.title = getLocalized(em.title)
     iframe.loading = 'lazy'
     iframe.setAttribute('allowfullscreen', '')
     iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture')
@@ -99,7 +100,7 @@ export function mountEmbedsGrid(
       externalLink.href = externalUrl
       externalLink.target = '_blank'
       externalLink.rel = 'noopener noreferrer'
-      externalLink.setAttribute('aria-label', `Open ${em.title}`)
+      externalLink.setAttribute('aria-label', `Open ${getLocalized(em.title)}`)
       externalLink.innerHTML = `<i class="${getPlatformIcon(externalUrl)}" aria-hidden="true"></i>`
       frameWrap.appendChild(externalLink)
     }
@@ -110,14 +111,14 @@ export function mountEmbedsGrid(
 
     const title = document.createElement('h3')
     title.className = 'embed-card-title'
-    title.textContent = em.title
+    title.textContent = getLocalized(em.title)
 
     body.appendChild(title)
 
     if (em.description) {
       const desc = document.createElement('p')
       desc.className = 'embed-card-desc'
-      desc.textContent = em.description
+      desc.textContent = getLocalized(em.description)
       body.appendChild(desc)
     }
 
