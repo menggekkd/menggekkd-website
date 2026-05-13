@@ -32,7 +32,7 @@ function renderPage(): void {
 
   const title = document.createElement('h1')
   title.className = 'works-title'
-  title.textContent = lang === 'zh' ? '视频内容' : 'Videos'
+  title.textContent = lang === 'zh' ? '视频动画' : 'Videos & Animation'
 
   const desc = document.createElement('p')
   desc.className = 'works-desc'
@@ -74,7 +74,7 @@ function renderPage(): void {
   app.appendChild(wrapper)
 
   updateSEO({
-    title: lang === 'zh' ? '视频内容' : 'Videos',
+    title: lang === 'zh' ? '视频动画' : 'Videos & Animation',
     description: lang === 'zh' ? '这里是萌哥制作的视频。' : 'Here are the videos made by MengGe.',
     canonicalPath: '/videos.html'
   })
