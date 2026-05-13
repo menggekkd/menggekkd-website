@@ -8,13 +8,12 @@ export default defineConfig({
       hostname: 'https://menggekkd.me',
       dynamicRoutes: [
         '/',
-        '/portfolio',
-        '/document',
         '/about',
-        '/contact',
+        '/portfolio',
         '/works/illustrations',
         '/works/3d',
-        '/works/videos'
+        '/works/videos',
+        '/contact'
       ]
     })
   ],
