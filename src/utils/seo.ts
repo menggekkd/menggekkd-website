@@ -9,7 +9,7 @@ export interface SEOProps {
 }
 
 const DEFAULT_TITLE = {
-  en: 'MengGe_KKD',
+  en: '萌哥坑坑哒 - MengGe_KKD',
   zh: '萌哥坑坑哒 - MengGe_KKD',
 }
 
