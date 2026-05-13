@@ -1,7 +1,23 @@
 import { defineConfig } from 'vite'
 import { resolve } from 'path'
+import Sitemap from 'vite-plugin-sitemap'
 
 export default defineConfig({
+  plugins: [
+    Sitemap({
+      hostname: 'https://menggekkd.me',
+      dynamicRoutes: [
+        '/',
+        '/portfolio',
+        '/document',
+        '/about',
+        '/contact',
+        '/works/illustrations',
+        '/works/3d',
+        '/works/videos'
+      ]
+    })
+  ],
   build: {
     rollupOptions: {
       input: {
