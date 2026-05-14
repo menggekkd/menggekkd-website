@@ -52,11 +52,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/illustrations/WarmthFromMiku.webp',
     title: {
       en: 'Warmth From Miku',
-      zh: 'Warmth From Miku'
+      zh: '来自Miku的温暖'
     },
     description: {
       en: 'Miku~ Miku~',
-      zh: 'Miku~ Miku~'
+      zh: '谁能拒绝一个软乎乎的Miku呢？'
     },
     date: '2026-02-18',
     category: 'illustrations',
@@ -74,11 +74,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/illustrations/ZenlessZoneZero_Lum.webp',
     title: {
       en: 'ZenlessZoneZero Lum',
-      zh: 'ZenlessZoneZero Lum'
+      zh: '绝区零Lum'
     },
     description: {
       en: 'For my friend Lum.',
-      zh: 'For my friend Lum.'
+      zh: '给萌哥的好朋友Lum'
     },
     date: '2025-10-30',
     category: 'illustrations',
@@ -96,11 +96,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/illustrations/bf6miku.webp',
     title: {
       en: 'BF6 MIKU',
-      zh: 'BF6 MIKU'
+      zh: '战地风云6 初音未来'
     },
     description: {
       en: 'Just drawing for fun, trying to get my hand back in shape. (AND, I WANT PLAY BF6!!!)',
-      zh: 'Just drawing for fun, trying to get my hand back in shape. (AND, I WANT PLAY BF6!!!)'
+      zh: '画着玩的，恢复一下手感。（还有就是，我要玩战地6！！！）'
     },
     date: '2025-09-11',
     category: 'illustrations',
@@ -118,11 +118,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/3dworks/SilencerInternalComponents.webp',
     title: {
       en: 'Silencer Internal Components',
-      zh: 'Silencer Internal Components'
+      zh: '消音器内部构造'
     },
     description: {
       en: 'Internal components of a silencer.',
-      zh: 'Internal components of a silencer.'
+      zh: '枪械消音器的内部构造。'
     },
     date: '2025-08-29',
     category: '3d',
@@ -140,11 +140,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/illustrations/bite-1.webp',
     title: {
       en: 'Miku biting Ame',
-      zh: 'Miku biting Ame'
+      zh: '初音未来吃糖糖'
     },
     description: {
       en: 'yummy~',
-      zh: 'yummy~'
+      zh: '嗯，是糖糖啊，没什么问题，对吧。糖糖好吃捏~'
     },
     date: '2025-08-04',
     category: 'illustrations',
@@ -162,11 +162,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/illustrations/DeathStrandingMiku.webp',
     title: {
       en: 'Death Stranding Miku',
-      zh: 'Death Stranding Miku'
+      zh: '死亡搁浅 初音未来'
     },
     description: {
       en: 'I love Death Stranding.',
-      zh: 'I love Death Stranding.'
+      zh: '我喜欢《死亡搁浅》。'
     },
     date: '2025-05-04',
     category: 'illustrations',
@@ -184,11 +184,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/illustrations/2025_HappyBirthdayToMe.webp',
     title: {
       en: '2025 - Happy Birthday to Me',
-      zh: '2025 - Happy Birthday to Me'
+      zh: '2025 - 祝我生日快乐'
     },
     description: {
       en: 'Happy birthday to me.',
-      zh: 'Happy birthday to me.'
+      zh: '祝我生日快乐。'
     },
     date: '2025-04-14',
     category: 'illustrations',
@@ -206,7 +206,7 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/animations/Cappie_RabbitHole.webp',
     title: {
       en: 'Cappie 🐇 🕳',
-      zh: 'Cappie 🐇 🕳'
+      zh: '帽子米塔 🐇 🕳'
     },
     description: {
       en: 'Love Blah Blah Blah Blah Blah Blah Blah~',
@@ -231,11 +231,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/illustrations/2024_Christmas.webp',
     title: {
       en: '2024 - Christmas',
-      zh: '2024 - Christmas'
+      zh: '2024 - 圣诞快乐'
     },
     description: {
       en: '2024 Merry Christmas!',
-      zh: '2024 Merry Christmas!'
+      zh: '2024 圣诞快乐！'
     },
     date: '2024-12-25',
     category: 'illustrations',
@@ -257,7 +257,7 @@ export const artworks: Artwork[] = [
     },
     description: {
       en: 'Glutina, BK\'s Slime Girl OC.',
-      zh: 'Glutina, BK\'s Slime Girl OC.'
+      zh: 'Glutina，BK的史莱姆娘 OC。'
     },
     date: '2024-12-12',
     category: 'illustrations',
@@ -275,11 +275,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/3dworks/Ame-Chan.webp',
     title: {
       en: 'Ame-Chan',
-      zh: 'Ame-Chan'
+      zh: '糖糖'
     },
     description: {
       en: 'suki~',
-      zh: 'suki~'
+      zh: '超喜翻～'
     },
     date: '2024-11-07',
     category: '3d',
@@ -293,11 +293,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/animations/Ame.webp',
     title: {
       en: 'Ame',
-      zh: 'Ame'
+      zh: '糖糖'
     },
     description: {
       en: 'Ame - Doodle Dance',
-      zh: 'Ame - Doodle Dance'
+      zh: '糖糖 - Doodle Dance'
     },
     date: '2024-11-07',
     category: '3d',
@@ -318,11 +318,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/animations/KAngel.webp',
     title: {
       en: 'KAngel',
-      zh: 'KAngel'
+      zh: '超天酱'
     },
     description: {
       en: 'KAngel - Doodle Dance',
-      zh: 'KAngel - Doodle Dance'
+      zh: '超天酱 - Doodle Dance'
     },
     date: '2024-11-07',
     category: '3d',
@@ -347,7 +347,7 @@ export const artworks: Artwork[] = [
     },
     description: {
       en: '10.30 is LUM\'s birthday.',
-      zh: '10.30 is LUM\'s birthday.'
+      zh: '10月30日是LUM的生日.'
     },
     date: '2024-10-30',
     category: 'illustrations',
@@ -365,11 +365,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/illustrations/Mesmerizer_Xia-and-Cian.webp',
     title: {
       en: 'Mesmerizer (Xia&Cian)',
-      zh: 'Mesmerizer (Xia&Cian)'
+      zh: 'Mesmerizer（西娅&萌汐）'
     },
     description: {
       en: 'I\'m just drawing for fun, I really love channel\'s art style!',
-      zh: 'I\'m just drawing for fun, I really love channel\'s art style!'
+      zh: '画着好玩的，我是真的喜欢channel老师的画风！'
     },
     date: '2024-10-19',
     category: 'illustrations',
@@ -387,11 +387,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/3dworks/before-and-after_rendering/rendered/Pancake_Rendered.webp',
     title: {
       en: 'Pancake',
-      zh: 'Pancake'
+      zh: '薄饼'
     },
     description: {
       en: 'Do you like pancake?',
-      zh: 'Do you like pancake?'
+      zh: '你喜欢薄饼吗？'
     },
     date: '2024-10-05',
     category: '3d',
@@ -409,11 +409,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/illustrations/NikoAndTheSun.webp',
     title: {
       en: 'Niko & The sun',
-      zh: 'Niko & The sun'
+      zh: 'Niko和太阳'
     },
     description: {
       en: 'I love OneShot!',
-      zh: 'I love OneShot!'
+      zh: '我喜欢OneShot！'
     },
     date: '2024-09-11',
     category: 'illustrations',
@@ -435,7 +435,7 @@ export const artworks: Artwork[] = [
     },
     description: {
       en: 'I love Murder Drones!',
-      zh: 'I love Murder Drones!'
+      zh: '我喜欢Murder Drones！'
     },
     date: '2024-08-27',
     category: 'illustrations',
@@ -453,7 +453,7 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/3dworks/Pomni_Demo.webp',
     title: {
       en: 'Pomni (Demo)',
-      zh: 'Pomni (Demo)'
+      zh: '帕姆尼（Demo）'
     },
     description: {
       en: 'O∧O',
@@ -471,11 +471,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/3dworks/Pomni_3DModel.webp',
     title: {
       en: 'Pomni',
-      zh: 'Pomni'
+      zh: '帕姆尼'
     },
     description: {
       en: 'Blender 3D｜Pomni 3D Model',
-      zh: 'Blender 3D｜Pomni 3D Model'
+      zh: '搅拌机三维｜帕姆尼3D模型'
     },
     date: '2024-07-03',
     category: '3d',
@@ -495,11 +495,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/illustrations/Mesmerizer.webp',
     title: {
       en: 'Mesmerizer',
-      zh: 'Mesmerizer'
+      zh: 'メズマライザー'
     },
     description: {
       en: 'Hey...',
-      zh: 'Hey...'
+      zh: '丸辣…'
     },
     date: '2024-06-25',
     category: 'illustrations',
@@ -517,11 +517,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/3dworks/ProsecutorGodot.webp',
     title: {
       en: 'Prosecutor Godot',
-      zh: 'Prosecutor Godot'
+      zh: '戈多（Godot）检察官'
     },
     description: {
       en: 'Godot Plush 3D Model By @FR3NKD',
-      zh: 'Godot Plush 3D Model By @FR3NKD'
+      zh: 'Godot毛绒玩偶3D模型 By @FR3NKD'
     },
     date: '2024-06-17',
     category: '3d',
@@ -538,7 +538,7 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/illustrations/CatPaw.webp',
     title: {
       en: 'Cat\'s Paw',
-      zh: 'Cat\'s Paw'
+      zh: '猫爪'
     },
     description: {
       en: 'rkgk',
@@ -560,11 +560,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/illustrations/Splatoon_JoinFalloutShelter.webp',
     title: {
       en: 'Join Fallout Shelter',
-      zh: 'Join Fallout Shelter'
+      zh: '加入辐射避难所'
     },
     description: {
       en: '2024/05/03, Splatfest reminds me of Fallout, so I drew this.',
-      zh: '2024/05/03, Splatfest reminds me of Fallout, so I drew this.'
+      zh: '2024/05/03,，Splatfest让我联想到了辐射，所以我就画了这个。'
     },
     date: '2024-05-03',
     category: 'illustrations',
@@ -582,11 +582,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/3dworks/before-and-after_rendering/rendered/Cake_Rendered.webp',
     title: {
       en: '2024 - Happy birthday to me',
-      zh: '2024 - Happy birthday to me'
+      zh: '2024 - 祝我生日快乐'
     },
     description: {
       en: 'Cake model by MengGe_KKD, Inkling boy model by Nintendo, John Sandwich',
-      zh: 'Cake model by MengGe_KKD, Inkling boy model by Nintendo, John Sandwich'
+      zh: '蛋糕模型来自萌哥坑坑哒，Inkling boy 模型来自 Nintendo, John Sandwich'
     },
     date: '2024-04-14',
     category: '3d',
@@ -608,7 +608,7 @@ export const artworks: Artwork[] = [
     },
     description: {
       en: 'I referenced a scene from "Blade Runner 2049".',
-      zh: 'I referenced a scene from "Blade Runner 2049".'
+      zh: '参考《银翼杀手2049》的片段。'
     },
     date: '2024-03-14',
     category: 'illustrations',
@@ -630,7 +630,7 @@ export const artworks: Artwork[] = [
     },
     description: {
       en: 'I referenced a scene from "Blade Runner 2049".',
-      zh: 'I referenced a scene from "Blade Runner 2049".'
+      zh: '参考《银翼杀手2049》的片段。'
     },
     date: '2024-03-14',
     category: 'illustrations',
@@ -652,7 +652,7 @@ export const artworks: Artwork[] = [
     },
     description: {
       en: 'First time using the "Shader ---> RGB" node.',
-      zh: 'First time using the "Shader ---> RGB" node.'
+      zh: '第一次使用 “Shader ---> RGB” 节点。'
     },
     date: '2024-03-11',
     category: '3d',
@@ -670,11 +670,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/3dworks/Unity3D_TheRoom.webp',
     title: {
       en: 'Unity 3D｜The room',
-      zh: 'Unity 3D｜The room'
+      zh: '统一三维｜房间'
     },
     description: {
       en: 'Unity3D The Room is a 3D visualization project created using the Unity engine based on MengGe_KKD\'s previous Blender project The Room.',
-      zh: 'Unity3D The Room is a 3D visualization project created using the Unity engine based on MengGe_KKD\'s previous Blender project The Room.'
+      zh: '《Unity3D The room》是使用了Unity引擎制作来萌哥以前的一个Blender项目《The room》3D可视化展示项目。'
     },
     date: '2024-02-08',
     category: '3d',
@@ -693,11 +693,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/3dworks/JustADormitory.webp',
     title: {
       en: 'Just A Dormitory',
-      zh: 'Just A Dormitory'
+      zh: '只是个宿舍'
     },
     description: {
       en: 'School assignment. Inkling Girl, Octoling Girl by Nintendo, John Sandwich.',
-      zh: 'School assignment. Inkling Girl, Octoling Girl by Nintendo, John Sandwich.'
+      zh: '以前的学校作业。场景由萌哥制作，Inkling Girl、Octoling Girl 模型来自任天堂与John Sandwich。'
     },
     date: '2024-01-04',
     category: '3d',
@@ -711,11 +711,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/illustrations/2023_Christmas.webp',
     title: {
       en: '2023 - Christmas',
-      zh: '2023 - Christmas'
+      zh: '2023 - 圣诞快乐'
     },
     description: {
       en: '2023 Merry Christmas!',
-      zh: '2023 Merry Christmas!'
+      zh: '2023 圣诞节快乐！'
     },
     date: '2023-12-25',
     category: 'illustrations',
@@ -733,11 +733,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/3dworks/JustABuilding.webp',
     title: {
       en: 'Just A Building',
-      zh: 'Just A Building'
+      zh: '只是个建筑'
     },
     description: {
       en: 'School assignment.',
-      zh: 'School assignment.'
+      zh: '以前的学校作业。'
     },
     date: '2023-12-22',
     category: '3d',
@@ -751,11 +751,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/3dworks/JustAMouse.webp',
     title: {
       en: 'Just A Mouse',
-      zh: 'Just A Mouse'
+      zh: '只是个鼠标'
     },
     description: {
       en: 'School assignment.',
-      zh: 'School assignment.'
+      zh: '以前的学校作业。'
     },
     date: '2023-12-22',
     category: '3d',
@@ -769,11 +769,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/3dworks/SomeItems_2.webp',
     title: {
       en: 'Some Items',
-      zh: 'Some Items'
+      zh: '一些物品'
     },
     description: {
       en: 'School assignment.',
-      zh: 'School assignment.'
+      zh: '以前的学校作业。'
     },
     date: '2023-12-21',
     category: '3d',
@@ -787,11 +787,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/3dworks/OctolingGirl.webp',
     title: {
       en: 'Octoling Girl',
-      zh: 'Octoling Girl'
+      zh: '章章女孩'
     },
     description: {
       en: 'School assignment. Octoling girl model by Nintendo, John Sandwich.',
-      zh: 'School assignment. Octoling girl model by Nintendo, John Sandwich.'
+      zh: '以前的学校作业。Octoling Girl 模型来自任天堂、John Sandwich。'
     },
     date: '2023-12-21',
     category: '3d',
@@ -805,11 +805,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/3dworks/JustABeachChair.webp',
     title: {
       en: 'Just A Beach Chair',
-      zh: 'Just A Beach Chair'
+      zh: '只是张沙滩椅'
     },
     description: {
       en: 'School assignment.',
-      zh: 'School assignment.'
+      zh: '以前的学校作业。'
     },
     date: '2023-12-06',
     category: '3d',
@@ -823,11 +823,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/3dworks/JustSomeParticle.webp',
     title: {
       en: 'Just Some Particles',
-      zh: 'Just Some Particles'
+      zh: '只是一些微粒'
     },
     description: {
       en: 'School assignment.',
-      zh: 'School assignment.'
+      zh: '以前的学校作业。'
     },
     date: '2023-12-04',
     category: '3d',
@@ -841,11 +841,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/3dworks/JustAGuiter.webp',
     title: {
       en: 'Just A Guitar',
-      zh: 'Just A Guitar'
+      zh: '只是把吉他'
     },
     description: {
       en: 'School assignment.',
-      zh: 'School assignment.'
+      zh: '以前的学校作业。'
     },
     date: '2023-12-01',
     category: '3d',
@@ -859,11 +859,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/3dworks/JustASuitcase.webp',
     title: {
       en: 'Just A Suitcase',
-      zh: 'Just A Suitcase'
+      zh: '只是个手提箱'
     },
     description: {
       en: 'School assignment.',
-      zh: 'School assignment.'
+      zh: '以前的学校作业。'
     },
     date: '2023-11-29',
     category: '3d',
@@ -877,11 +877,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/3dworks/JustATortoise.webp',
     title: {
       en: 'Just A Tortoise',
-      zh: 'Just A Tortoise'
+      zh: '只是一只龟龟'
     },
     description: {
       en: 'School assignment.',
-      zh: 'School assignment.'
+      zh: '以前的学校作业。'
     },
     date: '2023-11-21',
     category: '3d',
@@ -895,11 +895,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/3dworks/SomeItems_1.webp',
     title: {
       en: 'Some Items',
-      zh: 'Some Items'
+      zh: '一些物品'
     },
     description: {
       en: 'School assignment.',
-      zh: 'School assignment.'
+      zh: '以前的学校作业。'
     },
     date: '2023-11-16',
     category: '3d',
@@ -913,11 +913,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/3dworks/JustAMagicBook.webp',
     title: {
       en: 'Just A Magic Book',
-      zh: 'Just A Magic Book'
+      zh: '只是本魔法书'
     },
     description: {
       en: 'School assignment. The reference image my school gave us at the time may have come from a piece on ArtStation.',
-      zh: 'School assignment. The reference image my school gave us at the time may have come from a piece on ArtStation.'
+      zh: '以前的学校作业。当时学校给的参考图可能来自 ArtStation 的某个作品。'
     },
     date: '2023-11-10',
     category: '3d',
@@ -931,11 +931,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/3dworks/Robot_2.webp',
     title: {
       en: 'Happy Robot',
-      zh: 'Happy Robot'
+      zh: '快乐的机器人'
     },
     description: {
       en: 'Just a Robot OvO',
-      zh: 'Just a Robot OvO'
+      zh: '就是个机器人 OvO'
     },
     date: '2023-11-04',
     category: '3d',
@@ -954,11 +954,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/3dworks/Robot.webp',
     title: {
       en: 'Robot',
-      zh: 'Robot'
+      zh: '机器人'
     },
     description: {
       en: 'Just a Robot..',
-      zh: 'Just a Robot..'
+      zh: '就是个机器人..'
     },
     date: '2023-11-04',
     category: '3d',
@@ -976,11 +976,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/3dworks/TheRoom.webp',
     title: {
       en: 'The room',
-      zh: 'The room'
+      zh: '房间'
     },
     description: {
       en: 'A small portion of 3D models are sourced from Nintendo and Poly Haven, while the rest are personally created by MengGe_KKD.',
-      zh: 'A small portion of 3D models are sourced from Nintendo and Poly Haven, while the rest are personally created by MengGe_KKD.'
+      zh: '少部分3D模型来源于Nintendo和Poly Haven，其他3D模型为萌哥个人自制。'
     },
     date: '2023-10-29',
     category: '3d',
@@ -999,11 +999,11 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/3dworks/House.webp',
     title: {
       en: 'House',
-      zh: 'House'
+      zh: '小房子'
     },
     description: {
       en: 'Try it out 3D modeling, 3D sculpting, 3D Texture Baking, 3D texture mapping. By the way, this isn’t a toilet!',
-      zh: 'Try it out 3D modeling, 3D sculpting, 3D Texture Baking, 3D texture mapping. By the way, this isn’t a toilet!'
+      zh: '试着玩玩三维建模、三维雕刻、烘焙材质、纹理贴图。还有就是这不是茅厕！'
     },
     date: '2023-07-13',
     category: '3d',
