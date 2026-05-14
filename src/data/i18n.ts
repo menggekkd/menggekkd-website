@@ -69,8 +69,8 @@ export const i18n: Record<Lang, I18nDict> = {
       easterEgg:      'ヾ(•ω•`) Hey~',
       quickLinks: [
         { label: 'Home',    href: '/'        },
-        { label: '[REDACTED]_1', href: '/empty-1' },
-        { label: '[REDACTED]_2', href: '/empty-2' },
+        { label: 'Privacy Policy', href: '/privacy-policy' },
+        { label: '[REDACTED]', href: '/empty' },
       ],
     },
     home: {
@@ -105,8 +105,8 @@ export const i18n: Record<Lang, I18nDict> = {
       easterEgg:      'ヾ(•ω•`) 呐~',
       quickLinks: [
         { label: '主页',    href: '/'        },
-        { label: '[数据删除]_1', href: '/empty-1' },
-        { label: '[数据删除]_2', href: '/empty-2' },
+        { label: '隐私政策', href: '/privacy-policy' },
+        { label: '[数据删除]', href: '/empty' },
       ],
     },
     home: {

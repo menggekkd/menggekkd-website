@@ -19,7 +19,8 @@ export default defineConfig({
         '/works/illustrations',
         '/works/3d',
         '/works/videos',
-        '/contact'
+        '/contact',
+        '/privacy-policy'
       ]
     })
   ],
@@ -37,6 +38,7 @@ export default defineConfig({
         illustrations: resolve(__dirname, 'works/illustrations.html'),
         '3d':      resolve(__dirname, 'works/3d.html'),
         videos:    resolve(__dirname, 'works/videos.html'),
+        'privacy-policy': resolve(__dirname, 'privacy-policy.html'),
       },
 
     },
