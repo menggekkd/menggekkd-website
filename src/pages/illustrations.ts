@@ -69,7 +69,7 @@ function renderPage(): void {
 
   updateSEO({
     title: lang === 'zh' ? '插画作品' : 'Illustrations',
-    description: lang === 'zh' ? '这里是萌哥的插画作品。' : 'Here are MengGe’s illustrations.',
+    description: lang === 'zh' ? '萌哥的插画作品。' : 'MengGe\'s illustrations.',
     canonicalPath: '/illustrations.html'
   })
 }
