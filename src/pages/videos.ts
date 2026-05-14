@@ -74,8 +74,8 @@ function renderPage(): void {
   app.appendChild(wrapper)
 
   updateSEO({
-    title: lang === 'zh' ? '视频动画' : 'Videos & Animation',
-    description: lang === 'zh' ? '这里是萌哥制作的视频。' : 'Here are the videos made by MengGe.',
+    title: lang === 'zh' ? '视频&动画' : 'Videos & Animation',
+    description: lang === 'zh' ? '萌哥制作的视频和动画。' : 'Videos and animations made by MengGe.',
     canonicalPath: '/videos.html'
   })
 }
