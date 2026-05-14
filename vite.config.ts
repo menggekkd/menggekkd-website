@@ -10,7 +10,8 @@ export default defineConfig({
         '/404',
         '/redirect',
         '/document',
-        '/age-gate'
+        '/age-gate',
+        '/privacy-policy'
       ],
       dynamicRoutes: [
         '/',
@@ -20,7 +21,6 @@ export default defineConfig({
         '/works/3d',
         '/works/videos',
         '/contact',
-        '/privacy-policy'
       ]
     })
   ],
