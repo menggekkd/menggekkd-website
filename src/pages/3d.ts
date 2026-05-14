@@ -13,7 +13,8 @@ import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
 import type { Artwork } from '../data/artworks.ts'
 import { artworks } from '../data/artworks.ts'
 import { embeds } from '../data/embeds.ts'
-import { getLang } from '../data/i18n.ts'
+import { workProcesses } from '../data/work-process.ts'
+import { getLang, getLocalized, type LocalizedString } from '../data/i18n.ts'
 import type { IProcessLayer } from '../components/WorkProcessView.ts'
 import { registerPageRerender } from '../utils/language.ts'
 import { updateSEO } from '../utils/seo.ts'
@@ -73,72 +74,34 @@ function renderPage(): void {
     container.appendChild(divider)
   }
 
-  function processLayersToArtworks(title: string, layers: IProcessLayer[]): Artwork[] {
-    return layers.map((layer, index) => ({
-      id: `3d-process-${title}-${index}`,
-      url: layer.imageUrl,
-      thumbnail: layer.imageUrl,
-      title: `${title} - ${layer.label}`,
-      description: '',
-      date: '2026-01-01',
-      category: '3d',
-      aspectRatio: 16 / 9,
-      featured: false,
-    }))
+  function processLayersToArtworks(title: LocalizedString, layers: IProcessLayer[]): Artwork[] {
+    const titleEn = getLocalized(title, 'en')
+    const titleZh = getLocalized(title, 'zh')
+    
+    return layers.map((layer, index) => {
+      const labelEn = getLocalized(layer.label, 'en')
+      const labelZh = getLocalized(layer.label, 'zh')
+      return {
+        id: `3d-process-${titleEn.replace(/\s+/g, '-')}-${index}`,
+        url: layer.imageUrl,
+        thumbnail: layer.imageUrl,
+        title: {
+          en: `${titleEn} - ${labelEn}`,
+          zh: `${titleZh} - ${labelZh}`
+        },
+        description: { en: '', zh: '' },
+        date: '2026-01-01',
+        category: '3d',
+        aspectRatio: 16 / 9,
+        featured: false,
+      }
+    })
   }
-
-  const processItems: Array<{ title: string; description: string; layers: IProcessLayer[] }> = [
-    {
-      title: 'Silencer Internal Components',
-      description: lang === 'zh' ? '线框、白模与渲染图的阶段对比。' : 'Compare wireframe, solid view, and final render.',
-      layers: [
-        { imageUrl: '/artworks/3dworks/before-and-after_rendering/wireframe/SilencerInternalComponents_Wireframe.webp', label: lang === 'zh' ? '线框' : 'Wireframe', zIndex: 1 },
-        { imageUrl: '/artworks/3dworks/before-and-after_rendering/solid/SilencerInternalComponents_Solid.webp', label: lang === 'zh' ? '白模' : 'Solid', zIndex: 2 },
-        { imageUrl: '/artworks/3dworks/before-and-after_rendering/rendered/SilencerInternalComponents_Rendered.webp', label: lang === 'zh' ? '渲染' : 'Rendered', zIndex: 3 },
-      ],
-    },
-    {
-      title: 'BMO',
-      description: lang === 'zh' ? '从线框到材质渲染的制作阶段。' : 'From wireframe to material render.',
-      layers: [
-        { imageUrl: '/artworks/3dworks/before-and-after_rendering/solid/BMO_Solid.webp', label: { zh: '白模', en: 'Solid' }, zIndex: 1 },
-        { imageUrl: '/artworks/3dworks/before-and-after_rendering/rendered/BMO_Rendered.webp', label: { zh: '渲染', en: 'Rendered' }, zIndex: 2 },
-      ],
-    },
-    {
-      title: 'Pomni',
-      description: lang === 'zh' ? '线框、白模、绑定控件与渲染图的阶段对比。' : 'Compare wireframe, solid view, rig, and final render.',
-      layers: [
-        { imageUrl: '/artworks/3dworks/before-and-after_rendering/wireframe/Pomni_Wireframe.webp', label: { zh: '线框', en: 'Wireframe' }, zIndex: 1 },
-        { imageUrl: '/artworks/3dworks/before-and-after_rendering/solid/Pomni_Solid.webp', label: { zh: '白模', en: 'Solid' }, zIndex: 2 },
-        { imageUrl: '/artworks/3dworks/before-and-after_rendering/rig-controller/Pomni_RigController.webp', label: { zh: '绑定控件', en: 'Rig Controller' }, zIndex: 3 },
-        { imageUrl: '/artworks/3dworks/before-and-after_rendering/rendered/Pomni_Rendered.webp', label: { zh: '渲染', en: 'Rendered' }, zIndex: 4 },
-      ],
-    },
-    {
-      title: 'Pancake',
-      description: lang === 'zh' ? '线框、白模与渲染图的阶段对比。' : 'Compare wireframe, solid view, and final render.',
-      layers: [
-        { imageUrl: '/artworks/3dworks/before-and-after_rendering/wireframe/Pancake_Wireframe.webp', label: { zh: '线框', en: 'Wireframe' }, zIndex: 1 },
-        { imageUrl: '/artworks/3dworks/before-and-after_rendering/solid/Pancake_Solid.webp', label: { zh: '白模', en: 'Solid' }, zIndex: 2 },
-        { imageUrl: '/artworks/3dworks/before-and-after_rendering/rendered/Pancake_Rendered.webp', label: { zh: '渲染', en: 'Rendered' }, zIndex: 3 },
-      ],
-    },
-    {
-      title: 'Cake',
-      description: lang === 'zh' ? '对比不同制作阶段的形体和材质表现。' : 'Compare form and material treatment across stages.',
-      layers: [
-        { imageUrl: '/artworks/3dworks/before-and-after_rendering/wireframe/Cake_Wireframe.webp', label: { zh: '线框', en: 'Wireframe' }, zIndex: 1 },
-        { imageUrl: '/artworks/3dworks/before-and-after_rendering/solid/Cake_Solid.webp', label: { zh: '白模', en: 'Solid' }, zIndex: 2 },
-        { imageUrl: '/artworks/3dworks/before-and-after_rendering/rendered/Cake_Rendered.webp', label: { zh: '渲染', en: 'Rendered' }, zIndex: 3 },
-      ],
-    },
-  ]
 
   const processViews: WorkProcessView[] = []
 
   function mountProcessSection(container: HTMLElement): void {
-    if (!processItems.length) return
+    if (!workProcesses.length) return
     const section = document.createElement('section')
     section.className = 'works-process-section'
     const sectionTitle = document.createElement('h2')
@@ -147,7 +110,7 @@ function renderPage(): void {
     section.appendChild(sectionTitle)
     const grid = document.createElement('div')
     grid.className = 'works-process-grid'
-    processItems.forEach(item => {
+    workProcesses.forEach(item => {
       const card = document.createElement('article')
       card.className = 'works-process-card embed-card'
       const host = document.createElement('div')
@@ -165,7 +128,7 @@ function renderPage(): void {
       const openBtn = document.createElement('button')
       openBtn.className = 'works-process-open-link'
       openBtn.type = 'button'
-      openBtn.setAttribute('aria-label', lang === 'zh' ? `放大查看 ${item.title}` : `Open ${item.title}`)
+      openBtn.setAttribute('aria-label', lang === 'zh' ? `放大查看 ${getLocalized(item.title, 'zh')}` : `Open ${getLocalized(item.title, 'en')}`)
       openBtn.innerHTML = '<i class="fa-solid fa-expand" aria-hidden="true"></i>'
       openBtn.addEventListener('click', (event) => {
         event.stopPropagation()
@@ -177,10 +140,10 @@ function renderPage(): void {
       body.className = 'embed-card-body'
       const titleEl = document.createElement('h3')
       titleEl.className = 'embed-card-title'
-      titleEl.textContent = item.title
+      titleEl.textContent = getLocalized(item.title, lang)
       const descEl = document.createElement('p')
       descEl.className = 'embed-card-desc'
-      descEl.textContent = item.description
+      descEl.textContent = getLocalized(item.description, lang)
       body.append(titleEl, descEl)
       card.append(host, body)
       grid.appendChild(card)
