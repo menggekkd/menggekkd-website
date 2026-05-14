@@ -109,11 +109,16 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-full);
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(10, 12, 15, 0.72);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
   color: var(--color-text-secondary);
   font-size: 1rem;
   cursor: pointer;
   z-index: 1;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast);
 }
 
 .lightbox-btn:hover {
@@ -135,11 +140,16 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-full);
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(10, 12, 15, 0.72);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
   color: var(--color-text-secondary);
   font-size: 0.9rem;
   cursor: pointer;
   z-index: 2;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast);
 }
 
 .lightbox-close:hover {
