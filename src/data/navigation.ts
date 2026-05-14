@@ -42,39 +42,39 @@ export const navItems: NavItem[] = [
   {
     id: 'artworks',
     label: { en: 'My Works', zh: '作品集' },
-    href: '/portfolio.html',
+    href: '/portfolio',
     children: [
       {
         id: 'artworks-illustrations',
         label: { en: 'Illustrations', zh: '插画' },
-        href: '/works/illustrations.html',
+        href: '/works/illustrations',
       },
       {
         id: 'artworks-3d',
         label: { en: '3D', zh: '3D 作品' },
-        href: '/works/3d.html',
+        href: '/works/3d',
       },
       {
         id: 'artworks-videos',
         label: { en: 'Videos', zh: '视频' },
-        href: '/works/videos.html',
+        href: '/works/videos',
       },
     ],
   },
   {
     id: 'assets',
     label: { en: 'Assets', zh: '资产' },
-    href: '/assets',
+    href: 'https://menggekkd.gumroad.com/', // 'assets.menggekkd.me' has 404 page
   },
   {
     id: 'oc',
     label: { en: 'OCs', zh: 'OC' },
-    href: '/oc',
+    href: '/oc', // ‘/oc’ has 404 page
   },
   {
     id: 'commission',
     label: { en: 'Commission', zh: '约稿' },
-    href: '/commission',
+    href: 'https://vgen.co/mengge_kkd/', // 'commission' has 404 page
   },
   {
     id: 'contact',
