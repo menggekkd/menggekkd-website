@@ -33,7 +33,7 @@ export const workProcesses: IWorkProcess[] = [
     tags: ['Blender'],
     layers: [
       { imageUrl: '/artworks/3dworks/before-and-after_rendering/wireframe/SilencerInternalComponents_Wireframe.webp', label: { en: 'Wireframe', zh: '线框' }, zIndex: 1 },
-      { imageUrl: '/artworks/3dworks/before-and-after_rendering/solid/SilencerInternalComponents_Solid.webp', label: { en: 'Solid', zh: '白模' }, zIndex: 2 },
+      { imageUrl: '/artworks/3dworks/before-and-after_rendering/solid/SilencerInternalComponents_Solid.webp', label: { en: 'Solid', zh: '实体' }, zIndex: 2 },
       { imageUrl: '/artworks/3dworks/before-and-after_rendering/rendered/SilencerInternalComponents_Rendered.webp', label: { en: 'Rendered', zh: '渲染' }, zIndex: 3 },
     ]
   },
@@ -51,7 +51,7 @@ export const workProcesses: IWorkProcess[] = [
     category: '3d',
     tags: ['Blender'],
     layers: [
-      { imageUrl: '/artworks/3dworks/before-and-after_rendering/solid/BMO_Solid.webp', label: { en: 'Solid', zh: '白模' }, zIndex: 1 },
+      { imageUrl: '/artworks/3dworks/before-and-after_rendering/solid/BMO_Solid.webp', label: { en: 'Solid', zh: '实体' }, zIndex: 1 },
       { imageUrl: '/artworks/3dworks/before-and-after_rendering/rendered/BMO_Rendered.webp', label: { en: 'Rendered', zh: '渲染' }, zIndex: 2 },
     ]
   },
@@ -70,7 +70,7 @@ export const workProcesses: IWorkProcess[] = [
     tags: ['Blender'],
     layers: [
       { imageUrl: '/artworks/3dworks/before-and-after_rendering/wireframe/Pomni_Wireframe.webp', label: { en: 'Wireframe', zh: '线框' }, zIndex: 1 },
-      { imageUrl: '/artworks/3dworks/before-and-after_rendering/solid/Pomni_Solid.webp', label: { en: 'Solid', zh: '白模' }, zIndex: 2 },
+      { imageUrl: '/artworks/3dworks/before-and-after_rendering/solid/Pomni_Solid.webp', label: { en: 'Solid', zh: '实体' }, zIndex: 2 },
       { imageUrl: '/artworks/3dworks/before-and-after_rendering/rig-controller/Pomni_RigController.webp', label: { en: 'Rig Controller', zh: '绑定控件' }, zIndex: 3 },
       { imageUrl: '/artworks/3dworks/before-and-after_rendering/rendered/Pomni_Rendered.webp', label: { en: 'Rendered', zh: '渲染' }, zIndex: 4 },
     ]
@@ -90,7 +90,7 @@ export const workProcesses: IWorkProcess[] = [
     tags: ['Blender'],
     layers: [
       { imageUrl: '/artworks/3dworks/before-and-after_rendering/wireframe/Pancake_Wireframe.webp', label: { en: 'Wireframe', zh: '线框' }, zIndex: 1 },
-      { imageUrl: '/artworks/3dworks/before-and-after_rendering/solid/Pancake_Solid.webp', label: { en: 'Solid', zh: '白模' }, zIndex: 2 },
+      { imageUrl: '/artworks/3dworks/before-and-after_rendering/solid/Pancake_Solid.webp', label: { en: 'Solid', zh: '实体' }, zIndex: 2 },
       { imageUrl: '/artworks/3dworks/before-and-after_rendering/rendered/Pancake_Rendered.webp', label: { en: 'Rendered', zh: '渲染' }, zIndex: 3 },
     ]
   },
@@ -109,7 +109,7 @@ export const workProcesses: IWorkProcess[] = [
     tags: ['Blender'],
     layers: [
       { imageUrl: '/artworks/3dworks/before-and-after_rendering/wireframe/Cake_Wireframe.webp', label: { en: 'Wireframe', zh: '线框' }, zIndex: 1 },
-      { imageUrl: '/artworks/3dworks/before-and-after_rendering/solid/Cake_Solid.webp', label: { en: 'Solid', zh: '白模' }, zIndex: 2 },
+      { imageUrl: '/artworks/3dworks/before-and-after_rendering/solid/Cake_Solid.webp', label: { en: 'Solid', zh: '实体' }, zIndex: 2 },
       { imageUrl: '/artworks/3dworks/before-and-after_rendering/rendered/Cake_Rendered.webp', label: { en: 'Rendered', zh: '渲染' }, zIndex: 3 },
     ]
   }
