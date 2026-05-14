@@ -275,7 +275,7 @@
 
 /* Code blocks */
 .markdown-body pre {
-  background: rgba(0, 0, 0, 0.35);
+  background: #0d1117ff;
   border-radius: var(--radius-md);
   padding: var(--space-4) var(--space-5);
   overflow-x: auto;
@@ -287,7 +287,7 @@
   background: none;
   padding: 0;
   border-radius: 0;
-  color: #d4d4d4;
+  color: #c9d1d9ff;
 }
 
 /* Blockquote — accent left bar via box-shadow (no border rule) */
