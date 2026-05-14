@@ -88,7 +88,12 @@
   -webkit-user-drag: none;
   transition:
     opacity var(--transition-fast),
-    transform 220ms cubic-bezier(0.2, 0, 0, 1);
+    transform 220ms cubic-bezier(0.2, 0, 0, 1),
+    border-radius 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.lightbox-img-wrap.is-zoomed .lightbox-img {
+  border-radius: 0;
 }
 
 .lightbox-img-wrap.is-panning .lightbox-img,
