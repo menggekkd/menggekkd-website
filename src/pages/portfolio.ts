@@ -98,7 +98,7 @@ function renderPage(): void {
 
   updateSEO({
     title: lang === 'zh' ? '作品集' : 'Portfolio',
-    description: lang === 'zh' ? '萌哥的插画、3D 模型与创作内容' : 'MengGe\'s Illustrations, 3D Models & Creative Works',
+    description: lang === 'zh' ? '萌哥的插画、3D 模型与创作内容。' : 'MengGe\'s Illustrations, 3D Models & Creative Works.',
     canonicalPath: '/portfolio.html'
   })
 }
