@@ -176,7 +176,8 @@ function renderPage(): void {
     { label: 'Pixiv', href: 'https://pixiv.net/users/70363431' },
     { label: 'Artstation', href: 'https://www.artstation.com/mengge_kkd' },
     { label: 'Youtube', href: 'https://youtube.com/@menggekkd' },
-    { label: 'X / Twitter', href: 'https://x.com/MengGekkd' }
+    { label: 'X / Twitter', href: 'https://x.com/MengGekkd' },
+    { label: 'GitHub', href: 'https://github.com/menggekkd' }
   ]
   const socialRow = document.createElement('div')
   socialRow.className = 'about-social-icons'
