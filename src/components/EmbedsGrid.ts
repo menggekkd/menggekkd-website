@@ -93,6 +93,27 @@ export function mountEmbedsGrid(
 
     frameWrap.appendChild(iframe)
 
+    // Card body
+    const body = document.createElement('div')
+    body.className = 'embed-card-body'
+
+    const textWrap = document.createElement('div')
+    textWrap.className = 'embed-card-body-text'
+
+    const title = document.createElement('h3')
+    title.className = 'embed-card-title'
+    title.textContent = getLocalized(em.title)
+    textWrap.appendChild(title)
+
+    if (em.description) {
+      const desc = document.createElement('p')
+      desc.className = 'embed-card-desc'
+      desc.textContent = getLocalized(em.description)
+      textWrap.appendChild(desc)
+    }
+
+    body.appendChild(textWrap)
+
     const externalUrl = getEmbedExternalUrl(em)
     if (externalUrl) {
       const externalLink = document.createElement('a')
@@ -102,24 +123,7 @@ export function mountEmbedsGrid(
       externalLink.rel = 'noopener noreferrer'
       externalLink.setAttribute('aria-label', `Open ${getLocalized(em.title)}`)
       externalLink.innerHTML = `<i class="${getPlatformIcon(externalUrl)}" aria-hidden="true"></i>`
-      frameWrap.appendChild(externalLink)
-    }
-
-    // Card body
-    const body = document.createElement('div')
-    body.className = 'embed-card-body'
-
-    const title = document.createElement('h3')
-    title.className = 'embed-card-title'
-    title.textContent = getLocalized(em.title)
-
-    body.appendChild(title)
-
-    if (em.description) {
-      const desc = document.createElement('p')
-      desc.className = 'embed-card-desc'
-      desc.textContent = getLocalized(em.description)
-      body.appendChild(desc)
+      body.appendChild(externalLink)
     }
 
     card.append(frameWrap, body)

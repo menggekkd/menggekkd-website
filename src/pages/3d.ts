@@ -135,16 +135,18 @@ function renderPage(): void {
         const target = processArtworks[processArtworks.length - 1] ?? processArtworks[0]
         openLightbox(target.id, processArtworks)
       })
-      host.appendChild(openBtn)
       const body = document.createElement('div')
       body.className = 'embed-card-body'
+      const textWrap = document.createElement('div')
+      textWrap.className = 'embed-card-body-text'
       const titleEl = document.createElement('h3')
       titleEl.className = 'embed-card-title'
       titleEl.textContent = getLocalized(item.title, lang)
       const descEl = document.createElement('p')
       descEl.className = 'embed-card-desc'
       descEl.textContent = getLocalized(item.description, lang)
-      body.append(titleEl, descEl)
+      textWrap.append(titleEl, descEl)
+      body.append(textWrap, openBtn)
       card.append(host, body)
       grid.appendChild(card)
     })
