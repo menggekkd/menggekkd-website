@@ -6,6 +6,12 @@ export default defineConfig({
   plugins: [
     Sitemap({
       hostname: 'https://menggekkd.me',
+      exclude: [
+        '/404',
+        '/redirect',
+        '/document',
+        '/age-gate'
+      ],
       dynamicRoutes: [
         '/',
         '/about',
