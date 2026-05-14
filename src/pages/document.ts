@@ -25,10 +25,6 @@ const templateDocument = parseMarkdownDocument(templateMarkdown, {
       zh: '最后更新',
     },
   },
-  seo: {
-    canonicalPath: '/document',
-    type: 'article',
-  },
 })
 
 initDocumentPage(templateDocument)

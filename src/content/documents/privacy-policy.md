@@ -26,9 +26,7 @@
       "en": "Privacy Policy",
       "zh": "隐私政策"
     }
-  ],
-  "canonicalPath": "/privacy-policy",
-  "type": "article"
+  ]
 }
 ---
 
