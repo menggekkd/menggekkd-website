@@ -160,11 +160,11 @@ export const embeds: EmbedItem[] = [
     iframeUrl: 'https://sketchfab.com/models/a86f18335331494e8eec3395849d5687/embed?autospin=0&autostart=0',
     title: {
       en: 'This isn\'t a toilet',
-      zh: '这不是厕所'
+      zh: '这不是茅厕'
     },
     description: {
       en: 'Try it out 3D modeling, 3D sculpting, 3D Texture Baking, 3D texture mapping. By the way, this isn’t a toilet!',
-      zh: '试着玩玩三维建模、三维雕刻、烘焙材质、纹理贴图。还有就是这不是厕所！'
+      zh: '试着玩玩三维建模、三维雕刻、烘焙材质、纹理贴图。还有就是这不是茅厕！'
     },
     aspectRatio: 16 / 9,
   },
