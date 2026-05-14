@@ -127,7 +127,7 @@
   box-shadow: 0 2px 6px rgba(15, 15, 15, 0.67);
   transform: translate(-50%, -50%);
   cursor: pointer;
-  pointer-events: none; /* track handles events */
+  pointer-events: auto; /* thumb also initiates dragging */
   transition: transform 0.15s ease;
 }
 

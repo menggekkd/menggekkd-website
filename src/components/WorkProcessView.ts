@@ -152,7 +152,9 @@ export class WorkProcessView {
     this._onPointerUp   = this.onPointerUp.bind(this)
     this._onRootClick   = this.onRootClick.bind(this)
 
+    // Both track and thumb can initiate dragging
     this.track.addEventListener('pointerdown', this._onPointerDown)
+    this.thumb.addEventListener('pointerdown', this._onPointerDown)
 
     // Keyboard on track
     this.track.addEventListener('keydown', (e: KeyboardEvent) => {
