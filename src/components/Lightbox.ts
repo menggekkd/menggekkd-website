@@ -18,6 +18,11 @@ import type { Artwork } from '../data/artworks.ts'
 import { getPlatformIcon } from '../utils/platform.ts'
 import { getLocalized, getLang } from '../data/i18n.ts'
 
+import keyArrowLeft from '../assets/icons/key/Keyboard_Arrow_Left.webp'
+import keyArrowRight from '../assets/icons/key/Keyboard_Arrow_Right.webp'
+import keyEsc from '../assets/icons/key/Keyboard_Esc.webp'
+import keyMouseLeft from '../assets/icons/key/Mouse_Key_1_Left.webp'
+
 // Idle timeout in milliseconds
 const IDLE_TIMEOUT_MS = 3000
 const ZOOM_SCALE = 2
@@ -133,16 +138,16 @@ class LightboxManager {
       <!-- Keyboard hints (bottom-right, desktop only) -->
       <div class="lightbox-kb-hints" aria-hidden="true">
         <div class="lightbox-kb-hint">
-          <span class="lightbox-key"><i class="fa-solid fa-arrow-left"></i></span>
-          <span class="lightbox-key"><i class="fa-solid fa-arrow-right"></i></span>
+          <span class="lightbox-key"><img src="${keyArrowLeft}" alt="←" class="lightbox-key-icon"></span>
+          <span class="lightbox-key"><img src="${keyArrowRight}" alt="→" class="lightbox-key-icon"></span>
           <span class="lightbox-hint-nav">${getLang() === 'zh' ? '切换图片' : 'Navigate'}</span>
         </div>
         <div class="lightbox-kb-hint">
-          <span class="lightbox-key">Esc</span>
+          <span class="lightbox-key"><img src="${keyEsc}" alt="Esc" class="lightbox-key-icon"></span>
           <span class="lightbox-hint-close">${getLang() === 'zh' ? '关闭灯箱' : 'Close'}</span>
         </div>
         <div class="lightbox-kb-hint">
-          <span class="lightbox-key"><i class="fa-solid fa-computer-mouse"></i></span>
+          <span class="lightbox-key"><img src="${keyMouseLeft}" alt="Click" class="lightbox-key-icon"></span>
           <span class="lightbox-hint-zoom">${getLang() === 'zh' ? '缩放图片' : 'Zoom'}</span>
         </div>
       </div>
