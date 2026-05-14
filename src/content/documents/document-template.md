@@ -79,7 +79,7 @@ This separation matters because the Markdown engine can later be reused by image
 
 Recommended organization:
 
-```txt
+```txt label="Project structure"
 src/
   content/
     documents/
@@ -104,7 +104,7 @@ Markdown source files should live under `src/content/documents/`. Page entry fil
 
 Each document Markdown file has two parts:
 
-```md
+```md label="Markdown shape"
 ---
 {
   "title": {
@@ -133,7 +133,7 @@ The block between `---` markers is frontmatter. It controls meta data and SEO. E
 
 The recommended frontmatter format is JSON, because it is predictable and maps cleanly to future editor forms:
 
-```json
+```json label="Frontmatter"
 {
   "title": {
     "en": "Document Template",
@@ -224,8 +224,19 @@ The content body supports normal Markdown:
 - Images
 - Horizontal rules
 - Simple pipe tables
+- Code block headers and copy buttons
 
 Headings `h1`, `h2`, and `h3` are scanned by `DocumentTOC`, so the right-side table of contents is generated from the rendered content.
+
+## Code Blocks
+
+Code blocks automatically get a top header and a copy button. The simplest form uses the fence language as the visible type text: write a fence like inline ` ```ts ` and the header will show `ts`.
+
+If the visible label should be more readable, add `label` or `title` after the language:
+
+Use inline form like ` ```ts label="Page entry" ` at the opening fence.
+
+The code language is still `ts`, but the visible code type text becomes `Page entry`. This is useful when the same language appears in different contexts, such as page entry, Vite config, or Markdown source.
 
 ## Bilingual Content
 
@@ -273,7 +284,7 @@ This is useful for shared images, code snippets, tables, or separators.
 
 Import a Markdown file as raw text and parse it:
 
-```ts
+```ts label="Parse document"
 import rawDocument from '../content/documents/my-new-document.md?raw'
 import { parseMarkdownDocument } from '../data/document.ts'
 
@@ -293,7 +304,7 @@ const documentData = parseMarkdownDocument(rawDocument)
 
 Use `initDocumentPage()` from the decoupled page renderer:
 
-```ts
+```ts label="Page entry"
 import '../style.css'
 import '../styles/document.css'
 
@@ -322,19 +333,19 @@ registerPageRerender(() => initDocumentPage(documentData))
 
 Create a new Markdown file:
 
-```txt
+```txt label="Markdown file"
 src/content/documents/my-new-document.md
 ```
 
 Create a new page entry:
 
-```txt
+```txt label="Page entry file"
 src/pages/my-new-document.ts
 ```
 
 Use this entry file:
 
-```ts
+```ts label="Page entry"
 import '../style.css'
 import '../styles/document.css'
 
@@ -354,7 +365,7 @@ registerPageRerender(() => initDocumentPage(documentData))
 
 Create a matching HTML file:
 
-```html
+```html label="HTML shell"
 <!doctype html>
 <html lang="en">
   <head>
@@ -371,7 +382,7 @@ Create a matching HTML file:
 
 Then register the HTML file in `vite.config.ts` under `build.rollupOptions.input`:
 
-```ts
+```ts label="Vite input"
 myNewDocument: resolve(__dirname, 'my-new-document.html')
 ```
 
@@ -381,7 +392,7 @@ If the page should be included in the sitemap, also add its public route to the 
 
 The default meta renderer is enough for most document pages. If a special page needs a custom title area, pass `metaRenderer`:
 
-```ts
+```ts label="Custom meta renderer"
 initDocumentPage(documentData, {
   metaRenderer(meta, data) {
     const section = document.createElement('header')
@@ -428,7 +439,7 @@ For long-term maintainability, only use custom meta rendering when the page real
 
 推荐组织方式：
 
-```txt
+```txt label="项目结构"
 src/
   content/
     documents/
@@ -453,7 +464,7 @@ Markdown 源文件放在 `src/content/documents/`。页面入口文件放在 `sr
 
 每一份文档 Markdown 分成两部分：
 
-```md
+```md label="Markdown 结构"
 ---
 {
   "title": {
@@ -482,7 +493,7 @@ Markdown 源文件放在 `src/content/documents/`。页面入口文件放在 `sr
 
 推荐使用 JSON frontmatter，因为它更可预测，也更容易映射到未来的编辑器表单：
 
-```json
+```json label="Frontmatter"
 {
   "title": {
     "en": "Document Template",
@@ -573,8 +584,19 @@ Markdown 源文件放在 `src/content/documents/`。页面入口文件放在 `sr
 - 图片
 - 分割线
 - 简单 pipe 表格
+- 代码块顶部栏和复制按钮
 
 `h1`、`h2`、`h3` 会被 `DocumentTOC` 扫描，所以右侧目录会根据渲染后的正文自动生成。
+
+## 代码块
+
+代码块会自动获得顶部栏和复制按钮。最简单的写法是直接使用围栏语言作为可见类型文本：例如用行内形式写 ` ```ts `，顶部栏会显示 `ts`。
+
+如果希望显示更易读的文本，可以在语言后面添加 `label` 或 `title`：
+
+可以在开头围栏处使用类似 ` ```ts label="页面入口" ` 的写法。
+
+此时代码语言仍然是 `ts`，但可见的代码类型文本会变成 `页面入口`。这适合区分同一种语言在不同上下文里的用途，比如页面入口、Vite 配置、Markdown 源文件等。
 
 ## 双语正文
 
@@ -622,7 +644,7 @@ English explanation.
 
 把 Markdown 作为 raw text 导入并解析：
 
-```ts
+```ts label="解析文档"
 import rawDocument from '../content/documents/my-new-document.md?raw'
 import { parseMarkdownDocument } from '../data/document.ts'
 
@@ -642,7 +664,7 @@ const documentData = parseMarkdownDocument(rawDocument)
 
 使用独立页面渲染器里的 `initDocumentPage()`：
 
-```ts
+```ts label="页面入口"
 import '../style.css'
 import '../styles/document.css'
 
@@ -671,19 +693,19 @@ registerPageRerender(() => initDocumentPage(documentData))
 
 创建新的 Markdown 文件：
 
-```txt
+```txt label="Markdown 文件"
 src/content/documents/my-new-document.md
 ```
 
 创建新的页面入口：
 
-```txt
+```txt label="页面入口文件"
 src/pages/my-new-document.ts
 ```
 
 入口文件可以这样写：
 
-```ts
+```ts label="页面入口"
 import '../style.css'
 import '../styles/document.css'
 
@@ -703,7 +725,7 @@ registerPageRerender(() => initDocumentPage(documentData))
 
 创建对应 HTML 文件：
 
-```html
+```html label="HTML 外壳"
 <!doctype html>
 <html lang="en">
   <head>
@@ -720,7 +742,7 @@ registerPageRerender(() => initDocumentPage(documentData))
 
 然后在 `vite.config.ts` 的 `build.rollupOptions.input` 中注册：
 
-```ts
+```ts label="Vite input"
 myNewDocument: resolve(__dirname, 'my-new-document.html')
 ```
 
@@ -730,7 +752,7 @@ myNewDocument: resolve(__dirname, 'my-new-document.html')
 
 默认 meta 渲染器已经能覆盖大多数文档页。如果某个页面需要特殊标题区域，可以传入 `metaRenderer`：
 
-```ts
+```ts label="自定义 Meta 渲染器"
 initDocumentPage(documentData, {
   metaRenderer(meta, data) {
     const section = document.createElement('header')

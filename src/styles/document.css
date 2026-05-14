@@ -274,9 +274,71 @@
 }
 
 /* Code blocks */
-.markdown-body pre {
+.markdown-body .doc-code-block {
+  overflow: hidden;
   background: #0d1117ff;
   border-radius: var(--radius-md);
+}
+
+.doc-code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 38px;
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.doc-code-type {
+  min-width: 0;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.doc-code-copy {
+  flex: 0 0 auto;
+  min-width: 58px;
+  min-height: 26px;
+  padding: 3px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  background: rgba(255, 255, 255, 0.055);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.doc-code-copy:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.doc-code-copy.is-copied {
+  border-color: rgba(38, 105, 128, 0.8);
+  color: var(--color-accent-hover);
+  background: rgba(38, 105, 128, 0.16);
+}
+
+.doc-code-copy.is-error {
+  color: var(--color-text-primary);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.markdown-body pre {
+  margin: 0;
   padding: var(--space-4) var(--space-5);
   overflow-x: auto;
   font-size: 0.85rem;

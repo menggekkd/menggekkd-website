@@ -84,6 +84,11 @@ interface FrontmatterResult {
   body: string
 }
 
+interface CodeFenceInfo {
+  language: string
+  label: string
+}
+
 const FRONTMATTER_RE = /^---\s*\n([\s\S]*?)\n---\s*\n?/
 const LANG_BLOCK_START_RE = /^:::\s*(?:lang\s+)?(en|zh)\s*$/i
 const LANG_BLOCK_END_RE = /^:::\s*$/
@@ -300,6 +305,23 @@ function renderTable(lines: string[]): string | null {
   ].join('')
 }
 
+function parseCodeFenceInfo(info: string): CodeFenceInfo {
+  const source = info.trim()
+  if (!source) return { language: '', label: 'Code' }
+
+  const labelMatch = source.match(/\b(?:label|title)=["']([^"']+)["']/)
+  const language = source.split(/\s+/)[0] ?? ''
+  const inlineLabel = source
+    .replace(language, '')
+    .replace(/\b(?:label|title)=["'][^"']+["']/, '')
+    .trim()
+
+  return {
+    language,
+    label: labelMatch?.[1] ?? inlineLabel ?? language,
+  }
+}
+
 export function renderMarkdown(markdown: string): string {
   const lines = markdown.replace(/\r\n/g, '\n').split('\n')
   const blocks: string[] = []
@@ -310,7 +332,7 @@ export function renderMarkdown(markdown: string): string {
   let quote: string[] = []
   let code: string[] = []
   let inCode = false
-  let codeLang = ''
+  let codeInfo: CodeFenceInfo = { language: '', label: 'Code' }
 
   const flushParagraph = () => {
     if (!paragraph.length) return
@@ -339,10 +361,19 @@ export function renderMarkdown(markdown: string): string {
   }
 
   const flushCode = () => {
-    const langClass = codeLang ? ` class="language-${escapeAttr(codeLang)}"` : ''
-    blocks.push(`<pre><code${langClass}>${escapeHtml(code.join('\n'))}</code></pre>`)
+    const langClass = codeInfo.language ? ` class="language-${escapeAttr(codeInfo.language)}"` : ''
+    const label = codeInfo.label || codeInfo.language || 'Code'
+    blocks.push([
+      '<div class="doc-code-block">',
+      '<div class="doc-code-header">',
+      `<span class="doc-code-type">${escapeHtml(label)}</span>`,
+      '<button class="doc-code-copy" type="button" data-copy-code aria-label="Copy code">Copy</button>',
+      '</div>',
+      `<pre><code${langClass}>${escapeHtml(code.join('\n'))}</code></pre>`,
+      '</div>',
+    ].join(''))
     code = []
-    codeLang = ''
+    codeInfo = { language: '', label: 'Code' }
   }
 
   const flushAll = () => {
@@ -362,7 +393,7 @@ export function renderMarkdown(markdown: string): string {
       } else {
         flushAll()
         inCode = true
-        codeLang = trimmed.slice(3).trim()
+        codeInfo = parseCodeFenceInfo(trimmed.slice(3))
       }
       continue
     }
