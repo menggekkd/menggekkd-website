@@ -67,6 +67,9 @@ class SiteFooter {
     const row2 = document.createElement('div')
     row2.className = 'footer-row footer-row--copy'
 
+    const copyMain = document.createElement('div')
+    copyMain.className = 'footer-copy-main'
+
     const copyName = document.createElement('a')
     copyName.href = dict.footer.copyrightHref
     copyName.className = 'footer-copy-link'
@@ -83,7 +86,13 @@ class SiteFooter {
     poweredBy.rel = 'noopener noreferrer'
     poweredBy.textContent = dict.footer.poweredBy
 
-    row2.append(copyName, sep, poweredBy)
+    copyMain.append(copyName, sep, poweredBy)
+
+    const easterEgg = document.createElement('div')
+    easterEgg.className = 'footer-easter-egg'
+    easterEgg.textContent = dict.footer.easterEgg
+
+    row2.append(copyMain, easterEgg)
 
     // ── Row 3: language toggle (left-aligned) ────────────────────────────
     const row3 = document.createElement('div')

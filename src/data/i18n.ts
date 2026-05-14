@@ -40,6 +40,7 @@ export interface I18nDict {
     poweredByHref:    string
     openNav:          string
     langLabel:        string
+    easterEgg:        string
     quickLinks: { label: string; href: string }[]
   }
   home: {
@@ -58,13 +59,14 @@ export const i18n: Record<Lang, I18nDict> = {
       supportHref: 'https://patreon.com/MengGe_KKD', // ← replace with actual URL
     },
     footer: {
-      copyrightName:  '© 2026 萌哥坑坑哒',
+      copyrightName:  '© 2026 MengGe_KKD',
       copyrightHref:  '/',
       separator:      '|',
       poweredBy:      'Powered by Cloudflare',
       poweredByHref:  'https://www.cloudflare.com',
       openNav:        'Menu',
       langLabel:      'Language',
+      easterEgg:      'ヾ(•ω•`) Hey~',
       quickLinks: [
         { label: 'Home',    href: '/'        },
         { label: 'Empty_1', href: '/empty-1' },
@@ -96,10 +98,11 @@ export const i18n: Record<Lang, I18nDict> = {
       copyrightName:  '© 2026 萌哥坑坑哒',
       copyrightHref:  '/',
       separator:      '|',
-      poweredBy:      'Powered by Cloudflare',
+      poweredBy:      '部署至Cloudflare',
       poweredByHref:  'https://www.cloudflare.com',
       openNav:        '菜单',
       langLabel:      '语言',
+      easterEgg:      'ヾ(•ω•`) 呐~',
       quickLinks: [
         { label: '主页',    href: '/'        },
         { label: 'Empty_1', href: '/empty-1' },

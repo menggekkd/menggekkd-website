@@ -81,6 +81,15 @@
 /* ── Row 2: copyright links ──────────────────────────────────────────── */
 .footer-row--copy {
   justify-content: center;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.footer-copy-main {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
   gap: 0;
 }
 
@@ -104,6 +113,16 @@
   color: var(--color-text-disabled);
   margin-inline: var(--space-2);
   user-select: none;
+}
+
+.footer-easter-egg {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 300;
+  color: var(--color-text-disabled);
+  user-select: none;
+  cursor: default;
+  letter-spacing: 0.02em;
 }
 
 /* ── Row 3: language toggle ──────────────────────────────────────────── */
