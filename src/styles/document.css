@@ -303,6 +303,10 @@
 }
 
 .doc-code-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   flex: 0 0 auto;
   min-width: 58px;
   min-height: 26px;
@@ -319,6 +323,11 @@
     border-color var(--transition-fast),
     background var(--transition-fast),
     color var(--transition-fast);
+}
+
+.doc-code-copy i {
+  font-size: 0.78rem;
+  line-height: 1;
 }
 
 .doc-code-copy:hover {

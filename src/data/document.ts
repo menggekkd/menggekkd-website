@@ -367,7 +367,7 @@ export function renderMarkdown(markdown: string): string {
       '<div class="doc-code-block">',
       '<div class="doc-code-header">',
       `<span class="doc-code-type">${escapeHtml(label)}</span>`,
-      '<button class="doc-code-copy" type="button" data-copy-code aria-label="Copy code">Copy</button>',
+      '<button class="doc-code-copy" type="button" data-copy-code aria-label="Copy code"><i class="fa-regular fa-copy" aria-hidden="true"></i><span data-copy-label>Copy</span></button>',
       '</div>',
       `<pre><code${langClass}>${escapeHtml(code.join('\n'))}</code></pre>`,
       '</div>',

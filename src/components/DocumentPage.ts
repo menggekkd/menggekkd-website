@@ -68,7 +68,8 @@ function setupCodeBlockCopy(root: HTMLElement): void {
   const errorText = getLang() === 'zh' ? '失败' : 'Failed'
 
   root.querySelectorAll<HTMLButtonElement>('[data-copy-code]').forEach(button => {
-    button.textContent = copyText
+    const label = button.querySelector<HTMLElement>('[data-copy-label]')
+    if (label) label.textContent = copyText
     button.setAttribute('aria-label', copyText)
 
     button.addEventListener('click', async () => {
@@ -80,15 +81,15 @@ function setupCodeBlockCopy(root: HTMLElement): void {
 
       try {
         await writeClipboardText(codeText)
-        button.textContent = copiedText
+        if (label) label.textContent = copiedText
         button.classList.add('is-copied')
       } catch {
-        button.textContent = errorText
+        if (label) label.textContent = errorText
         button.classList.add('is-error')
       }
 
       window.setTimeout(() => {
-        button.textContent = copyText
+        if (label) label.textContent = copyText
         button.classList.remove('is-copied', 'is-error')
       }, 1600)
     })
