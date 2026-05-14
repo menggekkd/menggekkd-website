@@ -98,7 +98,7 @@ export const i18n: Record<Lang, I18nDict> = {
       copyrightName:  '© 2026 萌哥坑坑哒',
       copyrightHref:  '/',
       separator:      '|',
-      poweredBy:      '部署至Cloudflare',
+      poweredBy:      '部署至 Cloudflare',
       poweredByHref:  'https://www.cloudflare.com',
       openNav:        '菜单',
       langLabel:      '语言',
