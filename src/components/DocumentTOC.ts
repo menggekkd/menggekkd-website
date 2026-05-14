@@ -10,6 +10,7 @@
  *   // later: toc.destroy()
  */
 
+import { getLang } from '../data/i18n.ts'
 interface HeadingEntry {
   el:    HTMLHeadingElement
   id:    string
@@ -80,8 +81,9 @@ export class DocumentTOC {
     }
 
     const label = document.createElement('p')
+    const lang = getLang()
     label.className = 'doc-toc-label'
-    label.textContent = 'Contents'
+    label.textContent = lang === 'zh' ? '目录' : 'Contents'
     this.tocRoot.appendChild(label)
 
     const list = document.createElement('ul')
