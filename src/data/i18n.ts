@@ -83,7 +83,7 @@ export const i18n: Record<Lang, I18nDict> = {
     },
     social: [
       { id: 'twitter',  label: 'X / Twitter', href: 'https://x.com/MengGekkd'              },
-      { id: 'bilibili', label: 'Bilibili',    href: 'https://space.bilibili.com/110871903' },
+      { id: 'youtube', label: 'YouTube',    href: 'https://youtube.com/@MengGe_KKD' },
       { id: 'pixiv',    label: 'Pixiv',       href: 'https://pixiv.net/users/70363431'         },
     ],
   },
