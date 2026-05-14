@@ -74,7 +74,7 @@ export const artworks: Artwork[] = [
     thumbnail: '/artworks/illustrations/ZenlessZoneZero_Lum.webp',
     title: {
       en: 'ZenlessZoneZero Lum',
-      zh: '绝区零Lum'
+      zh: '绝区零画风的Lum'
     },
     description: {
       en: 'For my friend Lum.',
