@@ -351,8 +351,8 @@ function renderPage(): void {
   app.appendChild(shell)
 
   updateSEO({
-    title: lang === 'zh' ? '联系我' : 'Contact Me',
-    description: lang === 'zh' ? '联系萌哥，合作咨询或反馈。' : 'Contact MengGe for business or feedback.',
+    title: lang === 'zh' ? '联系萌哥' : 'Contact MengGe',
+    description: lang === 'zh' ? '联系萌哥。' : 'Contact MengGe.',
     canonicalPath: '/contact.html',
     type: 'profile'
   })
