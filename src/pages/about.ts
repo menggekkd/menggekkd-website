@@ -253,7 +253,7 @@ function renderPage(): void {
 
   updateSEO({
     title: lang === 'zh' ? '关于萌哥' : 'About MengGe',
-    description: lang === 'zh' ? '关于萌哥 —— 插画师与 3D 建模师。' : 'About MengGe — Illustrator & 3D Modeler.',
+    description: lang === 'zh' ? '关于萌哥 —— 只是个插画师、3D 建模师与视频作者。' : 'About MengGe — Illustrator, 3D Modeler & Video Creator.',
     canonicalPath: '/about.html',
     type: 'profile'
   })
