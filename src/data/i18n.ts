@@ -69,8 +69,8 @@ export const i18n: Record<Lang, I18nDict> = {
       easterEgg:      'ヾ(•ω•`) Hey~',
       quickLinks: [
         { label: 'Home',    href: '/'        },
-        { label: 'Empty_1', href: '/empty-1' },
-        { label: 'Empty_2', href: '/empty-2' },
+        { label: '[REDACTED]_1', href: '/empty-1' },
+        { label: '[REDACTED]_2', href: '/empty-2' },
       ],
     },
     home: {
@@ -99,14 +99,14 @@ export const i18n: Record<Lang, I18nDict> = {
       copyrightHref:  '/',
       separator:      '|',
       poweredBy:      '部署至 Cloudflare',
-      poweredByHref:  'https://www.cloudflare.com',
+      poweredByHref:  'https://www.cloudflare.com/zh-cn/',
       openNav:        '菜单',
       langLabel:      '语言',
       easterEgg:      'ヾ(•ω•`) 呐~',
       quickLinks: [
         { label: '主页',    href: '/'        },
-        { label: 'Empty_1', href: '/empty-1' },
-        { label: 'Empty_2', href: '/empty-2' },
+        { label: '[数据删除]_1', href: '/empty-1' },
+        { label: '[数据删除]_2', href: '/empty-2' },
       ],
     },
     home: {
