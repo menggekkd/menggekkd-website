@@ -210,7 +210,7 @@ function renderPage(): void {
 
   updateSEO({
     title: lang === 'zh' ? '3D 作品' : '3D Works',
-    description: lang === 'zh' ? '这里是萌哥的3D作品。' : 'Here are MengGe’s 3D works.',
+    description: lang === 'zh' ? '萌哥的3D作品。' : 'MengGe\'s 3D works.',
     canonicalPath: '/3d.html'
   })
 
