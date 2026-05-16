@@ -54,7 +54,7 @@ function renderPage(): void {
   const aboutBtn = document.createElement('a')
   aboutBtn.className = 'works-action-btn'
   aboutBtn.href = '/about.html'
-  aboutBtn.innerHTML = `<i class="fa-solid fa-user" aria-hidden="true"></i><span>${lang === 'zh' ? '关于萌哥' : 'About MengGe'}</span>`
+  aboutBtn.innerHTML = `<i class="icon-menggekkd-logo" aria-hidden="true"></i><span>${lang === 'zh' ? '关于萌哥' : 'About MengGe'}</span>`
 
   actions.append(homeBtn, aboutBtn)
 
