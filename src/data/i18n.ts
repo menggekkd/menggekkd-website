@@ -71,7 +71,7 @@ export const i18n: Record<Lang, I18nDict> = {
       quickLinks: [
         { label: 'Home',    href: '/'        },
         { label: 'Privacy Policy', href: '/privacy-policy' },
-        { label: '[REDACTED]', href: '/empty' },
+//      { label: '[REDACTED]', href: '/empty' },
       ],
     },
     home: {
@@ -107,7 +107,7 @@ export const i18n: Record<Lang, I18nDict> = {
       quickLinks: [
         { label: '主页',    href: '/'        },
         { label: '隐私政策', href: '/privacy-policy' },
-        { label: '[数据删除]', href: '/empty' },
+//      { label: '[数据删除]', href: '/empty' },
       ],
     },
     home: {
