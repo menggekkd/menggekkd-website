@@ -301,11 +301,13 @@ function renderPage(): void {
   communityMethods.className = 'contact-methods'
 
   const communityLinks = lang === 'zh' ? [
-    { label: 'QQ 群',       url: 'https://qm.qq.com/q/uVkmT0CShq', handle: '群号: 554805471' },
-    { label: 'Discord 群',     url: 'https://discord.com/invite/CEmCSAFAVE', handle: '加入萌哥的Discord频道' },
+    { label: 'QQ 群',             url: 'https://qm.qq.com/q/uVkmT0CShq', handle: '群号: 554805471' },
+    { label: 'Discord 群',        url: 'https://discord.gg/CEmCSAFAVE',  handle: '加入 萌哥的Discord频道' },
+    { label: '朋友的 Discord 群',  url: 'https://discord.gg/HGuy6r7ZeF',  handle: '加入 坑坑绘画咖啡厅' },
   ] : [
-    { label: 'QQ Group',    url: 'https://qm.qq.com/q/uVkmT0CShq', handle: 'Group ID: 554805471' },
-    { label: 'Discord',     url: 'https://discord.com/invite/CEmCSAFAVE', handle: 'Join 萌哥的Discord频道' },
+    { label: 'QQ Group',          url: 'https://qm.qq.com/q/uVkmT0CShq', handle: 'Group ID: 554805471' },
+    { label: 'Discord',           url: 'https://discord.gg/CEmCSAFAVE',  handle: 'Join 萌哥的Discord频道' },
+    { label: 'Friend\'s Discord', url: 'https://discord.gg/HGuy6r7ZeF',  handle: 'Join 坑坑绘画咖啡厅' },
   ]
 
   communityLinks.forEach(({ label, url, handle }) => {
@@ -342,8 +344,8 @@ function renderPage(): void {
   const ctaAbout = document.createElement('a')
   ctaAbout.className = 'page-cta-ghost'
   ctaAbout.href = '/about.html'
-  ctaAbout.innerHTML = `<i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-    ${lang === 'zh' ? '关于我' : 'About Me'}`
+  ctaAbout.innerHTML = `<i class="icon-menggekkd-logo" aria-hidden="true"></i>
+    ${lang === 'zh' ? '关于萌哥' : 'About MengGe'}`
 
   ctaGroup.appendChild(ctaAbout)
   shell.appendChild(ctaGroup)
