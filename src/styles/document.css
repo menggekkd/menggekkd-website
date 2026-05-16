@@ -267,7 +267,7 @@
 .markdown-body code {
   font-family: var(--font-mono);
   font-size: 0.85em;
-  background: #161b22ff;
+  background: var(--color-code-canvas-overlay);
   padding: 2px 6px;
   border-radius: 4px;
   color: var(--color-text-primary);
@@ -276,8 +276,8 @@
 /* Code blocks */
 .markdown-body .doc-code-block {
   overflow: hidden;
-  background: #0d1117ff;
-  border: 0px solid #30363dff;
+  background: var(--color-code-canvas-default);
+  border: 0px solid var(--color-code-border-default);
   border-radius: var(--radius-md);
 }
 
@@ -288,7 +288,7 @@
   gap: var(--space-3);
   min-height: 42px;
   padding: 0 var(--space-2);
-  background: #161b22ff;
+  background: var(--color-code-canvas-overlay);
 }
 
 .doc-code-type {
@@ -336,7 +336,7 @@
 
 .doc-code-copy.is-copied {
   color: #409040;
-  background: #40904029;
+  background: #40904030;
 }
 
 .doc-code-copy.is-error {
