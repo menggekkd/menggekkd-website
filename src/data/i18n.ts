@@ -24,6 +24,7 @@ export interface CtaLink {
   label: string
   href: string
   variant: 'primary' | 'ghost'
+  iconClass?: string
 }
 
 export interface I18nDict {
@@ -77,8 +78,8 @@ export const i18n: Record<Lang, I18nDict> = {
       title:    "MengGe's website",
       subtitle: 'This is MengGe’s site, Welcome!',
       cta: [
-        { label: 'View My Works', href: '/portfolio', variant: 'primary' },
-        { label: 'About Me',      href: '/about',    variant: 'ghost'   },
+        { label: 'View My Works', href: '/portfolio', variant: 'primary', iconClass: 'fa-solid fa-images' },
+        { label: 'About Me',      href: '/about',    variant: 'ghost',   iconClass: 'icon-menggekkd-logo'   },
       ],
     },
     social: [
@@ -113,8 +114,8 @@ export const i18n: Record<Lang, I18nDict> = {
       title:    '萌哥坑坑哒的网站',
       subtitle: '这里是萌哥的网站，欢迎你来！',
       cta: [
-        { label: '查看作品', href: '/portfolio', variant: 'primary' },
-        { label: '关于我',   href: '/about',    variant: 'ghost'   },
+        { label: '查看作品', href: '/portfolio', variant: 'primary', iconClass: 'fa-solid fa-images' },
+        { label: '关于我',   href: '/about',    variant: 'ghost',   iconClass: 'icon-menggekkd-logo'   },
       ],
     },
     social: [

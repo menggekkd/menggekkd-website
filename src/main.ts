@@ -26,9 +26,10 @@ function renderHome(): void {
         <h1 class="home-title">${dict.home.title}</h1>
         <p class="home-subtitle">${dict.home.subtitle}</p>
         <div class="home-cta">
-          ${dict.home.cta.map(btn =>
-            `<a href="${btn.href}" class="btn-${btn.variant}" id="cta-${btn.variant}">${btn.label}</a>`
-          ).join('')}
+          ${dict.home.cta.map(btn => {
+            const iconHtml = btn.iconClass ? `<i class="${btn.iconClass}" aria-hidden="true"></i> ` : ''
+            return `<a href="${btn.href}" class="btn-${btn.variant}" id="cta-${btn.variant}">${iconHtml}${btn.label}</a>`
+          }).join('')}
         </div>
       </div>
     </main>
