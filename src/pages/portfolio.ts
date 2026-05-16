@@ -57,7 +57,30 @@ function renderPage(): void {
   aboutBtn.innerHTML = `<i class="fa-solid fa-user" aria-hidden="true"></i><span>${lang === 'zh' ? '关于萌哥' : 'About MengGe'}</span>`
 
   actions.append(homeBtn, aboutBtn)
-  headerSection.append(heading, subheading, actions)
+
+  // ── Second row of buttons ──────────────────────────────────────────────
+  const actionsToWorkPage = document.createElement('div')
+  actionsToWorkPage.className = 'works-actions'
+  actionsToWorkPage.style.marginTop = 'var(--space-4)'
+
+  const btnIllustrations = document.createElement('a')
+  btnIllustrations.className = 'works-action-btn'
+  btnIllustrations.href = '/works/illustrations'
+  btnIllustrations.innerHTML = `<i class="fa-solid fa-paintbrush" aria-hidden="true"></i><span>${lang === 'zh' ? '插画' : 'Illustrations'}</span>`
+
+  const btn3D = document.createElement('a')
+  btn3D.className = 'works-action-btn'
+  btn3D.href = '/works/3d'
+  btn3D.innerHTML = `<i class="fa-solid fa-cube" aria-hidden="true"></i><span>${lang === 'zh' ? '3D作品' : '3D Works'}</span>`
+
+  const btnVideos = document.createElement('a')
+  btnVideos.className = 'works-action-btn'
+  btnVideos.href = '/works/videos'
+  btnVideos.innerHTML = `<i class="fa-solid fa-play" aria-hidden="true"></i><span>${lang === 'zh' ? '视频&动画' : 'Videos & Animation'}</span>`
+
+  actionsToWorkPage.append(btnIllustrations, btn3D, btnVideos)
+
+  headerSection.append(heading, subheading, actions, actionsToWorkPage)
   wrapper.appendChild(headerSection)
 
   // ── Divider ───────────────────────────────────────────────────────────
