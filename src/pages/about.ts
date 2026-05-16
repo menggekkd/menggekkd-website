@@ -141,7 +141,7 @@ function renderPage(): void {
         { icon: 'fa-solid fa-bezier-curve', label: 'Digital Painting' },
         { icon: 'fa-solid fa-palette', label: 'Drawing' },
         { icon: 'fa-solid fa-film', label: 'Animation' },
-        { icon: 'fa-solid fa-gamepad', label: 'Games' }
+        { icon: 'fa-solid fa-gamepad', label: 'Gaming' }
       ]
   intro.appendChild(makeTagGroup(lang === 'zh' ? '技能' : 'SKILLS', skillTags))
 
