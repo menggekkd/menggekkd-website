@@ -85,7 +85,7 @@ export const i18n: Record<Lang, I18nDict> = {
     social: [
       { id: 'twitter',  label: 'X / Twitter', href: 'https://x.com/MengGekkd'              },
       { id: 'youtube', label: 'YouTube',    href: 'https://youtube.com/@MengGe_KKD' },
-      { id: 'pixiv',    label: 'Pixiv',       href: 'https://pixiv.net/users/70363431'         },
+      { id: 'pixiv',    label: 'Pixiv',       href: 'https://www.pixiv.net/users/70363431'         },
     ],
   },
 
@@ -121,7 +121,7 @@ export const i18n: Record<Lang, I18nDict> = {
     social: [
       { id: 'twitter',  label: 'X / 推特', href: 'https://x.com/MengGekkd'      },
       { id: 'bilibili', label: '哔哩哔哩', href: 'https://space.bilibili.com/110871903' },
-      { id: 'pixiv',    label: 'Pixiv',    href: 'https://pixiv.net/users/70363431'},
+      { id: 'pixiv',    label: 'Pixiv',    href: 'https://www.pixiv.net/users/70363431'},
     ],
   },
 }
