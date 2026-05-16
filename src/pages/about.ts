@@ -82,13 +82,13 @@ function renderPage(): void {
   bio.className = 'about-bio'
   const paragraphs = lang === 'zh'
     ? [
-        `萌哥只是个普通的<mark>画师</mark>和<mark>3D建模人</mark>。`,
+        `萌哥只是个普通的画师、3D建模人。`,
         `你可以叫我萌哥。`,
         `对游戏有着浓厚的兴趣，爱好画画和3D建模，无畏折腾。`,
         `除了画画，我也会学习一些新事物，例如游戏引擎和一些小工具。（比如这个网站）`
       ]
     : [
-        `MengGe_KKD (萌哥坑坑哒) is a <mark>2D</mark> and <mark>3D</mark> Artist from China.`,
+        `MengGe_KKD (萌哥坑坑哒) is a 2D and 3D Artist from China.`,
         `You can call me MengGe.`,
         `I have a strong interest in games and enjoy drawing, 3D modeling, and trying new things.`,
         `Besides drawing, I also enjoy learning new things, such as game engines and small tools. (Like this website)`
