@@ -69,7 +69,7 @@ export const i18n: Record<Lang, I18nDict> = {
       langLabel:      'Language',
       easterEgg:      'ヾ(•ω•`) Hey~',
       quickLinks: [
-        { label: 'Home',    href: '/'        },
+        { label: 'Home',    href: '/' },
         { label: 'Privacy Policy', href: '/privacy-policy' },
 //      { label: '[REDACTED]', href: '/empty' },
       ],
