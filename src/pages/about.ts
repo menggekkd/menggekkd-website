@@ -45,7 +45,7 @@ function renderPage(): void {
   avatarWrap.className = 'about-avatar-wrap'
   const avatarImg = document.createElement('img')
   avatarImg.className = 'about-avatar'
-  avatarImg.src = new URL('../assets/icons/profile/MengGe_KKD.webp', import.meta.url).href
+  avatarImg.src = new URL('../assets/icons/profile/PFP_MengGe_KKD.webp', import.meta.url).href
   avatarImg.alt = 'MengGeKKD avatar'
   avatarImg.loading = 'lazy'
   const avatarFallback = document.createElement('div')

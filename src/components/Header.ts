@@ -14,7 +14,7 @@ import { navItems } from '../data/navigation.ts'
 import { i18n, getLang } from '../data/i18n.ts'
 import { getPlatformIcon } from '../utils/platform.ts'
 import { toggleNavigation } from './Navigation.ts'
-import avatarSrc from '../assets/icons/profile/MengGe_KKD.webp'
+import avatarSrc from '../assets/icons/profile/PFP_MengGe_KKD.webp'
 
 class SiteHeader {
   private el: HTMLElement
