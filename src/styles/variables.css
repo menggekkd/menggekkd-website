@@ -41,6 +41,29 @@
   --glass-border:       rgba(255, 255, 255, 0.10);  /* subtle rim highlight */
   --glass-shadow:       0 8px 32px rgba(0, 0, 0, 0.45);
 
+  /* ── Code Block Colors (GitHub Dark Default) ──────────────────────────────── */
+  
+  /* Canvas / Backgrounds */
+  --color-code-canvas-default:  #0d1117;
+  --color-code-canvas-overlay:  #161b22;
+  --color-code-canvas-inset:    #010409;
+  
+  /* Text & Foregrounds */
+  --color-code-fg-default:      #c9d1d9;
+  --color-code-fg-muted:        #8b949e;
+  --color-code-fg-subtle:       #6e7681;
+  
+  /* Borders */
+  --color-code-border-default:  #30363d;
+  --color-code-border-muted:    #21262d;
+  
+  /* Semantic Accents */
+  --color-code-accent-:         #58a6ff;
+  --color-code-success-:        #3fb950;
+  --color-code-attention-:      #d29922;
+  --color-code-danger-:         #f85149;
+  --color-code-done-:           #a371f7;
+
   /* ── Spacing Scale ──────────────────────────────────────────────────── */
   --space-1:   4px;
   --space-2:   8px;
