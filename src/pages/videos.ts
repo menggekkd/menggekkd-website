@@ -43,12 +43,17 @@ function renderPage(): void {
   const actions = document.createElement('div')
   actions.className = 'works-actions'
 
-  const btn = document.createElement('a')
-  btn.className = 'works-action-btn'
-  btn.href = '/portfolio.html'
-  btn.innerHTML = `<i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>${lang === 'zh' ? '返回作品集' : 'Back to Portfolio'}</span>`
+  const homeBtn = document.createElement('a')
+  homeBtn.className = 'works-action-btn'
+  homeBtn.href = '/'
+  homeBtn.innerHTML = `<i class="fa-solid fa-house" aria-hidden="true"></i><span>${lang === 'zh' ? '返回主页' : 'Back to Home'}</span>`
 
-  actions.appendChild(btn)
+  const portfolioBtn = document.createElement('a')
+  portfolioBtn.className = 'works-action-btn'
+  portfolioBtn.href = '/portfolio.html'
+  portfolioBtn.innerHTML = `<i class="fa-solid fa-photo-film" aria-hidden="true"></i><span>${lang === 'zh' ? '返回作品集' : 'Back to Portfolio'}</span>`
+
+  actions.append(homeBtn, portfolioBtn)
   headerSection.append(title, desc, actions)
   wrapper.appendChild(headerSection)
 
