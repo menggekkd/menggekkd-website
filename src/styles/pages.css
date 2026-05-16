@@ -66,7 +66,7 @@
   letter-spacing: -0.03em;
   line-height: 1.2;
   padding-bottom: 4px;
-  color: #EEEEEE;
+  color: var(--color-text-primary);
 }
 
 /* ── Section divider ─────────────────────────────────────────────────── */
@@ -189,7 +189,7 @@
   font-weight: 500;
   padding: 6px 10px;
   border-radius: var(--radius-full);
-  background: var(--color-accent-subtle);
+  background: var(--color-bg-elevated);
   color: var(--color-text-primary);
 }
 
