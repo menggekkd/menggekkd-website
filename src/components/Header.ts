@@ -126,12 +126,15 @@ class SiteHeader {
     })
 
     const supportBtn = document.createElement('a')
+    const lang = getLang()
     supportBtn.href = dict.header.supportHref
     supportBtn.className = 'header-support-btn'
     supportBtn.target = '_blank'
     supportBtn.rel = 'noopener noreferrer'
     supportBtn.setAttribute('aria-label', dict.header.support)
-    supportBtn.innerHTML = `<i class="fa-solid fa-heart" aria-hidden="true"></i><span>${dict.header.support}</span>`
+    supportBtn.innerHTML = lang === 'zh' ? 
+      '<i class="fa-solid fa-bolt-lightning" aria-hidden="true">' + '</i><span>' + dict.header.support + '</span>' : 
+      '<i class="fa-solid fa-heart" aria-hidden="true">' + '</i><span>' + dict.header.support + '</span>'
     right.appendChild(supportBtn)
 
     inner.append(avatarLink, nav, navToggle, right)

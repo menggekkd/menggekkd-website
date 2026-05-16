@@ -91,7 +91,7 @@ export const i18n: Record<Lang, I18nDict> = {
   zh: {
     header: {
       openNav:     '打开导航',
-      support:     '支持萌哥',
+      support:     '给萌哥充电',
       supportHref: 'https://b23.tv/mCPYGcD',
     },
     footer: {
