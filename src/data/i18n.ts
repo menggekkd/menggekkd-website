@@ -83,9 +83,9 @@ export const i18n: Record<Lang, I18nDict> = {
       ],
     },
     social: [
-      { id: 'twitter',  label: 'X / Twitter', href: 'https://x.com/MengGekkd'              },
+      { id: 'twitter',  label: 'X / Twitter', href: 'https://x.com/MengGekkd' },
       { id: 'youtube', label: 'YouTube',    href: 'https://youtube.com/@MengGe_KKD' },
-      { id: 'pixiv',    label: 'Pixiv',       href: 'https://www.pixiv.net/users/70363431'         },
+      { id: 'pixiv',    label: 'Pixiv',       href: 'https://www.pixiv.net/users/70363431' },
     ],
   },
 
@@ -105,7 +105,7 @@ export const i18n: Record<Lang, I18nDict> = {
       langLabel:      '语言',
       easterEgg:      'ヾ(•ω•`) 呐~',
       quickLinks: [
-        { label: '主页',    href: '/'        },
+        { label: '主页',    href: '/' },
         { label: '隐私政策', href: '/privacy-policy' },
 //      { label: '[数据删除]', href: '/empty' },
       ],
