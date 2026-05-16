@@ -101,9 +101,9 @@ function renderPage(): void {
   intro.appendChild(bio)
 
   // Helper for tag groups
-  function makeTagGroup(groupLabel: string, tags: Array<{ icon?: string; image?: string; label: string }>) {
+  function makeTagGroup(groupLabel: string, tags: Array<{ icon?: string; image?: string; label: string }>, modifier: string = 'skill') {
     const group = document.createElement('div')
-    group.className = 'about-tag-group'
+    group.className = `about-tag-group about-tag-group--${modifier}`
     const glbl = document.createElement('p')
     glbl.className = 'about-tag-group-label'
     glbl.textContent = groupLabel
@@ -111,14 +111,14 @@ function renderPage(): void {
     row.className = 'about-tags'
     tags.forEach(tagItem => {
       const tag = document.createElement('span')
-      tag.className = 'about-tag'
+      tag.className = `about-tag about-tag--${modifier}`
       let mediaHtml = ''
       if (tagItem.image) {
         mediaHtml = `<img src="${tagItem.image}" alt="" class="about-tag-img" aria-hidden="true" loading="lazy" />`
       } else if (tagItem.icon) {
         mediaHtml = `<i class="${tagItem.icon}" aria-hidden="true"></i>`
       }
-      tag.innerHTML = `${mediaHtml}${tagItem.label}`
+      tag.innerHTML = `${mediaHtml}<span class="about-tag-text">${tagItem.label}</span>`
       row.appendChild(tag)
     })
     group.append(glbl, row)
@@ -143,7 +143,7 @@ function renderPage(): void {
         { icon: 'fa-solid fa-film', label: 'Animation' },
         { icon: 'fa-solid fa-gamepad', label: 'Gaming' }
       ]
-  intro.appendChild(makeTagGroup(lang === 'zh' ? '技能' : 'SKILLS', skillTags))
+  intro.appendChild(makeTagGroup(lang === 'zh' ? '技能' : 'SKILLS', skillTags, 'skill'))
 
   // Software tags (2D, 3D, other)
   const software2D = [
@@ -166,9 +166,9 @@ function renderPage(): void {
     { image: new URL('../assets/icons/software/Icon-software_DaVinciResolve.webp', import.meta.url).href, label: 'DaVinci Resolve' },
     { image: new URL('../assets/icons/software/Icon-software_AfterEffects.webp', import.meta.url).href, label: 'After Effects' }
   ]
-  intro.appendChild(makeTagGroup(lang === 'zh' ? '平面软件' : '2D SOFTWARE', software2D))
-  intro.appendChild(makeTagGroup(lang === 'zh' ? '三维软件' : '3D SOFTWARE', software3D))
-  intro.appendChild(makeTagGroup(lang === 'zh' ? '视频 & 动画' : 'VIDEO & ANIMATION', softwareOther))
+  intro.appendChild(makeTagGroup(lang === 'zh' ? '2D 软件' : '2D SOFTWARE', software2D, 'software'))
+  intro.appendChild(makeTagGroup(lang === 'zh' ? '3D 软件' : '3D SOFTWARE', software3D, 'software'))
+  intro.appendChild(makeTagGroup(lang === 'zh' ? '其他工具' : 'OTHER TOOLS', softwareOther, 'software'))
 
   // Social media icons (hero section)
   const heroSocialLinks = [

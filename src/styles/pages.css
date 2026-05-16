@@ -204,6 +204,21 @@
   display: block;
 }
 
+/* ── Software tags specific styles ───────────────────────────────────── */
+.about-tag--software {
+  padding: 4px 4px;
+  gap: 8px;
+}
+
+.about-tag--software .about-tag-img {
+  width: 1.75em;
+  height: 1.75em;
+}
+
+.about-tag--software .about-tag-text {
+  padding-right: 8px; /* Adjust right spacing for the text here */
+}
+
 /* ══════════════════════════════════════════════════════════════════════
    About — Social icons row
    ══════════════════════════════════════════════════════════════════════ */
