@@ -62,6 +62,17 @@ function renderPage(): void {
   div1.className = 'works-divider'
   wrapper.appendChild(div1)
 
+  // ── Creative Statement ────────────────────────────────────────────────
+  const creativeStatement = document.createElement('p')
+  creativeStatement.className = 'works-creative-statement'
+  creativeStatement.innerHTML = lang === 'zh'
+    ? '所有作品均属于萌哥坑坑哒所有。' + '<br>' +
+      '严禁转载至其他平台或用于NFT、AI训练等任何侵权用途！'
+    : 'All works are copyrighted by 萌哥坑坑哒（MengGe_KKD）.' + '<br>' +
+      'Reposting to other platforms or using them for NFTs, AI training, or any other infringing purposes is strictly prohibited!'
+
+  wrapper.appendChild(creativeStatement)
+
   // ── Content Module ────────────────────────────────────────────────────
   const contentModule = document.createElement('div')
   contentModule.className = 'works-content'

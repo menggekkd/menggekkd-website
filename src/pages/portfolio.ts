@@ -88,6 +88,17 @@ function renderPage(): void {
   divHeader.className = 'works-divider'
   wrapper.appendChild(divHeader)
 
+  // ── Creative Statement ────────────────────────────────────────────────
+  const creativeStatement = document.createElement('p')
+  creativeStatement.className = 'works-creative-statement'
+  creativeStatement.innerHTML = lang === 'zh'
+    ? '所有作品均属于萌哥坑坑哒所有。' + '<br>' +
+      '严禁转载至其他平台或用于NFT、AI训练等任何侵权用途！'
+    : 'All works are copyrighted by 萌哥坑坑哒（MengGe_KKD）.' + '<br>' +
+      'Reposting to other platforms or using them for NFTs, AI training, or any other infringing purposes is strictly prohibited!'
+
+  wrapper.appendChild(creativeStatement)
+
   // Carousel (featured)
   mountCarousel(wrapper, artworks, artworks, {
     title: lang === 'zh' ? '精选作品' : 'Featured',
