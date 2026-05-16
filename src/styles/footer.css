@@ -145,7 +145,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  background: rgba(38, 105, 128, 0.1);
+  background: var(--color-bg-elevated);
   padding: var(--space-1);
   border-radius: var(--radius-sm);
 }
@@ -168,11 +168,11 @@
 
 .footer-lang-btn:hover {
   color: var(--color-text-primary);
-  background: rgba(38, 105, 128, 0.15);
+  background: var(--glass-bg-hover);
 }
 
 .footer-lang-btn.active {
-  color: #ffffff;
+  color: var(--color-text-primary);
   background: var(--color-accent);
 }
 
