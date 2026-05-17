@@ -8,7 +8,7 @@
   z-index: var(--z-sticky);
   height: var(--header-height);
   /* Glassmorphism: no border, use inset shadow as rim */
-  background: rgba(10, 12, 15, 0.72);
+  background: rgba(7, 7, 7, 0.7);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
   box-shadow: 0 4px 32px rgba(0, 0, 0, 0.35);
@@ -106,11 +106,11 @@
   padding: var(--space-2);
 
   /* Semi-transparent glassmorphism — no rim highlight */
-  background: rgba(20, 24, 30, 0.72);
+  background: rgba(7, 7, 7, 0.7);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
   border-radius: var(--radius-md);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
 
   /* Invisible bridge above to cover hover gap */
   margin-top: 6px;
@@ -223,7 +223,7 @@
   padding: 6px var(--space-3);
   border-radius: var(--radius-full);
   background: var(--color-accent);
-  color: #eee;
+  color: var(--color-text-primary);
   font-size: 0.875rem;
   font-weight: 600;
   white-space: nowrap;
