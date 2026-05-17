@@ -184,13 +184,15 @@
 }
 
 .footer-link {
-  padding: var(--space-1) var(--space-3);
+  padding: var(--space-1) var(--space-2);
   font-size: 0.85rem;
+  font-weight: 400;
   color: var(--color-text-secondary);
   border-radius: var(--radius-sm);
-  transition: color var(--transition-fast), background var(--transition-fast);
+  transition: font-weight var(--transition-base), color var(--transition-fast), background var(--transition-fast);
 }
 .footer-link:hover {
+  font-weight: 800;
   color: var(--color-text-primary);
   background: var(--glass-bg);
 }
