@@ -199,7 +199,7 @@ function renderPage(): void {
   const ctaPortfolio = document.createElement('a')
   ctaPortfolio.className = 'page-cta-primary'
   ctaPortfolio.href = '/portfolio.html'
-  ctaPortfolio.innerHTML = `<i class="fa-solid fa-images" aria-hidden="true"></i> ${lang === 'zh' ? '看看我的作品' : 'View My Works'}`
+  ctaPortfolio.innerHTML = `<i class="fa-solid fa-photo-film" aria-hidden="true"></i> ${lang === 'zh' ? '看看我的作品' : 'View My Works'}`
   const ctaContact = document.createElement('a')
   ctaContact.className = 'page-cta-ghost'
   ctaContact.href = '/contact.html'
