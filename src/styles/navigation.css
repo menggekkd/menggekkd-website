@@ -12,7 +12,7 @@
   z-index: var(--z-nav);
 
   /* Glassmorphism: dark semi-transparent fill + heavy blur */
-  background: rgba(8, 10, 13, 0.88);
+  background: rgba(7, 7, 7, 0.7);
   -webkit-backdrop-filter: var(--glass-blur-heavy);
   backdrop-filter: var(--glass-blur-heavy);
 
@@ -40,17 +40,17 @@
 /* ── Close button — absolute top-left ────────────────────────────────── */
 .nav-close-btn {
   position: absolute;
-  top: var(--space-6);     /* 32px from top    */
-  left: var(--space-6);    /* 32px from left   */
-  width: 44px;
-  height: 44px;
+  top: var(--space-6);
+  left: var(--space-6);
+  width: 48px;
+  height: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-full);
   background: var(--glass-bg);
   color: var(--color-text-secondary);
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   cursor: pointer;
   transition:
     background var(--transition-fast),
@@ -71,7 +71,7 @@
   max-height: 80vh;
   overflow-y: auto;
   overflow-x: hidden;
-  padding-block: var(--space-7);
+  padding-block: var(--space-4);
   /* Item-level animations handle entrance — no container animation needed */
 }
 
@@ -135,7 +135,7 @@
   flex: 1;
   display: block;
   padding: var(--space-3) var(--space-4);
-  color: var(--color-text-primary);
+  color: var(--color-text-secondary);
   font-size: 1.35rem;
   font-weight: 500;
   letter-spacing: 0.01em;
@@ -151,20 +151,20 @@
 }
 
 .nav-item-label:hover {
-  color: var(--color-accent-hover);
+  color: var(--color-text-primary);
 }
 
 /* ── Chevron button ──────────────────────────────────────────────────── */
 .nav-chevron {
   flex-shrink: 0;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-sm);
   color: var(--color-text-secondary);
-  font-size: 0.8rem;
+  font-size: 1 rem;
   cursor: pointer;
   /* Right margin = label's vertical padding → equal spacing on all sides */
   margin-right: var(--space-3);
@@ -182,7 +182,7 @@
 /* Rotate chevron when expanded */
 .nav-item--expanded > .nav-item-row .nav-chevron {
   transform: rotate(90deg);
-  color: var(--color-accent);
+  color: var(--color-text-primary);
 }
 
 /* ── Sublist ─────────────────────────────────────────────────────────── */
@@ -206,7 +206,7 @@
 }
 
 .nav-sublist .nav-item-label:hover {
-  color: var(--color-accent-hover);
+  color: var(--color-text-primary);
 }
 
 /* ── Responsive ──────────────────────────────────────────────────────── */
