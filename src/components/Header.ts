@@ -14,6 +14,7 @@ import { navItems } from '../data/navigation.ts'
 import { i18n, getLang } from '../data/i18n.ts'
 import { getPlatformIcon } from '../utils/platform.ts'
 import { toggleNavigation } from './Navigation.ts'
+import { mountBackToTop } from './BackToTop.ts'
 import avatarSrc from '../assets/icons/profile/PFP_MengGeKKD.webp'
 
 class SiteHeader {
@@ -168,6 +169,9 @@ const getInstance = (): SiteHeader => {
   return _instance
 }
 
-export const mountHeader  = (): void => { getInstance() }
+export const mountHeader  = (): void => { 
+  getInstance() 
+  mountBackToTop()
+}
 export const hideHeader   = (): void => { getInstance().hide() }
 export const showHeader   = (): void => { getInstance().show() }

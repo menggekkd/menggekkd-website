@@ -12,6 +12,7 @@
 @import './styles/navigation.css';
 @import './styles/header.css';
 @import './styles/footer.css';
+@import './styles/back-to-top.css';
 @import './styles/home.css';
 
 /* ── Portfolio (conditionally used by portfolio.ts) ──────────────────── */

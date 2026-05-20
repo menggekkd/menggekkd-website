@@ -1,0 +1,58 @@
+/* ══════════════════════════════════════════════════════════════════════
+   Back to Top Button
+   ══════════════════════════════════════════════════════════════════════ */
+.back-to-top-btn {
+  position: fixed;
+  bottom: var(--space-7);
+  right: var(--space-6);
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: none;
+  box-shadow: none;
+  
+  color: var(--color-text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  
+  z-index: 90;
+  
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(15px);
+  
+  transition: 
+    opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    background 0.2s ease;
+}
+
+.back-to-top-btn.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.back-to-top-btn:hover {
+  background: var(--glass-bg-hover);
+}
+
+.back-to-top-btn i {
+  font-size: 1.1rem;
+}
+
+@media (max-width: 768px) {
+  .back-to-top-btn {
+    bottom: var(--space-6);
+    right: var(--space-5);
+    width: 48px;
+    height: 48px;
+  }
+}
