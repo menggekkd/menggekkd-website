@@ -191,6 +191,17 @@
   border-radius: var(--radius-full);
   background: var(--color-bg-elevated);
   color: var(--color-text-primary);
+  text-decoration: none;
+  transition: background var(--transition-fast);
+}
+
+/* Linked tags — clickable with hover effect */
+a.about-tag--link {
+  cursor: pointer;
+}
+
+a.about-tag--link:hover {
+  background: var(--glass-bg-hover);
 }
 
 .about-tag i { font-size: 1.25em; }

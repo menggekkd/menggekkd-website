@@ -9,7 +9,8 @@ import { mountFooter } from '../components/Footer.ts'
 import { mountMasonryGallery } from '../components/MasonryGallery.ts'
 import { getPlatformIcon } from '../utils/platform.ts'
 import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
-import { getLang } from '../data/i18n.ts'
+import { getLang, getLocalized } from '../data/i18n.ts'
+import type { LocalizedString } from '../data/i18n.ts'
 import platformsBg from '../assets/ui/background/BG_WarmthFromMiku.webp'
 import { artworks } from '../data/artworks.ts'
 import { registerPageRerender } from '../utils/language.ts'
@@ -101,7 +102,7 @@ function renderPage(): void {
   intro.appendChild(bio)
 
   // Helper for tag groups
-  function makeTagGroup(groupLabel: string, tags: Array<{ icon?: string; image?: string; label: string }>, modifier: string = 'skill') {
+  function makeTagGroup(groupLabel: string, tags: Array<{ icon?: string; image?: string; label: string; href?: LocalizedString }>, modifier: string = 'skill') {
     const group = document.createElement('div')
     group.className = `about-tag-group about-tag-group--${modifier}`
     const glbl = document.createElement('p')
@@ -110,8 +111,17 @@ function renderPage(): void {
     const row = document.createElement('div')
     row.className = 'about-tags'
     tags.forEach(tagItem => {
-      const tag = document.createElement('span')
+      const resolvedHref = tagItem.href ? getLocalized(tagItem.href, lang) : ''
+      const tag = resolvedHref
+        ? document.createElement('a')
+        : document.createElement('span')
       tag.className = `about-tag about-tag--${modifier}`
+      if (resolvedHref) {
+        ;(tag as HTMLAnchorElement).href = resolvedHref
+        ;(tag as HTMLAnchorElement).target = '_blank'
+        ;(tag as HTMLAnchorElement).rel = 'noopener noreferrer'
+        tag.classList.add('about-tag--link')
+      }
       let mediaHtml = ''
       if (tagItem.image) {
         mediaHtml = `<img src="${tagItem.image}" alt="" class="about-tag-img" aria-hidden="true" loading="lazy" />`
@@ -128,43 +138,43 @@ function renderPage(): void {
   // Skill tags
   const skillTags = lang === 'zh'
     ? [
-        { icon: 'fa-solid fa-paintbrush', label: '插画' },
-        { icon: 'fa-solid fa-cube', label: '3D 建模' },
+        { icon: 'fa-solid fa-paintbrush', label: '插画' , href: '/works/illustrations' },
+        { icon: 'fa-solid fa-cube', label: '3D 建模' , href: '/works/3d' },
         { icon: 'fa-solid fa-bezier-curve', label: '数字绘画' },
-        { icon: 'fa-solid fa-palette', label: '绘画' },
-        { icon: 'fa-solid fa-film', label: '动画' },
-        { icon: 'fa-solid fa-gamepad', label: '游戏' }
+        { icon: 'fa-solid fa-palette', label: '绘画' , href: '/works/illustrations' },
+        { icon: 'fa-solid fa-film', label: '动画' , href: '/works/videos' },
+        { icon: 'fa-solid fa-gamepad', label: '游戏' , href: 'https://steamcommunity.com/id/MengGe_KKD/' }
       ]
     : [
-        { icon: 'fa-solid fa-paintbrush', label: 'Illustration' },
-        { icon: 'fa-solid fa-cube', label: '3D Modeling' },
+        { icon: 'fa-solid fa-paintbrush', label: 'Illustration' , href: '/works/illustrations' },
+        { icon: 'fa-solid fa-cube', label: '3D Modeling' , href: '/works/3d' },
         { icon: 'fa-solid fa-bezier-curve', label: 'Digital Painting' },
-        { icon: 'fa-solid fa-palette', label: 'Drawing' },
-        { icon: 'fa-solid fa-film', label: 'Animation' },
-        { icon: 'fa-solid fa-gamepad', label: 'Gaming' }
+        { icon: 'fa-solid fa-palette', label: 'Drawing' , href: '/works/illustrations' },
+        { icon: 'fa-solid fa-film', label: 'Animation' , href: '/works/videos' },
+        { icon: 'fa-solid fa-gamepad', label: 'Gaming' , href: 'https://steamcommunity.com/id/MengGe_KKD/' }
       ]
   intro.appendChild(makeTagGroup(lang === 'zh' ? '技能' : 'SKILLS', skillTags, 'skill'))
 
   // Software tags (2D, 3D, other)
   const software2D = [
-    { image: new URL('../assets/icons/software/Icon-software_ClipStudioPaint.webp', import.meta.url).href, label: 'Clip Studio Paint' },
-    { image: new URL('../assets/icons/software/Icon-software_Procreate.webp', import.meta.url).href, label: 'Procreate' },
-    { image: new URL('../assets/icons/software/Icon-software_Affinity.webp', import.meta.url).href, label: 'Affinity' },
-    { image: new URL('../assets/icons/software/Icon-software_Photoshop.webp', import.meta.url).href, label: 'Photoshop' },
-    { image: new URL('../assets/icons/software/Icon-software_Illustrator.webp', import.meta.url).href, label: 'Illustrator' },
-    { image: new URL('../assets/icons/software/Icon-software_Figma.webp', import.meta.url).href, label: 'Figma' }
+    { image: new URL('../assets/icons/software/Icon-software_ClipStudioPaint.webp', import.meta.url).href, label: 'Clip Studio Paint' , href: { en: 'https://www.clipstudio.net/en/', zh: 'https://www.clipstudio.net/sc/' }  },
+    { image: new URL('../assets/icons/software/Icon-software_Procreate.webp', import.meta.url).href, label: 'Procreate' , href: { en: 'https://procreate.com/', zh: 'https://procreate.com/cn' } },
+    { image: new URL('../assets/icons/software/Icon-software_Affinity.webp', import.meta.url).href, label: 'Affinity' , href: { en: 'https://www.affinity.studio/', zh: 'https://www.canva.cn/affinity' } },
+    { image: new URL('../assets/icons/software/Icon-software_Photoshop.webp', import.meta.url).href, label: 'Photoshop' , href: 'https://www.adobe.com/products/photoshop.html' },
+    { image: new URL('../assets/icons/software/Icon-software_Illustrator.webp', import.meta.url).href, label: 'Illustrator' , href: 'https://www.adobe.com/products/illustrator.html' },
+    { image: new URL('../assets/icons/software/Icon-software_Figma.webp', import.meta.url).href, label: 'Figma' , href: 'https://www.figma.com/'  }
   ]
   const software3D = [
-    { image: new URL('../assets/icons/software/Icon-software_Blender.webp', import.meta.url).href, label: 'Blender' },
-    { image: new URL('../assets/icons/software/Icon-software_ZBrush.webp', import.meta.url).href, label: 'ZBrush' },
-    { image: new URL('../assets/icons/software/Icon-software_Substance3DPainter.webp', import.meta.url).href, label: 'Substance Painter' },
-    { image: new URL('../assets/icons/software/Icon-software_UnrealEngine.webp', import.meta.url).href, label: 'Unreal Engine' },
-    { image: new URL('../assets/icons/software/Icon-software_UnityEngine.webp', import.meta.url).href, label: 'Unity' },
-    { image: new URL('../assets/icons/software/Icon-software_3dsMax.webp', import.meta.url).href, label: '3ds Max' }
+    { image: new URL('../assets/icons/software/Icon-software_Blender.webp', import.meta.url).href, label: 'Blender' , href: 'https://www.blender.org/' },
+    { image: new URL('../assets/icons/software/Icon-software_ZBrush.webp', import.meta.url).href, label: 'ZBrush' , href: { en: 'https://www.maxon.net/en/zbrush', zh: 'https://www.maxon.net/zh/zbrush' } },
+    { image: new URL('../assets/icons/software/Icon-software_Substance3DPainter.webp', import.meta.url).href, label: 'Substance Painter' , href: 'https://www.adobe.com/products/substance3d/apps/painter.html' },
+    { image: new URL('../assets/icons/software/Icon-software_UnrealEngine.webp', import.meta.url).href, label: 'Unreal Engine' , href: { en: 'https://www.unrealengine.com/?lang=en', zh: 'https://www.unrealengine.com/?lang=zh-CN' } },
+    { image: new URL('../assets/icons/software/Icon-software_UnityEngine.webp', import.meta.url).href, label: 'Unity' , href: { en: 'https://unity.com/', zh: 'https://unity.com/cn' } },
+    { image: new URL('../assets/icons/software/Icon-software_3dsMax.webp', import.meta.url).href, label: '3ds Max' , href: { en: 'https://www.autodesk.com/products/3ds-max/overview', zh: 'https://www.autodesk.com.cn/products/3ds-max/overview' } }
   ]
   const softwareOther = [
-    { image: new URL('../assets/icons/software/Icon-software_DaVinciResolve.webp', import.meta.url).href, label: 'DaVinci Resolve' },
-    { image: new URL('../assets/icons/software/Icon-software_AfterEffects.webp', import.meta.url).href, label: 'After Effects' }
+    { image: new URL('../assets/icons/software/Icon-software_DaVinciResolve.webp', import.meta.url).href, label: 'DaVinci Resolve' , href: { en: 'https://www.blackmagicdesign.com/products/davinciresolve', zh: 'https://www.blackmagicdesign.com/cn/products/davinciresolve' } },
+    { image: new URL('../assets/icons/software/Icon-software_AfterEffects.webp', import.meta.url).href, label: 'After Effects' , href: 'https://www.adobe.com/products/aftereffects.html' }
   ]
   intro.appendChild(makeTagGroup(lang === 'zh' ? '2D 软件' : '2D SOFTWARE', software2D, 'software'))
   intro.appendChild(makeTagGroup(lang === 'zh' ? '3D 软件' : '3D SOFTWARE', software3D, 'software'))
