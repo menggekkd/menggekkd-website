@@ -27,6 +27,9 @@ import '../styles/pages.css'
 
 import { mountHeader } from '../components/Header.ts'
 import { mountFooter } from '../components/Footer.ts'
+import { createButton } from '../components/Button.ts'
+import { createDivider } from '../components/Divider.ts'
+import { createContactMethod } from '../components/ContactMethod.ts'
 import { getLang } from '../data/i18n.ts'
 import { getPlatformIcon } from '../utils/platform.ts'
 import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
@@ -191,37 +194,15 @@ function renderPage(): void {
   shell.appendChild(headerGroup)
 
   // ── Divider ───────────────────────────────────────────────────────────────────
-  const div1 = document.createElement('div')
-  div1.className = 'page-divider'
-  shell.appendChild(div1)
+  shell.appendChild(createDivider())
 
   // ── Contact methods ───────────────────────────────────────────────────────────
   const methods = document.createElement('div')
   methods.className = 'contact-methods'
 
-  // Helper: build a generic contact row
+  // Helper: build a generic contact row using createContactMethod component
   function makeMethod(iconClass: string, label: string, valueText: string): HTMLElement {
-    const row = document.createElement('div')
-    row.className = 'contact-method'
-
-    const icon = document.createElement('div')
-    icon.className = 'contact-method-icon'
-    icon.innerHTML = `<i class="${iconClass}" aria-hidden="true"></i>`
-
-    const info = document.createElement('div')
-    info.className = 'contact-method-info'
-
-    const lbl = document.createElement('p')
-    lbl.className = 'contact-method-label'
-    lbl.textContent = label
-
-    const val = document.createElement('p')
-    val.className = 'contact-method-value'
-    val.textContent = valueText
-
-    info.append(lbl, val)
-    row.append(icon, info)
-    return row
+    return createContactMethod({ iconClass, label, value: valueText })
   }
 
   // ── Email row (anti-crawler) ──────────────────────────────────────────────────
@@ -333,21 +314,18 @@ function renderPage(): void {
 
   shell.appendChild(communitySection)
 
-  const div2 = document.createElement('div')
-  div2.className = 'page-divider'
-  shell.appendChild(div2)
+  shell.appendChild(createDivider())
 
-  // ── Back to about ─────────────────────────────────────────────────────────────
+  // ── Back to about CTA — using createButton component ──────────────────────────
   const ctaGroup = document.createElement('div')
   ctaGroup.className = 'page-cta-group'
-
-  const ctaAbout = document.createElement('a')
-  ctaAbout.className = 'page-cta-ghost'
-  ctaAbout.href = '/about.html'
-  ctaAbout.innerHTML = `<i class="icon-menggekkd-logo" aria-hidden="true"></i>
-    ${lang === 'zh' ? '关于萌哥' : 'About MengGe'}`
-
-  ctaGroup.appendChild(ctaAbout)
+  ctaGroup.appendChild(createButton({
+    variant: 'ghost',
+    label: lang === 'zh' ? '关于萌哥' : 'About MengGe',
+    iconClass: 'icon-menggekkd-logo',
+    href: '/about.html',
+    className: 'page-cta-ghost',
+  }))
   shell.appendChild(ctaGroup)
 
   app.appendChild(shell)

@@ -28,7 +28,9 @@ export interface ButtonConfig {
   href?: string
   /** Open link in new tab */
   external?: boolean
-  /** CSS class to append */
+  /** Element id attribute */
+  id?: string
+  /** CSS class to append (in addition to variant class) */
   className?: string
   /** Click handler (for <button> elements) */
   onClick?: (e: Event) => void
@@ -57,7 +59,7 @@ const VARIANT_CLASS: Record<ButtonVariant, string> = {
 // ══════════════════════════════════════════════════════════════════════════════
 
 export function createButton(config: ButtonConfig): HTMLAnchorElement | HTMLButtonElement {
-  const { variant, label, iconClass, href, external, className, onClick, ariaLabel, dataAttrs, active } = config
+  const { variant, label, iconClass, href, external, id, className, onClick, ariaLabel, dataAttrs, active } = config
 
   const isLink = !!href
   const el = document.createElement(isLink ? 'a' : 'button') as HTMLAnchorElement | HTMLButtonElement
@@ -66,6 +68,9 @@ export function createButton(config: ButtonConfig): HTMLAnchorElement | HTMLButt
   el.className = VARIANT_CLASS[variant]
   if (className) el.classList.add(className)
   if (variant === 'lang-toggle' && active) el.classList.add('active')
+
+  // Id
+  if (id) el.id = id
 
   // Href
   if (isLink) {

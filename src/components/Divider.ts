@@ -10,7 +10,7 @@
  */
 
 export function createDivider(className?: string): HTMLElement {
-  const el = document.createElement('hr')
+  const el = document.createElement('div')
   el.className = 'page-divider'
   if (className) el.classList.add(className)
   return el

@@ -1,11 +1,14 @@
 /**
  * Illustrations page – reactive language handling.
+ * Refactored to use reusable component factories.
  */
 import '../style.css'
 
 import { mountHeader } from '../components/Header.ts'
 import { mountFooter } from '../components/Footer.ts'
 import { mountMasonryGallery } from '../components/MasonryGallery.ts'
+import { createButton } from '../components/Button.ts'
+import { createDivider } from '../components/Divider.ts'
 import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
 import { artworks } from '../data/artworks.ts'
 import { getLang } from '../data/i18n.ts'
@@ -43,24 +46,25 @@ function renderPage(): void {
   const actions = document.createElement('div')
   actions.className = 'works-actions'
 
-  const homeBtn = document.createElement('a')
-  homeBtn.className = 'works-action-btn'
-  homeBtn.href = '/'
-  homeBtn.innerHTML = `<i class="fa-solid fa-house" aria-hidden="true"></i><span>${lang === 'zh' ? '返回主页' : 'Back to Home'}</span>`
-
-  const portfolioBtn = document.createElement('a')
-  portfolioBtn.className = 'works-action-btn'
-  portfolioBtn.href = '/portfolio.html'
-  portfolioBtn.innerHTML = `<i class="fa-solid fa-photo-film" aria-hidden="true"></i><span>${lang === 'zh' ? '返回作品集' : 'Back to Portfolio'}</span>`
-
-  actions.append(homeBtn, portfolioBtn)
+  actions.appendChild(createButton({
+    variant: 'icon-label',
+    label: lang === 'zh' ? '返回主页' : 'Back to Home',
+    iconClass: 'fa-solid fa-house',
+    href: '/',
+    className: 'works-action-btn',
+  }))
+  actions.appendChild(createButton({
+    variant: 'icon-label',
+    label: lang === 'zh' ? '返回作品集' : 'Back to Portfolio',
+    iconClass: 'fa-solid fa-photo-film',
+    href: '/portfolio.html',
+    className: 'works-action-btn',
+  }))
   headerSection.append(title, desc, actions)
   wrapper.appendChild(headerSection)
 
   // ── Divider ───────────────────────────────────────────────────────────
-  const div1 = document.createElement('hr')
-  div1.className = 'works-divider'
-  wrapper.appendChild(div1)
+  wrapper.appendChild(createDivider('works-divider'))
 
   // ── Creative Statement ────────────────────────────────────────────────
   const creativeStatement = document.createElement('p')

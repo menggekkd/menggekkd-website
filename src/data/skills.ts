@@ -60,26 +60,26 @@ export const skillTags: Record<'zh' | 'en', TagItem[]> = {
 // ══════════════════════════════════════════════════════════════════════════════
 
 export const software2D: TagItem[] = [
-  { image: '/src/assets/icons/software/Icon-software_ClipStudioPaint.webp',  label: 'Clip Studio Paint',  href: { en: 'https://www.clipstudio.net/en/', zh: 'https://www.clipstudio.net/sc/' },  category: 'software' },
-  { image: '/src/assets/icons/software/Icon-software_Procreate.webp',        label: 'Procreate',          href: { en: 'https://procreate.com/',       zh: 'https://procreate.com/cn' },          category: 'software' },
-  { image: '/src/assets/icons/software/Icon-software_Affinity.webp',         label: 'Affinity',           href: { en: 'https://www.affinity.studio/', zh: 'https://www.canva.cn/affinity' },     category: 'software' },
-  { image: '/src/assets/icons/software/Icon-software_Photoshop.webp',        label: 'Photoshop',          href: 'https://www.adobe.com/products/photoshop.html',                              category: 'software' },
-  { image: '/src/assets/icons/software/Icon-software_Illustrator.webp',      label: 'Illustrator',        href: 'https://www.adobe.com/products/illustrator.html',                            category: 'software' },
-  { image: '/src/assets/icons/software/Icon-software_Figma.webp',            label: 'Figma',              href: 'https://www.figma.com/',                                                     category: 'software' },
+  { image: '../assets/icons/software/Icon-software_ClipStudioPaint.webp',  label: 'Clip Studio Paint',  href: { en: 'https://www.clipstudio.net/en/', zh: 'https://www.clipstudio.net/sc/' },  category: 'software' },
+  { image: '../assets/icons/software/Icon-software_Procreate.webp',        label: 'Procreate',          href: { en: 'https://procreate.com/',       zh: 'https://procreate.com/cn' },          category: 'software' },
+  { image: '../assets/icons/software/Icon-software_Affinity.webp',         label: 'Affinity',           href: { en: 'https://www.affinity.studio/', zh: 'https://www.canva.cn/affinity' },     category: 'software' },
+  { image: '../assets/icons/software/Icon-software_Photoshop.webp',        label: 'Photoshop',          href: 'https://www.adobe.com/products/photoshop.html',                              category: 'software' },
+  { image: '../assets/icons/software/Icon-software_Illustrator.webp',      label: 'Illustrator',        href: 'https://www.adobe.com/products/illustrator.html',                            category: 'software' },
+  { image: '../assets/icons/software/Icon-software_Figma.webp',            label: 'Figma',              href: 'https://www.figma.com/',                                                     category: 'software' },
 ]
 
 export const software3D: TagItem[] = [
-  { image: '/src/assets/icons/software/Icon-software_Blender.webp',            label: 'Blender',            href: 'https://www.blender.org/',                                                                                 category: 'software' },
-  { image: '/src/assets/icons/software/Icon-software_ZBrush.webp',             label: 'ZBrush',             href: { en: 'https://www.maxon.net/en/zbrush', zh: 'https://www.maxon.net/zh/zbrush' },                          category: 'software' },
-  { image: '/src/assets/icons/software/Icon-software_Substance3DPainter.webp', label: 'Substance Painter',  href: 'https://www.adobe.com/products/substance3d/apps/painter.html',                                            category: 'software' },
-  { image: '/src/assets/icons/software/Icon-software_UnrealEngine.webp',       label: 'Unreal Engine',      href: { en: 'https://www.unrealengine.com/?lang=en', zh: 'https://www.unrealengine.com/?lang=zh-CN' },           category: 'software' },
-  { image: '/src/assets/icons/software/Icon-software_UnityEngine.webp',        label: 'Unity',              href: { en: 'https://unity.com/',                zh: 'https://unity.com/cn' },                         category: 'software' },
-  { image: '/src/assets/icons/software/Icon-software_3dsMax.webp',             label: '3ds Max',            href: { en: 'https://www.autodesk.com/products/3ds-max/overview', zh: 'https://www.autodesk.com.cn/products/3ds-max/overview' }, category: 'software' },
+  { image: '../assets/icons/software/Icon-software_Blender.webp',            label: 'Blender',            href: 'https://www.blender.org/',                                                                                 category: 'software' },
+  { image: '../assets/icons/software/Icon-software_ZBrush.webp',             label: 'ZBrush',             href: { en: 'https://www.maxon.net/en/zbrush', zh: 'https://www.maxon.net/zh/zbrush' },                          category: 'software' },
+  { image: '../assets/icons/software/Icon-software_Substance3DPainter.webp', label: 'Substance Painter',  href: 'https://www.adobe.com/products/substance3d/apps/painter.html',                                            category: 'software' },
+  { image: '../assets/icons/software/Icon-software_UnrealEngine.webp',       label: 'Unreal Engine',      href: { en: 'https://www.unrealengine.com/?lang=en', zh: 'https://www.unrealengine.com/?lang=zh-CN' },           category: 'software' },
+  { image: '../assets/icons/software/Icon-software_UnityEngine.webp',        label: 'Unity',              href: { en: 'https://unity.com/',                zh: 'https://unity.com/cn' },                         category: 'software' },
+  { image: '../assets/icons/software/Icon-software_3dsMax.webp',             label: '3ds Max',            href: { en: 'https://www.autodesk.com/products/3ds-max/overview', zh: 'https://www.autodesk.com.cn/products/3ds-max/overview' }, category: 'software' },
 ]
 
 export const softwareOther: TagItem[] = [
-  { image: '/src/assets/icons/software/Icon-software_DaVinciResolve.webp', label: 'DaVinci Resolve', href: { en: 'https://www.blackmagicdesign.com/products/davinciresolve', zh: 'https://www.blackmagicdesign.com/cn/products/davinciresolve' }, category: 'software' },
-  { image: '/src/assets/icons/software/Icon-software_AfterEffects.webp',   label: 'After Effects',   href: 'https://www.adobe.com/products/aftereffects.html',                                                                        category: 'software' },
+  { image: '../assets/icons/software/Icon-software_DaVinciResolve.webp', label: 'DaVinci Resolve', href: { en: 'https://www.blackmagicdesign.com/products/davinciresolve', zh: 'https://www.blackmagicdesign.com/cn/products/davinciresolve' }, category: 'software' },
+  { image: '../assets/icons/software/Icon-software_AfterEffects.webp',   label: 'After Effects',   href: 'https://www.adobe.com/products/aftereffects.html',                                                                        category: 'software' },
 ]
 
 // ══════════════════════════════════════════════════════════════════════════════

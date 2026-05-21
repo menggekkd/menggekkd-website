@@ -3,6 +3,7 @@ import './style.css'
 import { mountHeader } from './components/Header.ts'
 import { mountFooter } from './components/Footer.ts'
 import { setupExternalLinkInterceptor } from './utils/interceptor.ts'
+import { createButton } from './components/Button.ts'
 
 setupExternalLinkInterceptor()
 import { i18n, getLang } from './data/i18n.ts'
@@ -20,20 +21,39 @@ function renderHome(): void {
   const dict = i18n[getLang()]
   
   app.className = 'home-page'
-  app.innerHTML = `
-    <main class="home-hero" id="home-hero">
-      <div class="home-hero-content">
-        <h1 class="home-title">${dict.home.title}</h1>
-        <p class="home-subtitle">${dict.home.subtitle}</p>
-        <div class="home-cta">
-          ${dict.home.cta.map(btn => {
-            const iconHtml = btn.iconClass ? `<i class="${btn.iconClass}" aria-hidden="true"></i> ` : ''
-            return `<a href="${btn.href}" class="btn-${btn.variant}" id="cta-${btn.variant}">${iconHtml}${btn.label}</a>`
-          }).join('')}
-        </div>
-      </div>
-    </main>
-  `
+  app.innerHTML = ''
+
+  const main = document.createElement('main')
+  main.className = 'home-hero'
+  main.id = 'home-hero'
+
+  const content = document.createElement('div')
+  content.className = 'home-hero-content'
+
+  const title = document.createElement('h1')
+  title.className = 'home-title'
+  title.textContent = dict.home.title
+
+  const subtitle = document.createElement('p')
+  subtitle.className = 'home-subtitle'
+  subtitle.textContent = dict.home.subtitle
+
+  const ctaRow = document.createElement('div')
+  ctaRow.className = 'home-cta'
+
+  dict.home.cta.forEach(btn => {
+    ctaRow.appendChild(createButton({
+      variant: btn.variant,
+      label: btn.label,
+      iconClass: btn.iconClass,
+      href: btn.href,
+      id: `cta-${btn.variant}`,
+    }))
+  })
+
+  content.append(title, subtitle, ctaRow)
+  main.appendChild(content)
+  app.appendChild(main)
 
   updateSEO({
     title: '',

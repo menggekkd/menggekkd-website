@@ -1,5 +1,6 @@
 /**
  * Portfolio page – reactive language handling.
+ * Refactored to use reusable component factories.
  */
 import '../style.css'
 
@@ -8,6 +9,8 @@ import { mountFooter } from '../components/Footer.ts'
 import { mountCarousel } from '../components/Carousel.ts'
 import { mountMasonryGallery } from '../components/MasonryGallery.ts'
 import { mountEmbedsGrid } from '../components/EmbedsGrid.ts'
+import { createButton } from '../components/Button.ts'
+import { createDivider } from '../components/Divider.ts'
 import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
 import { artworks } from '../data/artworks.ts'
 import { embeds } from '../data/embeds.ts'
@@ -46,47 +49,46 @@ function renderPage(): void {
   const actions = document.createElement('div')
   actions.className = 'works-actions'
 
-  const homeBtn = document.createElement('a')
-  homeBtn.className = 'works-action-btn'
-  homeBtn.href = '/'
-  homeBtn.innerHTML = `<i class="fa-solid fa-house" aria-hidden="true"></i><span>${lang === 'zh' ? '返回主页' : 'Back to Home'}</span>`
-
-  const aboutBtn = document.createElement('a')
-  aboutBtn.className = 'works-action-btn'
-  aboutBtn.href = '/about.html'
-  aboutBtn.innerHTML = `<i class="icon-menggekkd-logo" aria-hidden="true"></i><span>${lang === 'zh' ? '关于萌哥' : 'About MengGe'}</span>`
-
-  actions.append(homeBtn, aboutBtn)
+  actions.appendChild(createButton({
+    variant: 'icon-label',
+    label: lang === 'zh' ? '返回主页' : 'Back to Home',
+    iconClass: 'fa-solid fa-house',
+    href: '/',
+    className: 'works-action-btn',
+  }))
+  actions.appendChild(createButton({
+    variant: 'icon-label',
+    label: lang === 'zh' ? '关于萌哥' : 'About MengGe',
+    iconClass: 'icon-menggekkd-logo',
+    href: '/about.html',
+    className: 'works-action-btn',
+  }))
 
   // ── Second row of buttons ──────────────────────────────────────────────
   const actionsToWorkPage = document.createElement('div')
   actionsToWorkPage.className = 'works-actions'
   actionsToWorkPage.style.marginTop = 'var(--space-4)'
 
-  const btnIllustrations = document.createElement('a')
-  btnIllustrations.className = 'works-action-btn'
-  btnIllustrations.href = '/works/illustrations'
-  btnIllustrations.innerHTML = `<i class="fa-solid fa-paintbrush" aria-hidden="true"></i><span>${lang === 'zh' ? '插画' : 'Illustrations'}</span>`
-
-  const btn3D = document.createElement('a')
-  btn3D.className = 'works-action-btn'
-  btn3D.href = '/works/3d'
-  btn3D.innerHTML = `<i class="fa-solid fa-cube" aria-hidden="true"></i><span>${lang === 'zh' ? '3D作品' : '3D Works'}</span>`
-
-  const btnVideos = document.createElement('a')
-  btnVideos.className = 'works-action-btn'
-  btnVideos.href = '/works/videos'
-  btnVideos.innerHTML = `<i class="fa-solid fa-play" aria-hidden="true"></i><span>${lang === 'zh' ? '视频&动画' : 'Videos & Animation'}</span>`
-
-  actionsToWorkPage.append(btnIllustrations, btn3D, btnVideos)
+  const workBtns: Array<{ labelZh: string; labelEn: string; icon: string; href: string }> = [
+    { labelZh: '插画', labelEn: 'Illustrations', icon: 'fa-solid fa-paintbrush', href: '/works/illustrations' },
+    { labelZh: '3D作品', labelEn: '3D Works', icon: 'fa-solid fa-cube', href: '/works/3d' },
+    { labelZh: '视频&动画', labelEn: 'Videos & Animation', icon: 'fa-solid fa-play', href: '/works/videos' },
+  ]
+  workBtns.forEach(b => {
+    actionsToWorkPage.appendChild(createButton({
+      variant: 'icon-label',
+      label: lang === 'zh' ? b.labelZh : b.labelEn,
+      iconClass: b.icon,
+      href: b.href,
+      className: 'works-action-btn',
+    }))
+  })
 
   headerSection.append(heading, subheading, actions, actionsToWorkPage)
   wrapper.appendChild(headerSection)
 
   // ── Divider ───────────────────────────────────────────────────────────
-  const divHeader = document.createElement('hr')
-  divHeader.className = 'works-divider'
-  wrapper.appendChild(divHeader)
+  wrapper.appendChild(createDivider('works-divider'))
 
   // ── Creative Statement ────────────────────────────────────────────────
   const creativeStatement = document.createElement('p')
@@ -107,17 +109,13 @@ function renderPage(): void {
   })
 
   // Divider
-  const div1 = document.createElement('hr')
-  div1.className = 'portfolio-divider'
-  wrapper.appendChild(div1)
+  wrapper.appendChild(createDivider('portfolio-divider'))
 
   // Masonry gallery (all works)
   mountMasonryGallery(wrapper, artworks, { title: lang === 'zh' ? '全部作品' : 'All Works' })
 
   // Divider
-  const div2 = document.createElement('hr')
-  div2.className = 'portfolio-divider'
-  wrapper.appendChild(div2)
+  wrapper.appendChild(createDivider('portfolio-divider'))
 
   // Embeds grid (videos & 3D)
   mountEmbedsGrid(wrapper, embeds, { title: lang === 'zh' ? '视频与 3D 展示' : 'Videos & 3D Embeds' })
