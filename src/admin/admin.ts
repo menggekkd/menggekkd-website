@@ -18,6 +18,7 @@ import { renderArtworkManager } from './components/ArtworkManager.ts'
 import { renderEmbedManager } from './components/EmbedManager.ts'
 import { renderWorkProcessManager } from './components/WorkProcessManager.ts'
 import { renderDocumentManager } from './components/DocumentManager.ts'
+import { makeColumnsResizable } from './utils/TableResize.ts'
 
 // ══════════════════════════════════════════════════════════════════════════════
 // Navigation Configuration
@@ -110,6 +111,17 @@ function bootstrap(): void {
   layout.setActive('dashboard')
   layout.setTitle('Dashboard')
   renderDashboard(layout.getContentArea())
+
+  // Auto-apply column resize to all tables
+  const observer = new MutationObserver(() => {
+    document.querySelectorAll('.admin-table').forEach(t => {
+      if (!t.hasAttribute('data-resizable')) {
+        t.setAttribute('data-resizable', '')
+        makeColumnsResizable(t as HTMLTableElement)
+      }
+    })
+  })
+  observer.observe(layout.getContentArea(), { childList: true, subtree: true })
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
