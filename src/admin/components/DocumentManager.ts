@@ -29,9 +29,12 @@ export async function renderDocumentManager(container: HTMLElement): Promise<voi
       </div>
       ${docs.length===0 ? `
         <div class="admin-empty-state">
-          <i class="fa-solid fa-file-lines"></i><h3>No Documents Yet</h3>
-          <p>Create a document to auto-generate a page.</p>
-          <button class="admin-btn admin-btn-primary" id="doc-empty-btn"><i class="fa-solid fa-plus"></i> Create First Document</button>
+          <i class="fa-solid fa-file-circle-plus"></i>
+          <h3>No documents yet</h3>
+          <p>Create your first document and it will automatically generate a public page using the Markdown document engine.</p>
+          <button class="admin-btn admin-btn-primary" id="doc-empty-btn">
+            <i class="fa-solid fa-plus"></i> Create First Document
+          </button>
         </div>` : `
         <div class="admin-table-wrap"><table class="admin-table">
           <thead><tr><th>Slug</th><th>Title</th><th>Created</th><th>Updated</th><th></th></tr></thead>

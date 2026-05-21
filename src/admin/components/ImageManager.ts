@@ -33,7 +33,7 @@ export async function renderImageManager(container: HTMLElement): Promise<void> 
 
   const renderGrid = (): void => {
     const imgs = getLocalImages()
-    if(imgs.length===0){ grid.innerHTML='<div class="admin-empty-state"><i class="fa-solid fa-images"></i><h3>No images</h3><p>Upload using the drop zone above.</p></div>'; return }
+    if(imgs.length===0){ grid.innerHTML='<div class="admin-empty-state"><i class="fa-solid fa-cloud-arrow-up"></i><h3>No images yet</h3><p>Drop files in the upload zone above to add images to your library.</p></div>'; return }
     grid.innerHTML = imgs.map(img=>`
       <div class="admin-image-card${selected.has(img.id)?' selected':''}" data-id="${img.id}">
         <img src="${img.url}" alt="${img.filename}" loading="lazy" />

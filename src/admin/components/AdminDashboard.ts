@@ -25,7 +25,7 @@ export async function renderDashboard(container: HTMLElement): Promise<void> {
 
   const recent = document.getElementById('dash-recent')!
   const items = getLocalContent().slice(0,5)
-  if(items.length===0) recent.innerHTML='<div class="admin-empty-state" style="padding:24px"><p>No content yet.</p></div>'
+  if(items.length===0) recent.innerHTML='<div class="admin-empty-state" style="padding:32px"><i class="fa-solid fa-pen-to-square"></i><h3>No content yet</h3><p>Use the Markdown Editor or Document Pages to create your first content.</p></div>'
   else {
     const t=document.createElement('table');t.className='admin-table'
     t.innerHTML=`<thead><tr><th>Slug</th><th>Title</th><th>Updated</th></tr></thead><tbody>${items.map(c=>`<tr><td><code>${c.slug}</code></td><td>${c.title}</td><td>${new Date(c.updatedAt).toLocaleDateString()}</td></tr>`).join('')}</tbody>`
