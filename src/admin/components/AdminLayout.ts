@@ -53,7 +53,7 @@ export class AdminLayout {
     // Brand
     const brand = document.createElement('div')
     brand.className = 'admin-sidebar-brand'
-    brand.innerHTML = '<i class="fa-solid fa-shield-halved"></i><span>Admin Panel</span>'
+    brand.innerHTML = '<i class="fa-solid fa-user-gear"></i><span>Admin Panel</span>'
     this.sidebarEl.appendChild(brand)
 
     // Nav
