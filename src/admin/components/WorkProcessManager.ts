@@ -27,6 +27,19 @@ export async function renderWorkProcessManager(container: HTMLElement): Promise<
 
   function refreshTable(): void {
     const data = getAdminWorkProcesses().length > 0 ? getAdminWorkProcesses() : builtInWP
+    if (data.length === 0) {
+      document.getElementById('wp-table-container')!.innerHTML = `
+        <div class="admin-empty-state">
+          <i class="fa-solid fa-layer-group"></i>
+          <h3>No work processes yet</h3>
+          <p>Add a before-and-after work process to showcase your 3D modeling workflow stages.</p>
+          <button class="admin-btn admin-btn-primary" id="wp-empty-new-btn">
+            <i class="fa-solid fa-plus"></i> Create First Process
+          </button>
+        </div>`
+      document.getElementById('wp-empty-new-btn')?.addEventListener('click', () => openModal())
+      return
+    }
     document.getElementById('wp-table-container')!.innerHTML = `
       <table class="admin-table">
         <thead><tr><th>ID</th><th>Title</th><th>Category</th><th>Layers</th><th>Date</th><th></th></tr></thead>

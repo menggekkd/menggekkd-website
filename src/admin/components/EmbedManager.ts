@@ -28,6 +28,19 @@ export async function renderEmbedManager(container: HTMLElement): Promise<void> 
 
   function refreshTable(): void {
     const data = getAdminEmbeds().length > 0 ? getAdminEmbeds() : builtInEmbeds
+    if (data.length === 0) {
+      document.getElementById('em-table-container')!.innerHTML = `
+        <div class="admin-empty-state">
+          <i class="fa-solid fa-code"></i>
+          <h3>No embeds yet</h3>
+          <p>Add your first embedded media (YouTube, Bilibili, Sketchfab) to showcase videos and 3D models.</p>
+          <button class="admin-btn admin-btn-primary" id="em-empty-new-btn">
+            <i class="fa-solid fa-plus"></i> Create First Embed
+          </button>
+        </div>`
+      document.getElementById('em-empty-new-btn')?.addEventListener('click', () => openModal())
+      return
+    }
     document.getElementById('em-table-container')!.innerHTML = `
       <table class="admin-table">
         <thead><tr><th>ID</th><th>Type</th><th>Title</th><th>URL</th><th></th></tr></thead>

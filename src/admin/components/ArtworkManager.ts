@@ -34,6 +34,19 @@ export async function renderArtworkManager(container: HTMLElement): Promise<void
 
   function refreshTable(): void {
     const data = getAdminArtworks().length > 0 ? getAdminArtworks() : builtInArtworks
+    if (data.length === 0) {
+      tableContainer.innerHTML = `
+        <div class="admin-empty-state">
+          <i class="fa-solid fa-palette"></i>
+          <h3>No artworks yet</h3>
+          <p>Add your first artwork to populate the portfolio gallery.</p>
+          <button class="admin-btn admin-btn-primary" id="aw-empty-new-btn">
+            <i class="fa-solid fa-plus"></i> Create First Artwork
+          </button>
+        </div>`
+      document.getElementById('aw-empty-new-btn')?.addEventListener('click', () => openModal())
+      return
+    }
     tableContainer.innerHTML = `
       <table class="admin-table">
         <thead><tr><th></th><th>ID</th><th>Title</th><th>Category</th><th>Date</th><th>Featured</th><th></th></tr></thead>

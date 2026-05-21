@@ -33,7 +33,15 @@ export async function renderImageManager(container: HTMLElement): Promise<void> 
 
   const renderGrid = (): void => {
     const imgs = getLocalImages()
-    if(imgs.length===0){ grid.innerHTML='<div class="admin-empty-state"><i class="fa-solid fa-cloud-arrow-up"></i><h3>No images yet</h3><p>Drop files in the upload zone above to add images to your library.</p></div>'; return }
+    if(imgs.length===0){
+      grid.classList.remove('admin-image-grid')
+      grid.style.display = 'block'
+      grid.innerHTML='<div class="admin-empty-state"><i class="fa-solid fa-cloud-arrow-up"></i><h3>No images yet</h3><p>Drop files in the upload zone above, or click the button below to start uploading.</p><button class="admin-btn admin-btn-primary" id="img-empty-upload-btn"><i class="fa-solid fa-upload"></i> Upload Images</button></div>'
+      document.getElementById('img-empty-upload-btn')?.addEventListener('click',()=>fi.click())
+      return
+    }
+    grid.classList.add('admin-image-grid')
+    grid.style.display = ''
     grid.innerHTML = imgs.map(img=>`
       <div class="admin-image-card${selected.has(img.id)?' selected':''}" data-id="${img.id}">
         <img src="${img.url}" alt="${img.filename}" loading="lazy" />
