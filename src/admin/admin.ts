@@ -14,6 +14,10 @@ import { renderDashboard } from './components/AdminDashboard.ts'
 import { renderImageManager } from './components/ImageManager.ts'
 import { renderMarkdownEditor } from './components/MarkdownEditor.ts'
 import { renderAssetManager } from './components/AssetManager.ts'
+import { renderArtworkManager } from './components/ArtworkManager.ts'
+import { renderEmbedManager } from './components/EmbedManager.ts'
+import { renderWorkProcessManager } from './components/WorkProcessManager.ts'
+import { renderDocumentManager } from './components/DocumentManager.ts'
 
 // ══════════════════════════════════════════════════════════════════════════════
 // Navigation Configuration
@@ -27,16 +31,25 @@ const navSections: NavSection[] = [
     ],
   },
   {
-    heading: 'Content',
+    heading: 'Website Content',
     items: [
-      { id: 'images',   label: 'Image Hosting', icon: 'fa-solid fa-images',       onClick: () => {} },
-      { id: 'editor',   label: 'Markdown Editor', icon: 'fa-solid fa-pen-to-square', onClick: () => {} },
+      { id: 'artworks',  label: 'Artwork Gallery', icon: 'fa-solid fa-palette',        onClick: () => {} },
+      { id: 'embeds',    label: 'Embedded Media',  icon: 'fa-solid fa-code',           onClick: () => {} },
+      { id: 'workproc',  label: 'Work Process',    icon: 'fa-solid fa-layer-group',    onClick: () => {} },
     ],
   },
   {
-    heading: 'Management',
+    heading: 'Documents',
     items: [
-      { id: 'assets',   label: 'Asset Manager', icon: 'fa-solid fa-folder-tree',  onClick: () => {} },
+      { id: 'documents', label: 'Document Pages', icon: 'fa-solid fa-file-lines',     onClick: () => {} },
+    ],
+  },
+  {
+    heading: 'Tools',
+    items: [
+      { id: 'images',    label: 'Image Hosting',   icon: 'fa-solid fa-images',         onClick: () => {} },
+      { id: 'editor',    label: 'Markdown Editor', icon: 'fa-solid fa-pen-to-square',  onClick: () => {} },
+      { id: 'assets',    label: 'Asset Manager',   icon: 'fa-solid fa-folder-tree',    onClick: () => {} },
     ],
   },
 ]
@@ -48,10 +61,14 @@ const navSections: NavSection[] = [
 type PageRenderer = (container: HTMLElement) => Promise<void>
 
 const pageRenderers: Record<string, { title: string; render: PageRenderer }> = {
-  dashboard: { title: 'Dashboard', render: renderDashboard },
-  images:    { title: 'Image Hosting', render: renderImageManager },
-  editor:    { title: 'Markdown Editor', render: renderMarkdownEditor },
-  assets:    { title: 'Asset Manager', render: renderAssetManager },
+  dashboard: { title: 'Dashboard',         render: renderDashboard },
+  artworks:  { title: 'Artwork Gallery',   render: renderArtworkManager },
+  embeds:    { title: 'Embedded Media',    render: renderEmbedManager },
+  workproc:  { title: 'Work Process',      render: renderWorkProcessManager },
+  documents: { title: 'Document Pages',    render: renderDocumentManager },
+  images:    { title: 'Image Hosting',     render: renderImageManager },
+  editor:    { title: 'Markdown Editor',   render: renderMarkdownEditor },
+  assets:    { title: 'Asset Manager',     render: renderAssetManager },
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
