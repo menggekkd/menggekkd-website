@@ -336,17 +336,27 @@ textarea.admin-input { resize: vertical; min-height: 60px; line-height: 1.6; }
    ══════════════════════════════════════════════════════════════════════ */
 .admin-toast-container {
   position: fixed; top: 20px; right: 20px; z-index: 300;
-  display: flex; flex-direction: column; gap: 8px;
+  display: flex; flex-direction: column;
 }
 .admin-toast {
   padding: 12px 18px; border-radius: var(--a-radius);
   font-size: 0.84rem; font-weight: 500;
-  background: var(--a-surface); box-shadow: var(--a-shadow);
+  backdrop-filter: var(--a-blur); -webkit-backdrop-filter: var(--a-blur);
   animation: a-slide-up 0.25s ease; max-width: 380px;
+  margin-bottom: 8px;
+  max-height: 200px; overflow: hidden;
+  transition: max-height 0.3s ease, opacity 0.3s ease, margin-bottom 0.3s ease, padding 0.3s ease;
 }
-.admin-toast.success { box-shadow: inset 3px 0 0 var(--a-success), var(--a-shadow); }
-.admin-toast.error   { box-shadow: inset 3px 0 0 var(--a-danger),  var(--a-shadow); }
-.admin-toast.info    { box-shadow: inset 3px 0 0 var(--a-accent),  var(--a-shadow); }
+.admin-toast--exit {
+  max-height: 0 !important;
+  opacity: 0;
+  margin-bottom: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.admin-toast.success { background: rgba(64,144,64,0.13); color: var(--a-success); }
+.admin-toast.error   { background: rgba(170,51,51,0.13); color: var(--a-danger); }
+.admin-toast.info    { background: rgba(38,105,128,0.13); color: var(--a-accent); }
 
 /* ══════════════════════════════════════════════════════════════════════
    Toolbar
