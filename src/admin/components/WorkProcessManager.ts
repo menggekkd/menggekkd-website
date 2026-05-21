@@ -13,7 +13,7 @@ export async function renderWorkProcessManager(container: HTMLElement): Promise<
   container.innerHTML = `
     <div class="admin-card">
       <div class="admin-card-header">
-        <h3><i class="fa-solid fa-layer-group"></i> Work Process</h3>
+        <h3><i class="fa-solid fa-images"></i> Work Process</h3>
         <div class="admin-toolbar">
           <span style="font-size:0.82rem;color:var(--a-text-2)">${processes.length} processes</span>
           <button class="admin-btn admin-btn-secondary admin-btn-sm" id="wp-export-btn"><i class="fa-solid fa-download"></i> Export</button>
