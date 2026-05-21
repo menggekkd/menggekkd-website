@@ -3,9 +3,28 @@
  * ─────────────────────────────────────────────────────────────────────────────
  * Central registry for skill tags, software tools, and platform links.
  * Moved from about.ts to serve as a single source of truth.
+ *
+ * Software icons are explicitly imported so Vite hashes them for production
+ * (including Cloudflare Pages deployment).
  */
 
 import type { LocalizedString } from './i18n.ts'
+
+// ── Explicit software icon imports (Vite hashes these at build time) ─────────
+import icon3dsMax             from '../assets/icons/software/Icon-software_3dsMax.webp'
+import iconAffinity           from '../assets/icons/software/Icon-software_Affinity.webp'
+import iconAfterEffects       from '../assets/icons/software/Icon-software_AfterEffects.webp'
+import iconBlender            from '../assets/icons/software/Icon-software_Blender.webp'
+import iconClipStudioPaint    from '../assets/icons/software/Icon-software_ClipStudioPaint.webp'
+import iconDaVinciResolve     from '../assets/icons/software/Icon-software_DaVinciResolve.webp'
+import iconFigma              from '../assets/icons/software/Icon-software_Figma.webp'
+import iconIllustrator        from '../assets/icons/software/Icon-software_Illustrator.webp'
+import iconPhotoshop          from '../assets/icons/software/Icon-software_Photoshop.webp'
+import iconProcreate          from '../assets/icons/software/Icon-software_Procreate.webp'
+import iconSubstance3DPainter from '../assets/icons/software/Icon-software_Substance3DPainter.webp'
+import iconUnityEngine        from '../assets/icons/software/Icon-software_UnityEngine.webp'
+import iconUnrealEngine       from '../assets/icons/software/Icon-software_UnrealEngine.webp'
+import iconZBrush             from '../assets/icons/software/Icon-software_ZBrush.webp'
 
 // ══════════════════════════════════════════════════════════════════════════════
 // Types
@@ -60,26 +79,26 @@ export const skillTags: Record<'zh' | 'en', TagItem[]> = {
 // ══════════════════════════════════════════════════════════════════════════════
 
 export const software2D: TagItem[] = [
-  { image: '../assets/icons/software/Icon-software_ClipStudioPaint.webp',  label: 'Clip Studio Paint',  href: { en: 'https://www.clipstudio.net/en/', zh: 'https://www.clipstudio.net/sc/' },  category: 'software' },
-  { image: '../assets/icons/software/Icon-software_Procreate.webp',        label: 'Procreate',          href: { en: 'https://procreate.com/',       zh: 'https://procreate.com/cn' },          category: 'software' },
-  { image: '../assets/icons/software/Icon-software_Affinity.webp',         label: 'Affinity',           href: { en: 'https://www.affinity.studio/', zh: 'https://www.canva.cn/affinity' },     category: 'software' },
-  { image: '../assets/icons/software/Icon-software_Photoshop.webp',        label: 'Photoshop',          href: 'https://www.adobe.com/products/photoshop.html',                              category: 'software' },
-  { image: '../assets/icons/software/Icon-software_Illustrator.webp',      label: 'Illustrator',        href: 'https://www.adobe.com/products/illustrator.html',                            category: 'software' },
-  { image: '../assets/icons/software/Icon-software_Figma.webp',            label: 'Figma',              href: 'https://www.figma.com/',                                                     category: 'software' },
+  { image: iconClipStudioPaint,    label: 'Clip Studio Paint',  href: { en: 'https://www.clipstudio.net/en/', zh: 'https://www.clipstudio.net/sc/' },  category: 'software' },
+  { image: iconProcreate,          label: 'Procreate',          href: { en: 'https://procreate.com/',       zh: 'https://procreate.com/cn' },          category: 'software' },
+  { image: iconAffinity,           label: 'Affinity',           href: { en: 'https://www.affinity.studio/', zh: 'https://www.canva.cn/affinity' },     category: 'software' },
+  { image: iconPhotoshop,          label: 'Photoshop',          href: 'https://www.adobe.com/products/photoshop.html',                              category: 'software' },
+  { image: iconIllustrator,        label: 'Illustrator',        href: 'https://www.adobe.com/products/illustrator.html',                            category: 'software' },
+  { image: iconFigma,              label: 'Figma',              href: 'https://www.figma.com/',                                                     category: 'software' },
 ]
 
 export const software3D: TagItem[] = [
-  { image: '../assets/icons/software/Icon-software_Blender.webp',            label: 'Blender',            href: 'https://www.blender.org/',                                                                                 category: 'software' },
-  { image: '../assets/icons/software/Icon-software_ZBrush.webp',             label: 'ZBrush',             href: { en: 'https://www.maxon.net/en/zbrush', zh: 'https://www.maxon.net/zh/zbrush' },                          category: 'software' },
-  { image: '../assets/icons/software/Icon-software_Substance3DPainter.webp', label: 'Substance Painter',  href: 'https://www.adobe.com/products/substance3d/apps/painter.html',                                            category: 'software' },
-  { image: '../assets/icons/software/Icon-software_UnrealEngine.webp',       label: 'Unreal Engine',      href: { en: 'https://www.unrealengine.com/?lang=en', zh: 'https://www.unrealengine.com/?lang=zh-CN' },           category: 'software' },
-  { image: '../assets/icons/software/Icon-software_UnityEngine.webp',        label: 'Unity',              href: { en: 'https://unity.com/',                zh: 'https://unity.com/cn' },                         category: 'software' },
-  { image: '../assets/icons/software/Icon-software_3dsMax.webp',             label: '3ds Max',            href: { en: 'https://www.autodesk.com/products/3ds-max/overview', zh: 'https://www.autodesk.com.cn/products/3ds-max/overview' }, category: 'software' },
+  { image: iconBlender,             label: 'Blender',            href: 'https://www.blender.org/',                                                                                 category: 'software' },
+  { image: iconZBrush,              label: 'ZBrush',             href: { en: 'https://www.maxon.net/en/zbrush', zh: 'https://www.maxon.net/zh/zbrush' },                          category: 'software' },
+  { image: iconSubstance3DPainter,  label: 'Substance Painter',  href: 'https://www.adobe.com/products/substance3d/apps/painter.html',                                            category: 'software' },
+  { image: iconUnrealEngine,        label: 'Unreal Engine',      href: { en: 'https://www.unrealengine.com/?lang=en', zh: 'https://www.unrealengine.com/?lang=zh-CN' },           category: 'software' },
+  { image: iconUnityEngine,         label: 'Unity',              href: { en: 'https://unity.com/',                zh: 'https://unity.com/cn' },                         category: 'software' },
+  { image: icon3dsMax,              label: '3ds Max',            href: { en: 'https://www.autodesk.com/products/3ds-max/overview', zh: 'https://www.autodesk.com.cn/products/3ds-max/overview' }, category: 'software' },
 ]
 
 export const softwareOther: TagItem[] = [
-  { image: '../assets/icons/software/Icon-software_DaVinciResolve.webp', label: 'DaVinci Resolve', href: { en: 'https://www.blackmagicdesign.com/products/davinciresolve', zh: 'https://www.blackmagicdesign.com/cn/products/davinciresolve' }, category: 'software' },
-  { image: '../assets/icons/software/Icon-software_AfterEffects.webp',   label: 'After Effects',   href: 'https://www.adobe.com/products/aftereffects.html',                                                                        category: 'software' },
+  { image: iconDaVinciResolve,  label: 'DaVinci Resolve', href: { en: 'https://www.blackmagicdesign.com/products/davinciresolve', zh: 'https://www.blackmagicdesign.com/cn/products/davinciresolve' }, category: 'software' },
+  { image: iconAfterEffects,    label: 'After Effects',   href: 'https://www.adobe.com/products/aftereffects.html',                                                                        category: 'software' },
 ]
 
 // ══════════════════════════════════════════════════════════════════════════════

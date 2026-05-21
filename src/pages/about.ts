@@ -115,29 +115,23 @@ function renderPage(): void {
     resolveHref,
   }))
 
-  // Software tags — resolve image paths relative to this file (src/pages/)
-  const resolveSwImage = (path: string) => new URL(path, import.meta.url).href
-
-  const sw2DResolved = software2D.map(item => ({ ...item, image: item.image ? resolveSwImage(item.image) : undefined }))
-  const sw3DResolved = software3D.map(item => ({ ...item, image: item.image ? resolveSwImage(item.image) : undefined }))
-  const swOtherResolved = softwareOther.map(item => ({ ...item, image: item.image ? resolveSwImage(item.image) : undefined }))
-
+  // Software tags — image URLs are already resolved by Vite in skills.ts
   intro.appendChild(createTagGroup({
     label: lang === 'zh' ? '2D 软件' : '2D SOFTWARE',
     modifier: 'software',
-    tags: sw2DResolved,
+    tags: software2D,
     resolveHref,
   }))
   intro.appendChild(createTagGroup({
     label: lang === 'zh' ? '3D 软件' : '3D SOFTWARE',
     modifier: 'software',
-    tags: sw3DResolved,
+    tags: software3D,
     resolveHref,
   }))
   intro.appendChild(createTagGroup({
     label: lang === 'zh' ? '其他工具' : 'OTHER TOOLS',
     modifier: 'software',
-    tags: swOtherResolved,
+    tags: softwareOther,
     resolveHref,
   }))
 
