@@ -13,7 +13,7 @@ export async function renderMarkdownEditor(container: HTMLElement): Promise<void
   container.innerHTML = `
     <div class="admin-card">
       <div class="admin-card-header">
-        <h3><i class="fa-solid fa-pen-to-square"></i> Markdown Editor</h3>
+        <h3><i class="fa-solid fa-file-pen"></i> Markdown Editor</h3>
         <div class="admin-toolbar">
           <select id="md-select" class="admin-input" style="width:auto;min-width:180px">
             <option value="">— New Document —</option>
