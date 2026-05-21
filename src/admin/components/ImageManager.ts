@@ -12,7 +12,7 @@ export async function renderImageManager(container: HTMLElement): Promise<void> 
   container.innerHTML = `
     <div class="admin-card">
       <div class="admin-card-header">
-        <h3><i class="fa-solid fa-images"></i> Image Library</h3>
+        <h3><i class="fa-solid fa-file-image"></i> Image Library</h3>
         <div class="admin-toolbar">
           <span style="font-size:0.82rem;color:var(--a-text-2)">${images.length} images</span>
           <button class="admin-btn admin-btn-danger admin-btn-sm" id="img-del-sel" disabled><i class="fa-solid fa-trash"></i> Delete</button>
