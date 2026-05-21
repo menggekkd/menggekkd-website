@@ -1,5 +1,5 @@
 /**
- * AdminLayout — Dashboard shell with sidebar navigation
+ * AdminLayout — Dashboard shell with collapsible Notion-style sidebar
  */
 
 import { logout } from '../utils/api.ts'
@@ -16,14 +16,18 @@ export interface NavItem {
   onClick: () => void
 }
 
+type SidebarState = 'expanded' | 'collapsed' | 'hidden'
+
 export class AdminLayout {
   private sidebarEl!: HTMLElement
   private contentEl!: HTMLElement
   private topbarTitleEl!: HTMLElement
+  private mainEl!: HTMLElement
   private navItems: Map<string, HTMLElement> = new Map()
   private root: HTMLElement
   private sections: NavSection[]
   private onLogout: () => void
+  private sidebarState: SidebarState = 'expanded'
 
   constructor(
     root: HTMLElement,
@@ -71,6 +75,8 @@ export class AdminLayout {
         btn.addEventListener('click', () => {
           this.setActive(item.id)
           item.onClick()
+          // On mobile, close sidebar after navigation
+          if (window.innerWidth < 768) this.setSidebarState('hidden')
         })
         nav.appendChild(btn)
         this.navItems.set(item.id, btn)
@@ -79,15 +85,29 @@ export class AdminLayout {
 
     this.sidebarEl.appendChild(nav)
 
+    // Mobile close button (hidden on desktop, shown on mobile)
+    const mobileClose = document.createElement('button')
+    mobileClose.className = 'admin-sidebar-mobile-close'
+    mobileClose.innerHTML = '<i class="fa-solid fa-xmark"></i>'
+    mobileClose.addEventListener('click', () => this.closeMobileSidebar())
+    this.sidebarEl.appendChild(mobileClose)
+
+    // Collapse toggle (between nav and footer)
+    const collapseBtn = document.createElement('button')
+    collapseBtn.className = 'admin-sidebar-collapse'
+    collapseBtn.innerHTML = '<i class="fa-solid fa-angles-left"></i><span class="admin-sidebar-collapse-label">Collapse</span>'
+    collapseBtn.addEventListener('click', () => this.toggleCollapse())
+    this.sidebarEl.appendChild(collapseBtn)
+
     // Footer
     const footer = document.createElement('div')
     footer.className = 'admin-sidebar-footer'
     footer.innerHTML = `
-      <button onclick="window.open('/','_blank')"><i class="fa-solid fa-arrow-up-right-from-square"></i> View Site</button>
+      <button onclick="window.open('/','_blank')"><i class="fa-solid fa-arrow-up-right-from-square"></i><span> View Site</span></button>
     `
     const logoutBtn = document.createElement('button')
     logoutBtn.className = 'logout-btn'
-    logoutBtn.innerHTML = '<i class="fa-solid fa-right-from-bracket"></i> Sign Out'
+    logoutBtn.innerHTML = '<i class="fa-solid fa-right-from-bracket"></i><span> Sign Out</span>'
     logoutBtn.addEventListener('click', () => {
       logout()
       this.onLogout()
@@ -96,13 +116,26 @@ export class AdminLayout {
     this.sidebarEl.appendChild(footer)
 
     // ── Main ────────────────────────────────────────────────────────────
-    const main = document.createElement('main')
-    main.className = 'admin-main'
+    this.mainEl = document.createElement('main')
+    this.mainEl.className = 'admin-main'
 
     const topbar = document.createElement('div')
     topbar.className = 'admin-topbar'
+
+    // Mobile hamburger toggle (hidden on desktop via CSS)
+    const mobileToggle = document.createElement('button')
+    mobileToggle.className = 'admin-topbar-mobile-toggle'
+    mobileToggle.innerHTML = '<i class="fa-solid fa-bars"></i>'
+    mobileToggle.setAttribute('aria-label', 'Menu')
+    mobileToggle.addEventListener('click', () => this.toggleMobileSidebar())
+    topbar.appendChild(mobileToggle)
+
     this.topbarTitleEl = document.createElement('h2')
     topbar.appendChild(this.topbarTitleEl)
+
+    const spacer = document.createElement('div')
+    spacer.className = 'admin-topbar-spacer'
+    topbar.appendChild(spacer)
 
     const topbarActions = document.createElement('div')
     topbarActions.className = 'admin-topbar-actions'
@@ -112,9 +145,67 @@ export class AdminLayout {
     contentArea.className = 'admin-content'
     this.contentEl = contentArea
 
-    main.append(topbar, contentArea)
-    layout.append(this.sidebarEl, main)
+    this.mainEl.append(topbar, contentArea)
+
+    // Close mobile sidebar when clicking main content
+    this.mainEl.addEventListener('click', (e) => {
+      if (window.innerWidth < 768 && this.sidebarEl.classList.contains('admin-sidebar--mobile-open')) {
+        const target = e.target as HTMLElement
+        if (!target.closest('.admin-sidebar') && !target.closest('.admin-topbar-mobile-toggle')) {
+          this.closeMobileSidebar()
+        }
+      }
+    })
+
+    layout.append(this.sidebarEl, this.mainEl)
     this.root.appendChild(layout)
+  }
+
+  /** Toggle between expanded and collapsed */
+  private toggleCollapse(): void {
+    const next: SidebarState = this.sidebarState === 'collapsed' ? 'expanded' : 'collapsed'
+    this.setSidebarState(next)
+  }
+
+  /** Toggle mobile sidebar overlay */
+  private toggleMobileSidebar(): void {
+    const isOpen = this.sidebarEl.classList.contains('admin-sidebar--mobile-open')
+    if (isOpen) {
+      this.closeMobileSidebar()
+    } else {
+      this.sidebarEl.classList.remove('admin-sidebar--collapsed')
+      this.sidebarEl.classList.add('admin-sidebar--mobile-open')
+    }
+  }
+
+  /** Close mobile sidebar */
+  private closeMobileSidebar(): void {
+    this.sidebarEl.classList.remove('admin-sidebar--mobile-open')
+  }
+
+  setSidebarState(state: SidebarState): void {
+    this.sidebarState = state
+
+    this.sidebarEl.classList.remove('admin-sidebar--collapsed', 'admin-sidebar--mobile-open')
+    this.mainEl.classList.remove('admin-main--full', 'admin-main--collapsed')
+
+    if (state === 'collapsed') {
+      this.sidebarEl.classList.add('admin-sidebar--collapsed')
+      this.mainEl.classList.add('admin-main--collapsed')
+    } else if (state === 'hidden') {
+      this.mainEl.classList.add('admin-main--full')
+      // On mobile, sidebar slides out
+      if (window.innerWidth < 768) {
+        this.sidebarEl.classList.remove('admin-sidebar--mobile-open')
+        this.sidebarEl.classList.add('admin-sidebar--collapsed')
+      }
+    } else {
+      // expanded — on mobile, show sidebar as overlay
+      if (window.innerWidth < 768) {
+        this.sidebarEl.classList.add('admin-sidebar--mobile-open')
+        this.mainEl.classList.add('admin-main--full')
+      }
+    }
   }
 
   setActive(id: string): void {
