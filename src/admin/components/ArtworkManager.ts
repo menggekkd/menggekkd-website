@@ -14,7 +14,7 @@ export async function renderArtworkManager(container: HTMLElement): Promise<void
   container.innerHTML = `
     <div class="admin-card">
       <div class="admin-card-header">
-        <h3><i class="fa-solid fa-palette"></i> Artwork Gallery</h3>
+        <h3><i class="fa-solid fa-paintbrush"></i> Artwork Gallery</h3>
         <div class="admin-toolbar">
           <span style="font-size:0.82rem;color:var(--a-text-2)">${artworks.length} artworks</span>
           <button class="admin-btn admin-btn-secondary admin-btn-sm" id="aw-export-btn">
