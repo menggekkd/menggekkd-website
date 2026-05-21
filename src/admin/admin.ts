@@ -1,0 +1,102 @@
+/**
+ * Admin Panel — Main Entry Point
+ * ─────────────────────────────────────────────────────────────────────────────
+ * Single-page admin dashboard with modular page rendering.
+ * Not indexed, only accessible via /admin direct URL.
+ */
+
+import './styles/admin.css'
+import { isAuthenticated } from './utils/api.ts'
+import { renderLoginPage } from './components/AdminAuth.ts'
+import { AdminLayout } from './components/AdminLayout.ts'
+import type { NavSection } from './components/AdminLayout.ts'
+import { renderDashboard } from './components/AdminDashboard.ts'
+import { renderImageManager } from './components/ImageManager.ts'
+import { renderMarkdownEditor } from './components/MarkdownEditor.ts'
+import { renderAssetManager } from './components/AssetManager.ts'
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Navigation Configuration
+// ══════════════════════════════════════════════════════════════════════════════
+
+const navSections: NavSection[] = [
+  {
+    heading: 'Overview',
+    items: [
+      { id: 'dashboard', label: 'Dashboard', icon: 'fa-solid fa-gauge-high', onClick: () => {} },
+    ],
+  },
+  {
+    heading: 'Content',
+    items: [
+      { id: 'images',   label: 'Image Hosting', icon: 'fa-solid fa-images',       onClick: () => {} },
+      { id: 'editor',   label: 'Markdown Editor', icon: 'fa-solid fa-pen-to-square', onClick: () => {} },
+    ],
+  },
+  {
+    heading: 'Management',
+    items: [
+      { id: 'assets',   label: 'Asset Manager', icon: 'fa-solid fa-folder-tree',  onClick: () => {} },
+    ],
+  },
+]
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Page Renderers Map
+// ══════════════════════════════════════════════════════════════════════════════
+
+type PageRenderer = (container: HTMLElement) => Promise<void>
+
+const pageRenderers: Record<string, { title: string; render: PageRenderer }> = {
+  dashboard: { title: 'Dashboard', render: renderDashboard },
+  images:    { title: 'Image Hosting', render: renderImageManager },
+  editor:    { title: 'Markdown Editor', render: renderMarkdownEditor },
+  assets:    { title: 'Asset Manager', render: renderAssetManager },
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// App Bootstrap
+// ══════════════════════════════════════════════════════════════════════════════
+
+function bootstrap(): void {
+  const root = document.getElementById('admin-root')!
+  if (!root) return
+
+  if (!isAuthenticated()) {
+    renderLoginPage(root, {
+      onLoginSuccess: () => bootstrap(),
+    })
+    return
+  }
+
+  // Wire up nav onClick handlers to render pages
+  navSections.forEach(section => {
+    section.items.forEach(item => {
+      const page = pageRenderers[item.id]
+      if (!page) return
+
+      item.onClick = () => {
+        layout.setTitle(page.title)
+        const content = layout.getContentArea()
+        content.innerHTML = '<div class="admin-loading-overlay"><span class="admin-spinner"></span></div>'
+        page.render(content)
+      }
+    })
+  })
+
+  const layout = new AdminLayout(root, navSections, () => {
+    // On logout, re-render login page
+    bootstrap()
+  })
+
+  // Render dashboard by default
+  layout.setActive('dashboard')
+  layout.setTitle('Dashboard')
+  renderDashboard(layout.getContentArea())
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Start
+// ══════════════════════════════════════════════════════════════════════════════
+
+bootstrap()

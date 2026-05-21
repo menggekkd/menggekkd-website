@@ -11,7 +11,8 @@ export default defineConfig({
         '/redirect',
         '/document',
         '/age-gate',
-        '/privacy-policy'
+        '/privacy-policy',
+        '/admin'
       ],
       dynamicRoutes: [
         '/',
@@ -32,6 +33,7 @@ export default defineConfig({
         document:  resolve(__dirname, 'document.html'),
         about:     resolve(__dirname, 'about.html'),
         contact:   resolve(__dirname, 'contact.html'),
+        admin:     resolve(__dirname, 'admin.html'),
         '404':     resolve(__dirname, '404.html'),
         redirect:  resolve(__dirname, 'redirect.html'),
         'age-gate': resolve(__dirname, 'age-gate.html'),
