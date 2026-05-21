@@ -34,9 +34,9 @@ const navSections: NavSection[] = [
   {
     heading: 'Website Content',
     items: [
-      { id: 'artworks',  label: 'Artwork Gallery', icon: 'fa-solid fa-palette',        onClick: () => {} },
+      { id: 'artworks',  label: 'Artwork Gallery', icon: 'fa-solid fa-paintbrush',        onClick: () => {} },
       { id: 'embeds',    label: 'Embedded Media',  icon: 'fa-solid fa-code',           onClick: () => {} },
-      { id: 'workproc',  label: 'Work Process',    icon: 'fa-solid fa-layer-group',    onClick: () => {} },
+      { id: 'workproc',  label: 'Work Process',    icon: 'fa-solid fa-images',    onClick: () => {} },
     ],
   },
   {
@@ -48,9 +48,9 @@ const navSections: NavSection[] = [
   {
     heading: 'Tools',
     items: [
-      { id: 'images',    label: 'Image Hosting',   icon: 'fa-solid fa-images',         onClick: () => {} },
-      { id: 'editor',    label: 'Markdown Editor', icon: 'fa-solid fa-pen-to-square',  onClick: () => {} },
-      { id: 'assets',    label: 'Asset Manager',   icon: 'fa-solid fa-folder-tree',    onClick: () => {} },
+      { id: 'images',    label: 'Image Hosting',   icon: 'fa-solid fa-file-image',         onClick: () => {} },
+      { id: 'editor',    label: 'Markdown Editor', icon: 'fa-solid fa-file-pen',  onClick: () => {} },
+      { id: 'assets',    label: 'Asset Manager',   icon: 'fa-solid fa-store',    onClick: () => {} },
     ],
   },
 ]
