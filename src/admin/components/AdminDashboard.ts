@@ -16,7 +16,7 @@ export async function renderDashboard(container: HTMLElement): Promise<void> {
       <div class="admin-card-header"><h3>Quick Actions</h3></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="admin-btn admin-btn-primary" onclick="document.querySelector('[data-nav=images]')?.click()"><i class="fa-solid fa-upload"></i> Upload Images</button>
-        <button class="admin-btn admin-btn-secondary" onclick="document.querySelector('[data-nav=artworks]')?.click()"><i class="fa-solid fa-palette"></i> Artwork Gallery</button>
+        <button class="admin-btn admin-btn-secondary" onclick="document.querySelector('[data-nav=artworks]')?.click()"><i class="fa-solid fa-paintbrush"></i> Artwork Gallery</button>
         <button class="admin-btn admin-btn-secondary" onclick="document.querySelector('[data-nav=documents]')?.click()"><i class="fa-solid fa-file-circle-plus"></i> New Document</button>
         <button class="admin-btn admin-btn-secondary" onclick="document.querySelector('[data-nav=embeds]')?.click()"><i class="fa-solid fa-code"></i> Embeds</button>
       </div>
