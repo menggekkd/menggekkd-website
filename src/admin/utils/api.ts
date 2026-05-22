@@ -140,44 +140,21 @@ export class ApiError extends Error {
 // ══════════════════════════════════════════════════════════════════════════════
 
 export async function login(password: string): Promise<string> {
-  // In production, this goes to Worker for JWT issuance.
-  // For now, use client-side hash verification as fallback.
   const res = await fetch(`${API_BASE}/api/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ password }),
-  }).catch(() => null)
+  })
 
-  if (res?.ok) {
+  if (res.ok) {
     const { token } = await res.json()
     setToken(token)
     return token
   }
 
-  // Fallback: client-side verification (no Worker available)
-  return clientSideLogin(password)
-}
-
-/** Client-side fallback authentication */
-async function clientSideLogin(password: string): Promise<string> {
-  // SHA-256 hash of the admin password (set during initial setup)
-  // Default: 'admin123' — CHANGE THIS in production!
-  const EXPECTED_HASH = 'df301c923068e5dfdce2c7394ebd60f0799ca0ab3bdff8b2391cc764006ef5c3'
-
-  const encoder = new TextEncoder()
-  const data = encoder.encode(password)
-  const hashBuffer = await crypto.subtle.digest('SHA-256', data)
-  const hashArray = Array.from(new Uint8Array(hashBuffer))
-  const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('')
-
-  if (hashHex !== EXPECTED_HASH) {
-    throw new ApiError(401, 'Invalid password')
-  }
-
-  // Generate a simple session token
-  const token = 'admin_' + crypto.randomUUID()
-  setToken(token)
-  return token
+  const errText = await res.text().catch(() => 'Network error')
+  console.error('[API] Login failed:', res.status, errText)
+  throw new ApiError(res.status || 0, `Login failed — check your connection`)
 }
 
 export function logout(): void {
