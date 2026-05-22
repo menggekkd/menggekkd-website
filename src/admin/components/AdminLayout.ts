@@ -24,6 +24,7 @@ export class AdminLayout {
   private topbarTitleEl!: HTMLElement
   private mainEl!: HTMLElement
   private navItems: Map<string, HTMLElement> = new Map()
+  private navCallbacks: Map<string, () => void> = new Map()
   private root: HTMLElement
   private sections: NavSection[]
   private onLogout: () => void
@@ -80,6 +81,7 @@ export class AdminLayout {
         })
         nav.appendChild(btn)
         this.navItems.set(item.id, btn)
+        this.navCallbacks.set(item.id, item.onClick)
       })
     })
 
@@ -220,5 +222,14 @@ export class AdminLayout {
 
   getContentArea(): HTMLElement {
     return this.contentEl
+  }
+
+  /** Programmatically trigger a navigation item by id */
+  navigateTo(id: string): void {
+    const callback = this.navCallbacks.get(id)
+    if (callback) {
+      this.setActive(id)
+      callback()
+    }
   }
 }

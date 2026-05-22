@@ -83,6 +83,18 @@ const pageRenderers: Record<string, { title: string; render: PageRenderer }> = {
 // ══════════════════════════════════════════════════════════════════════════════
 // App Bootstrap
 // ══════════════════════════════════════════════════════════════════════════════
+// Exported navigation — used by Dashboard Quick Actions & other components
+// ══════════════════════════════════════════════════════════════════════════════
+
+let adminLayout: AdminLayout | null = null
+
+export function adminNavigate(navId: string): void {
+  adminLayout?.navigateTo(navId)
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Bootstrap
+// ══════════════════════════════════════════════════════════════════════════════
 
 async function bootstrap(): Promise<void> {
   const root = document.getElementById('admin-root')!
@@ -97,6 +109,12 @@ async function bootstrap(): Promise<void> {
     return
   }
 
+  // Create layout first (before wiring nav onClick)
+  adminLayout = new AdminLayout(root, navSections, () => {
+    // On logout, re-render login page
+    bootstrap()
+  })
+
   // Wire up nav onClick handlers to render pages
   navSections.forEach(section => {
     section.items.forEach(item => {
@@ -104,23 +122,18 @@ async function bootstrap(): Promise<void> {
       if (!page) return
 
       item.onClick = () => {
-        layout.setTitle(page.title)
-        const content = layout.getContentArea()
+        adminLayout!.setTitle(page.title)
+        const content = adminLayout!.getContentArea()
         content.innerHTML = '<div class="admin-loading-overlay"><span class="admin-spinner"></span></div>'
         page.render(content)
       }
     })
   })
 
-  const layout = new AdminLayout(root, navSections, () => {
-    // On logout, re-render login page
-    bootstrap()
-  })
-
   // Render dashboard by default
-  layout.setActive('dashboard')
-  layout.setTitle('Dashboard')
-  renderDashboard(layout.getContentArea())
+  adminLayout.setActive('dashboard')
+  adminLayout.setTitle('Dashboard')
+  renderDashboard(adminLayout.getContentArea())
 
   // Auto-apply column resize to all tables
   const observer = new MutationObserver(() => {
@@ -131,7 +144,7 @@ async function bootstrap(): Promise<void> {
       }
     })
   })
-  observer.observe(layout.getContentArea(), { childList: true, subtree: true })
+  observer.observe(adminLayout.getContentArea(), { childList: true, subtree: true })
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
