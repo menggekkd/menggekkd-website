@@ -385,13 +385,36 @@ addRoute('PATCH', '/api/images/:id', async (request, env, params) => {
   const map: Record<string, string> = {
     filename: 'filename', folder: 'folder', size: 'size',
     width: 'width', height: 'height', aspectRatio: 'aspect_ratio',
-    altEn: 'alt_en', altZh: 'alt_zh', descEn: 'desc_en', descZh: 'desc_zh',
+    altEn: 'alt_en', altZh: 'alt_zh',
+    descEn: 'desc_en', descZh: 'desc_zh',
   }
 
   for (const [key, col] of Object.entries(map)) {
     if (key in patch) {
       fields.push(`${col} = ?`)
       values.push(patch[key])
+    }
+  }
+
+  // Handle LocalizedString objects: { alt: { en, zh } } → alt_en / alt_zh
+  if (patch.alt && typeof patch.alt === 'object') {
+    if ('en' in patch.alt) {
+      fields.push('alt_en = ?')
+      values.push(patch.alt.en || '')
+    }
+    if ('zh' in patch.alt) {
+      fields.push('alt_zh = ?')
+      values.push(patch.alt.zh || '')
+    }
+  }
+  if (patch.description && typeof patch.description === 'object') {
+    if ('en' in patch.description) {
+      fields.push('desc_en = ?')
+      values.push(patch.description.en || '')
+    }
+    if ('zh' in patch.description) {
+      fields.push('desc_zh = ?')
+      values.push(patch.description.zh || '')
     }
   }
 
