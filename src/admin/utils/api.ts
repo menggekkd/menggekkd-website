@@ -142,7 +142,7 @@ export class ApiError extends Error {
 export async function login(password: string): Promise<string> {
   // In production, this goes to Worker for JWT issuance.
   // For now, use client-side hash verification as fallback.
-  const res = await fetch(`${API_BASE}/auth/login`, {
+  const res = await fetch(`${API_BASE}/api/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ password }),
