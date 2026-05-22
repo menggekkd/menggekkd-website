@@ -25,12 +25,11 @@
   --a-success:       var(--color-success);
   --a-divider:       var(--color-divider);
 
-  /* ── Glassmorphism (site ◆) ───────────────────────────────────────── */
-  --a-glass:   var(--glass-bg);
-  --a-glass-h: var(--glass-bg-hover);
-  --a-glass-s: var(--glass-bg-strong);
-  --a-blur:    var(--glass-blur);
-  --a-shadow:  var(--glass-shadow);
+  /* ── Solid surfaces (replaces glassmorphism) ─────────────────────── */
+  --a-glass:   rgba(22, 22, 30, 0.92);
+  --a-glass-h: rgba(32, 32, 42, 0.95);
+  --a-glass-s: rgba(40, 40, 52, 0.96);
+  --a-shadow:  0 4px 24px rgba(0, 0, 0, 0.5);
 
   /* ── Radii & transitions (site ◆) ─────────────────────────────────── */
   --a-radius:    var(--radius-md);
@@ -60,7 +59,7 @@
 .admin-login-card {
   width: 100%; max-width: 380px; padding: 44px 40px;
   background: var(--a-glass);
-  backdrop-filter: var(--a-blur); -webkit-backdrop-filter: var(--a-blur);
+  
   border-radius: var(--a-radius-xl);
   box-shadow: var(--a-shadow);
   display: flex; flex-direction: column; gap: 20px;
@@ -96,7 +95,7 @@
 /* ── Sidebar ────────────────────────────────────────────────────────── */
 .admin-sidebar {
   width: var(--a-sidebar);
-  background: var(--a-glass); backdrop-filter: var(--a-blur); -webkit-backdrop-filter: var(--a-blur);
+  background: var(--a-glass); 
   display: flex; flex-direction: column;
   position: fixed; top: 0; left: 0; bottom: 0; z-index: 110; overflow: hidden;
   transition: width var(--a-trans);
@@ -189,7 +188,7 @@
   height: var(--a-topbar);
   display: flex; align-items: center; gap: 12px;
   padding: 0 24px;
-  background: var(--a-glass); backdrop-filter: var(--a-blur); -webkit-backdrop-filter: var(--a-blur);
+  background: var(--a-glass); 
   position: sticky; top: 0; z-index: 115;
 }
 .admin-topbar-mobile-toggle {
@@ -209,7 +208,7 @@
    Cards & Panels
    ══════════════════════════════════════════════════════════════════════ */
 .admin-card {
-  background: var(--a-glass); backdrop-filter: var(--a-blur); -webkit-backdrop-filter: var(--a-blur);
+  background: var(--a-glass); 
   border-radius: var(--a-radius-lg); box-shadow: var(--a-shadow-sm);
   padding: 24px;
 }
@@ -254,7 +253,7 @@
 }
 .admin-input {
   padding: 9px 13px;
-  background: var(--a-glass); backdrop-filter: var(--a-blur); -webkit-backdrop-filter: var(--a-blur);
+  background: var(--a-glass); 
   border: none; border-radius: var(--a-radius);
   color: var(--a-text); font-size: 0.88rem; font-family: inherit;
   outline: none; box-shadow: inset 0 0 0 1px var(--a-divider);
@@ -279,7 +278,7 @@ textarea.admin-input { resize: vertical; min-height: 60px; line-height: 1.6; }
   display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;
 }
 .admin-stat-card {
-  background: var(--a-glass); backdrop-filter: var(--a-blur); -webkit-backdrop-filter: var(--a-blur);
+  background: var(--a-glass); 
   border-radius: var(--a-radius-lg); box-shadow: var(--a-shadow-sm);
   padding: 20px; display: flex; flex-direction: column; gap: 8px;
 }
@@ -329,7 +328,7 @@ textarea.admin-input { resize: vertical; min-height: 60px; line-height: 1.6; }
   width: 200px; flex-shrink: 0;
   background: var(--a-glass); border-radius: var(--a-radius-lg);
   padding: 16px; display: flex; flex-direction: column; gap: 8px;
-  backdrop-filter: var(--a-blur); -webkit-backdrop-filter: var(--a-blur);
+  
 }
 .admin-im-sidebar-header {
   display: flex; align-items: center; justify-content: space-between;
@@ -465,7 +464,7 @@ textarea.admin-input { resize: vertical; min-height: 60px; line-height: 1.6; }
   position: fixed; z-index: 9999; min-width: 180px;
   background: var(--a-elevated); border-radius: var(--a-radius-lg);
   box-shadow: var(--a-shadow); padding: 6px;
-  backdrop-filter: var(--a-blur); -webkit-backdrop-filter: var(--a-blur);
+  
   display: flex; flex-direction: column; gap: 2px;
   animation: ctxFadeIn 120ms ease;
 }
@@ -530,8 +529,7 @@ textarea.admin-input { resize: vertical; min-height: 60px; line-height: 1.6; }
    Modal / Overlay
    ══════════════════════════════════════════════════════════════════════ */
 .admin-modal-overlay {
-  position: fixed; inset: 0; background: var(--a-overlay);
-  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55);
   display: flex; align-items: center; justify-content: center; z-index: 200;
   animation: a-fade-in 0.2s ease;
 }
@@ -566,7 +564,7 @@ textarea.admin-input { resize: vertical; min-height: 60px; line-height: 1.6; }
 .admin-toast {
   padding: 12px 18px; border-radius: var(--a-radius);
   font-size: 0.84rem; font-weight: 500;
-  backdrop-filter: var(--a-blur); -webkit-backdrop-filter: var(--a-blur);
+  
   animation: a-slide-up 0.25s ease; max-width: 380px;
   margin-bottom: 8px;
   max-height: 200px; overflow: hidden;
