@@ -20,21 +20,23 @@ export function renderLoginPage(root: HTMLElement, callbacks: AuthCallbacks): vo
 
   card.innerHTML = `
     <div class="admin-login-header">
-      <i class="fa-solid fa-shield-halved login-icon"></i>
-      <h1>Admin Panel</h1>
-      <p>MengGe_KKD · Internal Use Only</p>
+      <div class="admin-login-brand">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>Admin</span>
+      </div>
+      <p class="admin-login-sub">MengGe_KKD · Internal Use Only</p>
     </div>
     <div class="admin-login-error" id="login-error"></div>
     <form class="admin-login-form" id="login-form">
       <div class="admin-input-group">
-        <label>Password</label>
-        <input type="password" id="login-password" placeholder="Enter admin password" autofocus />
+        <label><i class="fa-solid fa-lock"></i> Password</label>
+        <input class="admin-input" type="password" id="login-password" placeholder="Enter admin password" autofocus />
       </div>
-      <button type="submit" class="admin-login-btn" id="login-btn">
+      <button type="submit" class="admin-btn admin-btn-primary" id="login-btn" style="width:100%;padding:12px 0;font-size:0.95rem;justify-content:center">
         <i class="fa-solid fa-right-to-bracket"></i> Sign In
       </button>
     </form>
-  `
+    <p class="admin-login-hint">Press <kbd>Enter</kbd> to submit</p>`
 
   wrapper.appendChild(card)
   root.appendChild(wrapper)

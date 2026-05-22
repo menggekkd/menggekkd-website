@@ -58,31 +58,35 @@
   background: var(--a-bg);
 }
 .admin-login-card {
-  width: 100%; max-width: 400px; padding: 44px 40px;
+  width: 100%; max-width: 380px; padding: 44px 40px;
   background: var(--a-glass);
   backdrop-filter: var(--a-blur); -webkit-backdrop-filter: var(--a-blur);
   border-radius: var(--a-radius-xl);
   box-shadow: var(--a-shadow);
-  display: flex; flex-direction: column; gap: 24px;
+  display: flex; flex-direction: column; gap: 20px;
 }
-.admin-login-header { text-align: center; display: flex; flex-direction: column; gap: 8px; }
-.admin-login-header .login-icon { font-size: 2.4rem; color: var(--a-accent); }
-.admin-login-header h1 { font-size: 1.35rem; font-weight: 700; }
-.admin-login-header p { font-size: 0.85rem; color: var(--a-text-2); }
+.admin-login-header { text-align: center; display: flex; flex-direction: column; gap: 10px; }
+.admin-login-brand {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  font-size: 1.5rem; font-weight: 800; color: var(--a-text);
+}
+.admin-login-brand i { color: var(--a-accent); font-size: 1.6rem; }
+.admin-login-sub { font-size: 0.82rem; color: var(--a-text-2); margin: 0; }
 .admin-login-error {
-  padding: 10px 16px; background: rgba(170,51,51,0.12); border-radius: var(--a-radius);
-  color: var(--a-danger); font-size: 0.85rem; display: none;
+  padding: 10px 14px; background: rgba(170,51,51,0.12); border-radius: var(--a-radius);
+  color: var(--a-danger); font-size: 0.84rem; display: none; text-align: center;
 }
 .admin-login-error.visible { display: block; }
 .admin-login-form { display: flex; flex-direction: column; gap: 16px; }
-.admin-login-btn {
-  padding: 12px 20px; background: var(--a-accent); color: #fff;
-  border: none; border-radius: var(--a-radius); font-size: 0.95rem;
-  font-weight: 600; cursor: pointer; font-family: inherit;
-  transition: background var(--a-trans);
+.admin-login-hint {
+  text-align: center; font-size: 0.7rem; color: var(--a-text-3);
 }
-.admin-login-btn:hover { background: var(--a-accent-h); }
-.admin-login-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.admin-login-hint kbd {
+  display: inline-block; padding: 1px 6px;
+  background: var(--a-glass); border-radius: 4px;
+  font-family: var(--font-mono, monospace); font-size: 0.68rem;
+  box-shadow: inset 0 0 0 1px var(--a-divider);
+}
 
 /* ══════════════════════════════════════════════════════════════════════
    Layout
