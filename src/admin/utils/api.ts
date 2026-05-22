@@ -345,7 +345,15 @@ function extractImageDimensions(file: File): Promise<{ width: number; height: nu
 export async function fetchImagesFromAPI(): Promise<ImageRecord[]> {
   try {
     const res = await fetch(`${API_BASE}/api/images`)
-    if (res.ok) return res.json()
+    if (res.ok) {
+      const raw = await res.json()
+      // D1 returns flat fields — convert to LocalizedString format
+      return raw.map((r: Record<string, unknown>) => ({
+        ...r,
+        alt: (r.altEn || r.altZh) ? { en: (r.altEn as string) || '', zh: (r.altZh as string) || '' } : undefined,
+        description: (r.descEn || r.descZh) ? { en: (r.descEn as string) || '', zh: (r.descZh as string) || '' } : undefined,
+      })) as ImageRecord[]
+    }
   } catch { /* fall through */ }
   return getLocalImages()
 }

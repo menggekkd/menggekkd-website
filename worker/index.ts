@@ -19,6 +19,7 @@
 interface Env {
   DATA_KV: KVNamespace
   IMAGE_R2: R2Bucket
+  DB: D1Database
   ADMIN_PASSWORD_HASH: string
   JWT_SECRET: string
 }
@@ -239,28 +240,41 @@ addRoute('PUT', '/api/documents', async (request, env, _params) => {
 })
 
 // ══════════════════════════════════════════════════════════════════════════════
-// Image KV keys
+// D1 Image Helpers — replaces KV for image & folder metadata
 // ══════════════════════════════════════════════════════════════════════════════
 
-const KV_IMAGES = 'data:images'
-const KV_FOLDERS = 'data:imageFolders'
-
-// ══════════════════════════════════════════════════════════════════════════════
-// Image record type (duplicated from api.ts to keep Worker self-contained)
-// ══════════════════════════════════════════════════════════════════════════════
-
-interface ImageFolder {
-  id: string
-  name: string
-  parentId: string | null
-  createdAt: string
+function dbImageRow(row: Record<string, unknown>): Record<string, unknown> {
+  return {
+    id: row.id,
+    filename: row.filename,
+    r2Key: row.r2_key,
+    url: `https://api.menggekkd.me/api/images/file/${row.id}`,
+    size: row.size,
+    width: row.width,
+    height: row.height,
+    aspectRatio: row.aspect_ratio,
+    folder: row.folder || undefined,
+    tags: JSON.parse((row.tags as string) || '[]'),
+    altEn: row.alt_en || '',
+    altZh: row.alt_zh || '',
+    descEn: row.desc_en || '',
+    descZh: row.desc_zh || '',
+    uploadedAt: row.uploaded_at,
+    updatedAt: row.updated_at,
+  }
 }
 
-// ── Image Endpoints ──────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+// Image Endpoints (D1 + R2)
+// ══════════════════════════════════════════════════════════════════════════════
 
 addRoute('GET', '/api/images', async (_request, env, _params) => {
-  const data = await kvGetList(env.DATA_KV, KV_IMAGES)
-  return json(data)
+  // Support optional ?folder= query for filtering
+  // For now, list all — client does filtering
+  const { results } = await env.DB.prepare(
+    `SELECT * FROM images ORDER BY uploaded_at DESC`
+  ).all()
+  return json(results.map(dbImageRow))
 })
 
 addRoute('POST', '/api/images/upload', async (request, env, _params) => {
@@ -273,18 +287,14 @@ addRoute('POST', '/api/images/upload', async (request, env, _params) => {
   }
 
   const formData = await request.formData()
-  const folder = (formData.get('folder') as string) || ''
+  const folder = (formData.get('folder') as string) || null
   const files = formData.getAll('files') as File[]
-  // Parse per-file dimensions sent by client (Worker can't run Image())
   let dimensions: Record<string, { width: number; height: number; aspectRatio: number }> = {}
   const dimsRaw = formData.get('dimensions') as string
-  if (dimsRaw) {
-    try { dimensions = JSON.parse(dimsRaw) } catch { /* ignore parse error */ }
-  }
+  if (dimsRaw) { try { dimensions = JSON.parse(dimsRaw) } catch { /* ignore */ } }
 
   if (files.length === 0) return json({ error: 'No files provided' }, 400)
 
-  const existing = await kvGetList<Record<string, unknown>>(env.DATA_KV, KV_IMAGES)
   const newRecords: Record<string, unknown>[] = []
 
   for (const [i, file] of files.entries()) {
@@ -292,43 +302,45 @@ addRoute('POST', '/api/images/upload', async (request, env, _params) => {
     const ext = file.name.includes('.') ? file.name.split('.').pop() || 'webp' : 'webp'
     const r2Key = `images/${id}.${ext}`
     const mime = file.type || 'image/webp'
+    const dims = dimensions[String(i)] || {}
 
     await env.IMAGE_R2.put(r2Key, file.stream(), {
       httpMetadata: { contentType: mime },
     })
 
-    const url = `https://api.menggekkd.me/api/images/file/${id}`
-    const dims = dimensions[String(i)]
+    await env.DB.prepare(
+      `INSERT INTO images (id, filename, r2_key, url, size, width, height, aspect_ratio, folder, uploaded_at)
+       VALUES (?, ?, ?, '', ?, ?, ?, ?, ?, datetime('now'))`
+    ).bind(
+      id, file.name, r2Key,
+      file.size,
+      dims.width || null, dims.height || null, dims.aspectRatio || null,
+      folder,
+    ).run()
 
     newRecords.push({
-      id,
-      filename: file.name,
-      r2Key,
-      url,
+      id, filename: file.name, r2Key,
+      url: `https://api.menggekkd.me/api/images/file/${id}`,
       size: file.size,
-      ...(dims ? { width: dims.width, height: dims.height, aspectRatio: dims.aspectRatio } : {}),
+      ...(dims.width ? { width: dims.width, height: dims.height, aspectRatio: dims.aspectRatio } : {}),
       uploadedAt: new Date().toISOString(),
       folder: folder || undefined,
     })
   }
 
-  const updated = [...existing, ...newRecords]
-  await kvPutList(env.DATA_KV, KV_IMAGES, updated)
-
   return json({ ok: true, images: newRecords, count: newRecords.length })
 })
 
-// ── Image serving (public, no auth) ──────────────────────────────────────
+// ── Image serving (public) ───────────────────────────────────────────────
 
 addRoute('GET', '/api/images/file/:id', async (_request, env, params) => {
-  const images = await kvGetList<Record<string, unknown>>(env.DATA_KV, KV_IMAGES)
-  const img = images.find((r: Record<string, unknown>) => r.id === params.id)
-  if (!img) return json({ error: 'Image not found' }, 404)
+  const row = await env.DB.prepare(
+    `SELECT r2_key, id FROM images WHERE id = ?`
+  ).bind(params.id).first<{ r2_key: string }>()
 
-  const r2Key = img.r2Key as string
-  if (!r2Key) return json({ error: 'Image data missing' }, 500)
+  if (!row) return json({ error: 'Image not found' }, 404)
 
-  const object = await env.IMAGE_R2.get(r2Key)
+  const object = await env.IMAGE_R2.get(row.r2_key)
   if (!object) return json({ error: 'Image file not found' }, 404)
 
   return new Response(object.body, {
@@ -340,28 +352,25 @@ addRoute('GET', '/api/images/file/:id', async (_request, env, params) => {
   })
 })
 
-// ── Delete (R2 + KV) ─────────────────────────────────────────────────────
+// ── Delete ───────────────────────────────────────────────────────────────
 
 addRoute('DELETE', '/api/images/:id', async (request, env, params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
 
-  const id = params.id
-  const existing = await kvGetList<Record<string, unknown>>(env.DATA_KV, KV_IMAGES)
-  const img = existing.find((r: Record<string, unknown>) => r.id === id)
+  const row = await env.DB.prepare(
+    `SELECT r2_key FROM images WHERE id = ?`
+  ).bind(params.id).first<{ r2_key: string }>()
 
-  if (!img) return json({ error: 'Image not found' }, 404)
+  if (!row) return json({ error: 'Image not found' }, 404)
 
-  // Delete from R2
-  const r2Key = img.r2Key as string
-  if (r2Key) await env.IMAGE_R2.delete(r2Key)
-
-  // Remove from KV metadata
-  const filtered = existing.filter((r: Record<string, unknown>) => r.id !== id)
-  await kvPutList(env.DATA_KV, KV_IMAGES, filtered)
+  if (row.r2_key) await env.IMAGE_R2.delete(row.r2_key)
+  await env.DB.prepare(`DELETE FROM images WHERE id = ?`).bind(params.id).run()
 
   return json({ ok: true })
 })
+
+// ── Update metadata ──────────────────────────────────────────────────────
 
 addRoute('PATCH', '/api/images/:id', async (request, env, params) => {
   const authErr = await requireAuth(request, env)
@@ -370,30 +379,71 @@ addRoute('PATCH', '/api/images/:id', async (request, env, params) => {
   const patch = await request.json().catch(() => null)
   if (!patch || typeof patch !== 'object') return json({ error: 'Invalid patch' }, 400)
 
-  const id = params.id
-  const existing = await kvGetList<Record<string, unknown>>(env.DATA_KV, KV_IMAGES)
-  const idx = existing.findIndex((r: Record<string, unknown>) => r.id === id)
+  // Build dynamic SET clause
+  const fields: string[] = []
+  const values: unknown[] = []
+  const map: Record<string, string> = {
+    filename: 'filename', folder: 'folder', size: 'size',
+    width: 'width', height: 'height', aspectRatio: 'aspect_ratio',
+    altEn: 'alt_en', altZh: 'alt_zh', descEn: 'desc_en', descZh: 'desc_zh',
+  }
 
-  if (idx < 0) return json({ error: 'Image not found' }, 404)
+  for (const [key, col] of Object.entries(map)) {
+    if (key in patch) {
+      fields.push(`${col} = ?`)
+      values.push(patch[key])
+    }
+  }
 
-  existing[idx] = { ...existing[idx], ...patch }
-  await kvPutList(env.DATA_KV, KV_IMAGES, existing)
-  return json({ ok: true, image: existing[idx] })
+  if ('tags' in patch) {
+    fields.push('tags = ?')
+    values.push(JSON.stringify(patch.tags || []))
+  }
+
+  if (fields.length === 0) return json({ error: 'No valid fields' }, 400)
+
+  fields.push("updated_at = datetime('now')")
+  values.push(params.id)
+
+  await env.DB.prepare(
+    `UPDATE images SET ${fields.join(', ')} WHERE id = ?`
+  ).bind(...values).run()
+
+  return json({ ok: true })
 })
 
-// ── Image Folders ────────────────────────────────────────────────────────
+// ── Folder Endpoints (D1) ────────────────────────────────────────────────
 
 addRoute('GET', '/api/image-folders', async (_request, env, _params) => {
-  const data = await kvGetList<ImageFolder>(env.DATA_KV, KV_FOLDERS)
-  return json(data)
+  const { results } = await env.DB.prepare(
+    `SELECT id, name, parent_id, created_at FROM folders ORDER BY name`
+  ).all()
+
+  return json(results.map((r: Record<string, unknown>) => ({
+    id: r.id,
+    name: r.name,
+    parentId: r.parent_id,
+    createdAt: r.created_at,
+  })))
 })
 
 addRoute('PUT', '/api/image-folders', async (request, env, _params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
+
   const data = await request.json().catch(() => null)
   if (!Array.isArray(data)) return json({ error: 'Expected array' }, 400)
-  await kvPutList(env.DATA_KV, KV_FOLDERS, data)
+
+  // Full replacement: delete all, re-insert
+  await env.DB.prepare(`DELETE FROM folders`).run()
+
+  for (const folder of data) {
+    if (!folder.id || !folder.name) continue
+    await env.DB.prepare(
+      `INSERT INTO folders (id, name, parent_id, created_at) VALUES (?, ?, ?, ?)`
+    ).bind(folder.id, folder.name, folder.parentId || null, folder.createdAt || new Date().toISOString()).run()
+  }
+
   return json({ ok: true, count: data.length })
 })
 

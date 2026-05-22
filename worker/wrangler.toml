@@ -13,6 +13,12 @@ compatibility_date = "2025-05-22"
 binding = "DATA_KV"
 id = "a23f554b6efb4f15abe338988c2454d9"
 preview_id = "7a5cf4eebec2418f9701ea7f19a27340"
+# ── D1 Database ────────────────────────────────────────────────────────────
+[[d1_databases]]
+binding = "DB"
+database_name = "menggekkd-db"
+database_id = "fd3b19ec-9fcc-4c87-a5b7-0c875d6b22f1"
+
 # ── R2 Bucket ──────────────────────────────────────────────────────────────
 [[r2_buckets]]
 binding = "IMAGE_R2"
