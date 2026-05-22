@@ -5,6 +5,7 @@
 import { workProcesses as builtInWP } from '../../data/work-process.ts'
 import type { IWorkProcess } from '../../data/work-process.ts'
 import type { IProcessLayer } from '../../components/WorkProcessView.ts'
+import { WorkProcessView } from '../../components/WorkProcessView.ts'
 import { getAdminWorkProcesses, saveAdminWorkProcesses, downloadAsJSON } from '../data/bridge.ts'
 import { showToast } from './Toast.ts'
 import { getLang } from '../../data/i18n.ts'
@@ -140,28 +141,34 @@ export async function renderWorkProcessManager(container: HTMLElement): Promise<
       })
     })
 
-    // ── Layers with live preview ────────────────────────────────────────
+    // ── Layers with WorkProcessView preview ──────────────────────────────
     let layers: IProcessLayer[] = [...d.layers]
+    let previewView: WorkProcessView | null = null
     const lc = document.getElementById('wp-layers')!
     const preview = document.getElementById('wp-preview')!
 
     function updatePreview(): void {
+      // Destroy existing preview
+      if (previewView) {
+        previewView = null
+      }
       if (layers.length === 0) {
         preview.innerHTML = '<span style="color:var(--a-text-3);font-size:0.8rem">Add layers to preview</span>'
         return
       }
-      // Build a minimal WorkProcessView preview
+      // Rebuild preview container
       preview.innerHTML = ''
       const wrapper = document.createElement('div')
-      wrapper.style.cssText = 'position:relative;width:100%;aspect-ratio:16/10'
-      for (const layer of layers) {
-        const img = document.createElement('img')
-        img.src = layer.imageUrl
-        img.style.cssText = `position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:${layer.zIndex};opacity:${layer.zIndex===1?'1':'0.35'}`
-        img.onerror = () => { img.style.display = 'none' }
-        wrapper.appendChild(img)
-      }
+      wrapper.style.cssText = 'width:100%;aspect-ratio:16/10;position:relative'
       preview.appendChild(wrapper)
+      try {
+        previewView = new WorkProcessView({
+          container: wrapper,
+          layers: [...layers],
+        })
+      } catch {
+        preview.innerHTML = '<span style="color:var(--a-text-3);font-size:0.8rem">Invalid layers</span>'
+      }
     }
 
     const renderLayers = (): void => {
@@ -175,7 +182,7 @@ export async function renderWorkProcessManager(container: HTMLElement): Promise<
           <button class="admin-btn admin-btn-danger admin-btn-xs wp-rm" title="Remove"><i class="fa-solid fa-xmark"></i></button>
         </div>`).join('')
       document.querySelectorAll('.wp-rm').forEach((b,i)=>b.addEventListener('click',()=>{layers.splice(i,1);renderLayers();updatePreview()}))
-      // Live update on input
+      // Live update on input → rebuild preview
       lc.querySelectorAll('input').forEach(inp => {
         inp.addEventListener('input', () => {
           const allUrls = lc.querySelectorAll('.wp-l-url') as NodeListOf<HTMLInputElement>
