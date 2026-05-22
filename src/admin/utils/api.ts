@@ -286,7 +286,9 @@ export async function uploadImagesToAPI(files: File[], folder?: string): Promise
     })
     if (res.ok) {
       const data = await res.json()
-      return data.images || []
+      const images: ImageRecord[] = data.images || []
+      cacheAddImages(images)
+      return images
     }
   } catch { /* fall through to localStorage */ }
 
@@ -311,7 +313,11 @@ export async function deleteImageViaAPI(id: string): Promise<boolean> {
       method: 'DELETE',
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     })
-    return res.ok
+    if (res.ok) {
+      cacheRemoveImage(id)
+      return true
+    }
+    return false
   } catch { return false }
 }
 
@@ -327,7 +333,11 @@ export async function updateImageViaAPI(id: string, patch: Partial<ImageRecord>)
       },
       body: JSON.stringify(patch),
     })
-    return res.ok
+    if (res.ok) {
+      cacheUpdateImage(id, patch)
+      return true
+    }
+    return false
   } catch { return false }
 }
 
@@ -352,7 +362,11 @@ export async function saveFoldersToAPI(folders: ImageFolder[]): Promise<boolean>
       },
       body: JSON.stringify(folders),
     })
-    return res.ok
+    if (res.ok) {
+      cacheSetFolders(folders)
+      return true
+    }
+    return false
   } catch { return false }
 }
 
@@ -382,6 +396,25 @@ export function getCachedFolders(): ImageFolder[] {
   return _folderCache
 }
 
+/** Update the in-memory cache after mutations (keeps UI in sync without refresh) */
+function cacheAddImages(images: ImageRecord[]): void {
+  if (_imageCache) _imageCache = [...images, ..._imageCache]
+}
+
+function cacheRemoveImage(id: string): void {
+  if (_imageCache) _imageCache = _imageCache.filter(i => i.id !== id)
+}
+
+function cacheUpdateImage(id: string, patch: Partial<ImageRecord>): void {
+  if (!_imageCache) return
+  const idx = _imageCache.findIndex(i => i.id === id)
+  if (idx >= 0) _imageCache[idx] = { ..._imageCache[idx], ...patch }
+}
+
+function cacheSetFolders(folders: ImageFolder[]): void {
+  _folderCache = folders
+}
+
 export function getLocalImages(): ImageRecord[] {
   try { return JSON.parse(localStorage.getItem(LS_IMAGES_KEY) || '[]') } catch { return [] }
 }
@@ -389,11 +422,13 @@ export function getLocalImages(): ImageRecord[] {
 export function addLocalImages(records: ImageRecord[]): void {
   const existing = getLocalImages()
   localStorage.setItem(LS_IMAGES_KEY, JSON.stringify([...records, ...existing]))
+  cacheAddImages(records)
 }
 
 export function removeLocalImage(id: string): void {
   const filtered = getLocalImages().filter(i => i.id !== id)
   localStorage.setItem(LS_IMAGES_KEY, JSON.stringify(filtered))
+  cacheRemoveImage(id)
 }
 
 /** Update metadata for a single image (merges with existing record) */
@@ -403,6 +438,7 @@ export function updateLocalImage(id: string, patch: Partial<ImageRecord>): void 
   if (idx < 0) return
   images[idx] = { ...images[idx], ...patch }
   localStorage.setItem(LS_IMAGES_KEY, JSON.stringify(images))
+  cacheUpdateImage(id, patch)
 }
 
 /** Move images to a folder */
@@ -412,6 +448,8 @@ export function moveImagesToFolder(ids: string[], folder: string): void {
     if (ids.includes(img.id)) img.folder = folder || undefined
   }
   localStorage.setItem(LS_IMAGES_KEY, JSON.stringify(images))
+  // Update cache
+  ids.forEach(id => cacheUpdateImage(id, { folder: folder || undefined }))
 }
 
 // ── Folder management ──────────────────────────────────────────────────────
@@ -426,6 +464,7 @@ export function addLocalFolder(folder: ImageFolder): void {
   const folders = getLocalFolders()
   folders.push(folder)
   localStorage.setItem(LS_FOLDERS_KEY, JSON.stringify(folders))
+  if (_folderCache) _folderCache = [...folders]
 }
 
 export function removeLocalFolder(id: string): void {
@@ -439,6 +478,7 @@ export function removeLocalFolder(id: string): void {
   collect(id)
   const remaining = folders.filter(f => !toRemove.has(f.id))
   localStorage.setItem(LS_FOLDERS_KEY, JSON.stringify(remaining))
+  if (_folderCache) _folderCache = remaining
   // Move images in deleted folders to root
   const images = getLocalImages()
   const folderNames = new Set(folders.filter(f => toRemove.has(f.id)).map(f => f.name))
@@ -450,6 +490,14 @@ export function removeLocalFolder(id: string): void {
     }
   }
   if (changed) localStorage.setItem(LS_IMAGES_KEY, JSON.stringify(images))
+  // Also update cache for affected images
+  if (changed && _imageCache) {
+    for (const img of _imageCache) {
+      if (img.folder && folderNames.has(img.folder)) {
+        img.folder = undefined
+      }
+    }
+  }
 }
 
 /** Build a flat path → folder map for quick lookup */
