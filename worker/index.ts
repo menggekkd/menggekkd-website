@@ -18,6 +18,7 @@
 
 interface Env {
   DATA_KV: KVNamespace
+  IMAGE_R2: R2Bucket
   ADMIN_PASSWORD_HASH: string
   JWT_SECRET: string
 }
@@ -281,18 +282,25 @@ addRoute('POST', '/api/images/upload', async (request, env, _params) => {
   const newRecords: Record<string, unknown>[] = []
 
   for (const file of files) {
-    // Convert to base64 data URL for KV storage
-    const arrayBuffer = await file.arrayBuffer()
-    const bytes = new Uint8Array(arrayBuffer)
-    const base64 = btoa(String.fromCharCode(...bytes))
-    const mime = file.type || 'image/webp'
-    const dataUrl = `data:${mime};base64,${base64}`
-
     const id = crypto.randomUUID()
+    // Keep original extension from filename
+    const ext = file.name.includes('.') ? file.name.split('.').pop() || 'webp' : 'webp'
+    const r2Key = `images/${id}.${ext}`
+    const mime = file.type || 'image/webp'
+
+    // Store in R2
+    await env.IMAGE_R2.put(r2Key, file.stream(), {
+      httpMetadata: { contentType: mime },
+    })
+
+    // Worker URL to serve this image
+    const url = `https://api.menggekkd.me/api/images/file/${id}`
+
     newRecords.push({
       id,
       filename: file.name,
-      url: dataUrl,
+      r2Key,
+      url,
       size: file.size,
       uploadedAt: new Date().toISOString(),
       folder: folder || undefined,
@@ -305,19 +313,48 @@ addRoute('POST', '/api/images/upload', async (request, env, _params) => {
   return json({ ok: true, images: newRecords, count: newRecords.length })
 })
 
+// ── Image serving (public, no auth) ──────────────────────────────────────
+
+addRoute('GET', '/api/images/file/:id', async (_request, env, params) => {
+  const images = await kvGetList<Record<string, unknown>>(env.DATA_KV, KV_IMAGES)
+  const img = images.find((r: Record<string, unknown>) => r.id === params.id)
+  if (!img) return json({ error: 'Image not found' }, 404)
+
+  const r2Key = img.r2Key as string
+  if (!r2Key) return json({ error: 'Image data missing' }, 500)
+
+  const object = await env.IMAGE_R2.get(r2Key)
+  if (!object) return json({ error: 'Image file not found' }, 404)
+
+  return new Response(object.body, {
+    headers: {
+      'Content-Type': object.httpMetadata?.contentType || 'image/webp',
+      'Cache-Control': 'public, max-age=31536000, immutable',
+      'ETag': object.httpEtag || '',
+    },
+  })
+})
+
+// ── Delete (R2 + KV) ─────────────────────────────────────────────────────
+
 addRoute('DELETE', '/api/images/:id', async (request, env, params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
 
   const id = params.id
   const existing = await kvGetList<Record<string, unknown>>(env.DATA_KV, KV_IMAGES)
+  const img = existing.find((r: Record<string, unknown>) => r.id === id)
+
+  if (!img) return json({ error: 'Image not found' }, 404)
+
+  // Delete from R2
+  const r2Key = img.r2Key as string
+  if (r2Key) await env.IMAGE_R2.delete(r2Key)
+
+  // Remove from KV metadata
   const filtered = existing.filter((r: Record<string, unknown>) => r.id !== id)
-
-  if (filtered.length === existing.length) {
-    return json({ error: 'Image not found' }, 404)
-  }
-
   await kvPutList(env.DATA_KV, KV_IMAGES, filtered)
+
   return json({ ok: true })
 })
 
