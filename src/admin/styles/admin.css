@@ -26,9 +26,9 @@
   --a-divider:       var(--color-divider);
 
   /* ── Solid surfaces (replaces glassmorphism) ─────────────────────── */
-  --a-glass:   #151515ff;
-  --a-glass-h: #202020ff;
-  --a-glass-s: #303030ff;
+  --a-glass:   #0f0f0fff;
+  --a-glass-h: #151515ff;
+  --a-glass-s: #181818ff;
   --a-shadow:  0 4px 24px rgba(0, 0, 0, 0.5);
 
   /* ── Radii & transitions (site ◆) ─────────────────────────────────── */
