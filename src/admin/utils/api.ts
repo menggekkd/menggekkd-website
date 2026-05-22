@@ -493,8 +493,12 @@ export function moveImagesToFolder(ids: string[], folder: string): void {
     if (ids.includes(img.id)) img.folder = folder || undefined
   }
   localStorage.setItem(LS_IMAGES_KEY, JSON.stringify(images))
-  // Update cache
-  ids.forEach(id => cacheUpdateImage(id, { folder: folder || undefined }))
+  // Update cache + sync to API
+  const patch = { folder: folder || undefined }
+  ids.forEach(id => {
+    cacheUpdateImage(id, patch)
+    updateImageViaAPI(id, patch) // fire-and-forget
+  })
 }
 
 // ── Folder management ──────────────────────────────────────────────────────
@@ -535,11 +539,15 @@ export function removeLocalFolder(id: string): void {
     }
   }
   if (changed) localStorage.setItem(LS_IMAGES_KEY, JSON.stringify(images))
-  // Also update cache for affected images
-  if (changed && _imageCache) {
-    for (const img of _imageCache) {
-      if (img.folder && folderNames.has(img.folder)) {
-        img.folder = undefined
+  // Also update cache + API for affected images
+  if (changed) {
+    const patch = { folder: undefined as string | undefined }
+    if (_imageCache) {
+      for (const img of _imageCache) {
+        if (img.folder && folderNames.has(img.folder)) {
+          img.folder = undefined
+          updateImageViaAPI(img.id, patch) // fire-and-forget sync
+        }
       }
     }
   }
