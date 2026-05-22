@@ -83,9 +83,11 @@ export async function renderEmbedManager(container: HTMLElement): Promise<void> 
 
     mc.innerHTML = `
       <div class="admin-modal-overlay" id="em-overlay">
-        <div class="admin-modal admin-modal-wide">
+        <div class="admin-modal admin-modal-wide" style="max-width:960px">
           <div class="admin-modal-header"><h3>${existing?(lang==='zh'?'编辑嵌入':'Edit Embed'):(lang==='zh'?'新建嵌入':'New Embed')}</h3><button class="admin-modal-close" id="em-close"><i class="fa-solid fa-xmark"></i></button></div>
-          <div class="admin-modal-body">
+          <div class="admin-modal-body" style="display:flex;gap:20px">
+            <!-- Left: form -->
+            <div style="flex:1;min-width:0">
             <!-- Language tabs -->
             <div style="display:flex;gap:4px;margin-bottom:8px">
               <button class="admin-btn admin-btn-sm admin-btn-secondary em-lang-tab active" data-lang="en">EN</button>
@@ -112,6 +114,14 @@ export async function renderEmbedManager(container: HTMLElement): Promise<void> 
               <div class="admin-input-group"><label>Width</label><input type="number" class="admin-input" id="em-w" value="${w}" /></div>
               <div class="admin-input-group"><label>Height</label><input type="number" class="admin-input" id="em-h" value="${h}" /></div>
               <div class="admin-input-group"><label>Aspect Ratio <span style="font-size:0.7rem;color:var(--a-text-3)" id="em-ar-display">${d.aspectRatio.toFixed(2)}</span></label><input type="hidden" id="em-ratio" value="${d.aspectRatio}" /></div>
+            </div>
+            </div>
+            <!-- Right: preview -->
+            <div style="flex:0 0 300px;display:flex;flex-direction:column;gap:12px">
+              <div style="font-size:0.72rem;font-weight:700;color:var(--a-text-3);text-transform:uppercase;letter-spacing:0.06em">Preview</div>
+              <div id="em-preview" style="flex:1;border-radius:var(--a-radius);overflow:hidden;background:var(--a-glass);min-height:200px;display:flex;align-items:center;justify-content:center">
+                ${d.iframeUrl ? `<iframe src="${d.iframeUrl}" style="width:100%;height:100%;border:none" allowfullscreen loading="lazy"></iframe>` : '<span style="color:var(--a-text-3);font-size:0.8rem">Enter iframe URL to preview</span>'}
+              </div>
             </div>
           </div>
           <div class="admin-modal-actions">
@@ -177,6 +187,15 @@ export async function renderEmbedManager(container: HTMLElement): Promise<void> 
     iframeEl.addEventListener('input', updateExternal)
     // Initial auto-generate on edit
     if (!existing?.externalUrl) updateExternal()
+
+    // ── Live preview update ──
+    const previewEl = document.getElementById('em-preview')!
+    iframeEl.addEventListener('input', () => {
+      const v = iframeEl.value.trim()
+      previewEl.innerHTML = v
+        ? `<iframe src="${v}" style="width:100%;height:100%;border:none" allowfullscreen loading="lazy"></iframe>`
+        : '<span style="color:var(--a-text-3);font-size:0.8rem">Enter iframe URL to preview</span>'
+    })
 
     // ── Close / Save ───────────────────────────────────────────────────
     const close = () => { mc.innerHTML = '' }

@@ -108,12 +108,14 @@ export async function renderArtworkManager(container: HTMLElement): Promise<void
 
     mc.innerHTML = `
       <div class="admin-modal-overlay" id="aw-modal-overlay">
-        <div class="admin-modal admin-modal-wide">
+        <div class="admin-modal admin-modal-wide" style="max-width:960px">
           <div class="admin-modal-header">
             <h3>${existing ? (lang==='zh'?'编辑作品':'Edit Artwork') : (lang==='zh'?'新建作品':'New Artwork')}</h3>
             <button class="admin-modal-close" id="aw-modal-close"><i class="fa-solid fa-xmark"></i></button>
           </div>
-          <div class="admin-modal-body">
+          <div class="admin-modal-body" style="display:flex;gap:20px">
+            <!-- Left: form -->
+            <div style="flex:1;min-width:0">
             <!-- Language tabs -->
             <div style="display:flex;gap:4px;margin-bottom:8px">
               <button class="admin-btn admin-btn-sm admin-btn-secondary aw-lang-tab active" data-lang="en">EN</button>
@@ -191,6 +193,14 @@ export async function renderArtworkManager(container: HTMLElement): Promise<void
               <div class="admin-table-check${d.featured ? ' checked' : ''}" id="aw-feat"><i class="fa-solid fa-circle-check"></i></div>
               <label style="cursor:pointer">${lang==='zh'?'在首页轮播展示':'Featured in Carousel'}</label>
             </div>
+            </div>
+            <!-- Right: preview -->
+            <div style="flex:0 0 260px;display:flex;flex-direction:column;gap:12px">
+              <div style="font-size:0.72rem;font-weight:700;color:var(--a-text-3);text-transform:uppercase;letter-spacing:0.06em">Preview</div>
+              <div id="aw-preview" style="flex:1;border-radius:var(--a-radius);overflow:hidden;background:var(--a-glass);min-height:200px;display:flex;align-items:center;justify-content:center">
+                ${d.url ? `<img src="${d.url}" style="max-width:100%;max-height:100%;object-fit:contain" onerror="this.parentElement.innerHTML='<span style=color:var(--a-text-3);font-size:0.8rem>Image not found</span>'" />` : '<span style="color:var(--a-text-3);font-size:0.8rem">Enter image URL to preview</span>'}
+              </div>
+            </div>
           </div>
           <div class="admin-modal-actions">
             <button class="admin-btn admin-btn-secondary" id="aw-modal-cancel">${lang==='zh'?'取消':'Cancel'}</button>
@@ -246,6 +256,16 @@ export async function renderArtworkManager(container: HTMLElement): Promise<void
           row.remove()
         }
       })
+    })
+
+    // ── Live preview update on URL change ──
+    const urlInput = document.getElementById('aw-url') as HTMLInputElement
+    const previewEl = document.getElementById('aw-preview')!
+    urlInput?.addEventListener('input', () => {
+      const v = urlInput.value.trim()
+      previewEl.innerHTML = v
+        ? `<img src="${v}" style="max-width:100%;max-height:100%;object-fit:contain" onerror="this.parentElement.innerHTML='<span style=color:var(--a-text-3);font-size:0.8rem>Image not found</span>'" />`
+        : '<span style="color:var(--a-text-3);font-size:0.8rem">Enter image URL to preview</span>'
     })
 
     const close = () => { mc.innerHTML = '' }
