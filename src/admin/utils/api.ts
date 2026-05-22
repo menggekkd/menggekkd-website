@@ -460,6 +460,17 @@ let _folderCache: ImageFolder[] | null = null
 export async function initImageStore(): Promise<void> {
   _imageCache = await fetchImagesFromAPI()
   _folderCache = await fetchFoldersFromAPI()
+  // Migrate old localStorage: folder string → folders array
+  const old = getLocalImages()
+  if (old.length > 0 && old.some(i => (i as any).folder && !(i.folders?.length))) {
+    for (const img of old) {
+      if ((img as any).folder && !(img.folders?.length)) {
+        img.folders = [(img as any).folder as string]
+        delete (img as any).folder
+      }
+    }
+    localStorage.setItem('admin_local_images', JSON.stringify(old))
+  }
 }
 
 /** Sync read from cache */

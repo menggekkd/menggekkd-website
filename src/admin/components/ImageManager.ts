@@ -285,14 +285,21 @@ function showFolderContextMenu(x: number, y: number, folderId: string): void {
       renderFolders()
       showToast(`"${name.trim()}" created`, 'success')
     }},
-    { label: 'Rename', icon: 'fa-pen-to-square', action: () => {
+    { label: 'Rename', icon: 'fa-pen-to-square', action: async () => {
       const newName = prompt(`Rename "${folder.name}" to:`, folder.name)
       if (!newName?.trim() || newName.trim() === folder.name) return
       const trimmed = newName.trim()
-      renameFolderViaAPI(folderId, { name: trimmed })
-      // Update local cache
+      const oldName = folder.name
+      await renameFolderViaAPI(folderId, { name: trimmed })
       folder.name = trimmed
-      if (currentFolder === folder.name) currentFolder = trimmed
+      if (currentFolder === oldName) currentFolder = trimmed
+      // Update image cache — replace old folder name with new
+      const images = getCachedImages()
+      for (const img of images) {
+        const flds = img.folders || []
+        const idx = flds.indexOf(oldName)
+        if (idx >= 0) { flds[idx] = trimmed; img.folders = [...flds] }
+      }
       saveFoldersToAPI(folders)
       renderFolders(); renderGrid()
       showToast(`Renamed to "${trimmed}"`, 'success')
@@ -406,6 +413,7 @@ function renderListView(container: HTMLElement, imgs: ImageRecord[]): void {
           <th>Dimensions</th>
           <th>Size</th>
           <th>Date</th>
+          <th>Folders</th>
         </tr></thead>
         <tbody>${imgs.map(img => `
           <tr class="${selectedIds.has(img.id) ? 'selected' : ''}" data-id="${img.id}">
@@ -603,21 +611,21 @@ function batchMove(): void {
 function batchRemoveFolder(): void {
   if (selectedIds.size === 0) return
   const folders = getCachedFolders()
-  const options = folders.map(f => ({ name: f.name, value: f.name }))
+  if (folders.length === 0) { showToast('No folders exist', 'error'); return }
   const menu = createContextMenu()
   const btn = document.getElementById('im-batch-rmfolder')!
   const rect = btn.getBoundingClientRect()
-  const items: MenuItem[] = options.map(o => ({
+  const count = selectedIds.size
+  const items: MenuItem[] = folders.map(o => ({
     label: o.name,
     icon: 'fa-folder-minus',
     action: async () => {
       for (const id of selectedIds) {
-        await removeImageFromFolder(id, o.value)
-        removeLocalImage(id) // trigger re-sync
+        await removeImageFromFolder(id, o.name)
       }
       selectedIds.clear()
       renderFolders(); renderGrid()
-      showToast(`Removed ${selectedIds.size} image(s) from "${o.name}"`, 'success')
+      showToast(`Removed ${count} image(s) from "${o.name}"`, 'success')
     },
   }))
   menu.show(rect.left, rect.bottom + 4, items)
