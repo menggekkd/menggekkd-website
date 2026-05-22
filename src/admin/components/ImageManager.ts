@@ -188,7 +188,8 @@ function bindUI(): void {
 // ══════════════════════════════════════════════════════════════════════════════
 
 async function uploadFiles(files: FileList): Promise<void> {
-  const zone = document.getElementById('im-zone')!
+  const zone = document.getElementById('im-zone')
+  if (!zone) return
   zone.classList.add('uploading')
 
   const fileArray = Array.from(files).filter(f => f.type.startsWith('image/') && f.size <= 10 * 1024 * 1024)
@@ -210,9 +211,10 @@ async function uploadFiles(files: FileList): Promise<void> {
 // ══════════════════════════════════════════════════════════════════════════════
 
 function renderFolders(): void {
-  const tree = document.getElementById('im-folder-tree')!
-  const folders = getCachedFolders()
-  const images = getCachedImages()
+  const tree = document.getElementById('im-folder-tree')
+  if (!tree) return
+  const folders = getCachedFolders() || []
+  const images = getCachedImages() || []
 
   const counts = new Map<string, number>()
   for (const img of images) {
@@ -272,9 +274,9 @@ function renderFolders(): void {
 // ── Folder Context Menu ────────────────────────────────────────────────
 
 function showFolderContextMenu(x: number, y: number, folderId: string): void {
-  const folder = getCachedFolders().find(f => f.id === folderId)
+  const folders = getCachedFolders() || []
+  const folder = folders.find(f => f.id === folderId)
   if (!folder) return
-  const folders = getCachedFolders()
 
   const items: MenuItem[] = [
     { label: `New sub-folder in "${folder.name}"`, icon: 'fa-folder-plus', action: () => {
@@ -340,8 +342,9 @@ function matchesSearch(img: ImageRecord, q: string): boolean {
 // ══════════════════════════════════════════════════════════════════════════════
 
 function renderGrid(): void {
-  const container = document.getElementById('im-grid-container')!
-  const allImgs = getCachedImages()
+  const container = document.getElementById('im-grid-container')
+  if (!container) return
+  const allImgs = getCachedImages() || []
   const folderImgs = currentFolder
     ? allImgs.filter(i => (i.folders || []).includes(currentFolder))
     : allImgs

@@ -347,10 +347,15 @@ export async function fetchImagesFromAPI(): Promise<ImageRecord[]> {
     const res = await fetch(`${API_BASE}/api/images`)
     if (res.ok) {
       const raw = await res.json()
+      // If API is empty but localStorage has data (offline uploads), keep localStorage
+      if (raw.length === 0) {
+        const ls = getLocalImages()
+        if (ls.length > 0) return ls
+      }
       // D1 returns flat fields — convert to LocalizedString format
       return raw.map((r: Record<string, unknown>) => ({
         ...r,
-        folders: r.folders as string[] || [],
+        folders: (r.folders as string[]) || [],
         alt: (r.altEn || r.altZh) ? { en: (r.altEn as string) || '', zh: (r.altZh as string) || '' } : undefined,
         description: (r.descEn || r.descZh) ? { en: (r.descEn as string) || '', zh: (r.descZh as string) || '' } : undefined,
       })) as ImageRecord[]
@@ -400,7 +405,19 @@ export async function updateImageViaAPI(id: string, patch: Partial<ImageRecord>)
 export async function fetchFoldersFromAPI(): Promise<ImageFolder[]> {
   try {
     const res = await fetch(`${API_BASE}/api/image-folders`)
-    if (res.ok) return res.json()
+    if (res.ok) {
+      const apiData = await res.json()
+      // Merge: if API is empty but localStorage has data, keep localStorage (offline-created folders)
+      if (apiData.length === 0) {
+        const lsData = getLocalFolders()
+        if (lsData.length > 0) {
+          // Re-sync localStorage folders to API
+          saveFoldersToAPI(lsData)
+          return lsData
+        }
+      }
+      return apiData
+    }
   } catch { /* fall through */ }
   return getLocalFolders()
 }
@@ -475,13 +492,17 @@ export async function initImageStore(): Promise<void> {
 
 /** Sync read from cache */
 export function getCachedImages(): ImageRecord[] {
-  if (!_imageCache) return getLocalImages()
-  return _imageCache
+  if (!_imageCache) {
+    _imageCache = getLocalImages()
+  }
+  return _imageCache || []
 }
 
 export function getCachedFolders(): ImageFolder[] {
-  if (!_folderCache) return getLocalFolders()
-  return _folderCache
+  if (!_folderCache) {
+    _folderCache = getLocalFolders()
+  }
+  return _folderCache || []
 }
 
 /** Update the in-memory cache after mutations (keeps UI in sync without refresh) */
