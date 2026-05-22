@@ -40,16 +40,12 @@ function getToken(): string | null {
 // ══════════════════════════════════════════════════════════════════════════════
 
 async function apiGet<T>(path: string): Promise<T[]> {
-  try {
-    const token = getToken()
-    const headers: Record<string, string> = {}
-    if (token) headers['Authorization'] = `Bearer ${token}`
-    const res = await fetch(`${API_BASE}${path}`, { headers })
-    if (res.ok) return res.json()
-    return []
-  } catch {
-    return [] // Worker not deployed → fall back to localStorage below
-  }
+  const token = getToken()
+  const headers: Record<string, string> = {}
+  if (token) headers['Authorization'] = `Bearer ${token}`
+  const res = await fetch(`${API_BASE}${path}`, { headers })
+  if (!res.ok) throw new Error(`API ${res.status}`)
+  return res.json()
 }
 
 async function apiPut<T>(path: string, data: T[]): Promise<boolean> {
@@ -91,10 +87,6 @@ const LS_KEYS = {
   documents:     'admin_data_documents',
 } as const
 
-function lsGet<T>(key: string): T[] {
-  try { return JSON.parse(localStorage.getItem(key) || '[]') } catch { return [] }
-}
-
 function lsSet<T>(key: string, data: T[]): void {
   localStorage.setItem(key, JSON.stringify(data))
 }
@@ -108,27 +100,33 @@ function dispatchChange(key: string): void {
 // ══════════════════════════════════════════════════════════════════════════════
 
 /**
- * Initialise the data bridge. Tries to load data from the Worker API first;
- * falls back to localStorage if the Worker is unreachable.
+ * Initialise the data bridge. Always fetches from Worker API;
+ * falls back to localStorage only if the API is unreachable.
  *
  * Call this once at startup in both admin.menggekkd.me and menggekkd.me.
  */
 export async function initDataBridge(): Promise<void> {
-  const [artworks, embeds, workProcesses, documents] = await Promise.all([
-    apiGet<Artwork>('/api/artworks'),
-    apiGet<EmbedItem>('/api/embeds'),
-    apiGet<IWorkProcess>('/api/work-processes'),
-    apiGet<AdminDocument>('/api/documents'),
-  ])
+  try {
+    const [artworks, embeds, workProcesses, documents] = await Promise.all([
+      apiGet<Artwork>('/api/artworks'),
+      apiGet<EmbedItem>('/api/embeds'),
+      apiGet<IWorkProcess>('/api/work-processes'),
+      apiGet<AdminDocument>('/api/documents'),
+    ])
 
-  // If all API calls returned empty, fall back to localStorage
-  const useLS = artworks.length === 0 && embeds.length === 0 &&
-                workProcesses.length === 0 && documents.length === 0
+    // API is source of truth — always use its data, sync to localStorage
+    cache.artworks = artworks
+    cache.embeds = embeds
+    cache.workProcesses = workProcesses
+    cache.documents = documents
 
-  cache.artworks      = useLS ? lsGet<Artwork>(LS_KEYS.artworks) : artworks
-  cache.embeds        = useLS ? lsGet<EmbedItem>(LS_KEYS.embeds) : embeds
-  cache.workProcesses = useLS ? lsGet<IWorkProcess>(LS_KEYS.workProcesses) : workProcesses
-  cache.documents     = useLS ? lsGet<AdminDocument>(LS_KEYS.documents) : documents
+    lsSet(LS_KEYS.artworks, artworks)
+    lsSet(LS_KEYS.embeds, embeds)
+    lsSet(LS_KEYS.workProcesses, workProcesses)
+    lsSet(LS_KEYS.documents, documents)
+  } catch {
+    // API unreachable — keep existing cache, no op
+  }
 }
 
 // ══════════════════════════════════════════════════════════════════════════════

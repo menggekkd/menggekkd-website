@@ -473,21 +473,30 @@ export async function renameFolderViaAPI(id: string, patch: { name?: string; par
 let _imageCache: ImageRecord[] | null = null
 let _folderCache: ImageFolder[] | null = null
 
-/** Initialise image store from API. Call once at admin startup. */
+/** Initialise image store from API. Always refreshes cache from server. */
 export async function initImageStore(): Promise<void> {
-  _imageCache = await fetchImagesFromAPI()
-  _folderCache = await fetchFoldersFromAPI()
-  // Migrate old localStorage: folder string → folders array
-  const old = getLocalImages()
-  if (old.length > 0 && old.some(i => (i as any).folder && !(i.folders?.length))) {
-    for (const img of old) {
-      if ((img as any).folder && !(img.folders?.length)) {
-        img.folders = [(img as any).folder as string]
-        delete (img as any).folder
-      }
-    }
-    localStorage.setItem('admin_local_images', JSON.stringify(old))
+  try {
+    const [images, folders] = await Promise.all([
+      fetchFromAPI('/api/images'),
+      fetchFromAPI('/api/image-folders'),
+    ])
+    // API is the source of truth — replace both cache and localStorage
+    _imageCache = images as ImageRecord[]
+    _folderCache = folders as ImageFolder[]
+    localStorage.setItem('admin_local_images', JSON.stringify(images))
+    localStorage.setItem('admin_local_folders', JSON.stringify(folders))
+  } catch {
+    // API unreachable — keep existing cache
+    if (!_imageCache) _imageCache = getLocalImages()
+    if (!_folderCache) _folderCache = getLocalFolders()
   }
+}
+
+/** Generic API fetch helper — throws on network error, returns [] on empty */
+async function fetchFromAPI(path: string): Promise<unknown[]> {
+  const res = await fetch(`${API_BASE}${path}`)
+  if (!res.ok) throw new Error(`API ${res.status}`)
+  return res.json()
 }
 
 /** Sync read from cache */
