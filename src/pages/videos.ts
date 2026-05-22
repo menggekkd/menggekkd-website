@@ -21,7 +21,8 @@ setupExternalLinkInterceptor()
 mountHeader()
 mountFooter()
 
-function renderPage(): void {
+async function renderPage(): Promise<void> {
+  await initDataBridge()
   const embeds = getMergedEmbeds(builtInEmbeds)
   const lang = getLang()
   const app = document.getElementById('app')!
