@@ -1,11 +1,13 @@
 /**
  * WorkProcessManager — CRUD for work process comparisons (modal-based)
+ * v2: bilingual tabs, cleaner layers UI, live preview
  */
 import { workProcesses as builtInWP } from '../../data/work-process.ts'
 import type { IWorkProcess } from '../../data/work-process.ts'
 import type { IProcessLayer } from '../../components/WorkProcessView.ts'
 import { getAdminWorkProcesses, saveAdminWorkProcesses, downloadAsJSON } from '../data/bridge.ts'
 import { showToast } from './Toast.ts'
+import { getLang } from '../../data/i18n.ts'
 
 export async function renderWorkProcessManager(container: HTMLElement): Promise<void> {
   const processes = getAdminWorkProcesses().length > 0 ? getAdminWorkProcesses() : builtInWP
@@ -70,25 +72,54 @@ export async function renderWorkProcessManager(container: HTMLElement): Promise<
     const all = getAdminWorkProcesses().length>0?getAdminWorkProcesses():builtInWP
     const existing = editId ? all.find(w=>w.id===editId) : null
     const d = existing || { id:`wp-${Date.now()}`, title:{en:'',zh:''}, description:{en:'',zh:''}, date:new Date().toISOString().slice(0,10), category:'3d' as IWorkProcess['category'], layers:[] as IProcessLayer[] }
-    const tEn=typeof d.title==='string'?d.title:(d.title?.en??''); const tZh=typeof d.title==='string'?d.title:(d.title?.zh??'')
+    const tEn=typeof d.title==='string'?d.title:(d.title?.en??'')
+    const tZh=typeof d.title==='string'?d.title:(d.title?.zh??'')
+    const dEn=typeof d.description==='string'?d.description:(d.description?.en??'')
+    const dZh=typeof d.description==='string'?d.description:(d.description?.zh??'')
+    const lang = getLang()
 
     mc.innerHTML = `
       <div class="admin-modal-overlay" id="wp-overlay">
-        <div class="admin-modal admin-modal-wide">
-          <div class="admin-modal-header"><h3>${existing?'Edit Process':'New Process'}</h3><button class="admin-modal-close" id="wp-close"><i class="fa-solid fa-xmark"></i></button></div>
-          <div class="admin-modal-body">
-            <div class="admin-modal-grid">
-              <div class="admin-input-group"><label>ID</label><input class="admin-input" id="wp-id" value="${d.id}" /></div>
-              <div class="admin-input-group"><label>Category</label><input class="admin-input" id="wp-cat" value="${d.category}" /></div>
-              <div class="admin-input-group"><label>Title (EN)</label><input class="admin-input" id="wp-tEn" value="${esc(tEn)}" /></div>
-              <div class="admin-input-group"><label>Title (ZH)</label><input class="admin-input" id="wp-tZh" value="${esc(tZh)}" /></div>
-              <div class="admin-input-group"><label>Date</label><input type="date" class="admin-input" id="wp-date" value="${d.date}" /></div>
+        <div class="admin-modal" style="max-width:900px">
+          <div class="admin-modal-header"><h3>${existing?(lang==='zh'?'编辑过程':'Edit Process'):(lang==='zh'?'新建过程':'New Process')}</h3><button class="admin-modal-close" id="wp-close"><i class="fa-solid fa-xmark"></i></button></div>
+          <div class="admin-modal-body" style="display:flex;gap:20px">
+            <!-- Left: form -->
+            <div style="flex:1;min-width:0">
+              <!-- Language tabs -->
+              <div style="display:flex;gap:4px;margin-bottom:8px">
+                <button class="admin-btn admin-btn-sm admin-btn-secondary wp-lang-tab active" data-lang="en">EN</button>
+                <button class="admin-btn admin-btn-sm admin-btn-secondary wp-lang-tab" data-lang="zh">中文</button>
+              </div>
+              <!-- EN panel -->
+              <div class="wp-lang-panel" data-lang="en">
+                <div class="admin-input-group"><label>Title (EN)</label><input class="admin-input" id="wp-tEn" value="${esc(tEn)}" /></div>
+                <div class="admin-input-group"><label>Description (EN)</label><textarea class="admin-input" id="wp-dEn" rows="2">${esc(dEn)}</textarea></div>
+              </div>
+              <!-- ZH panel -->
+              <div class="wp-lang-panel" data-lang="zh" style="display:none">
+                <div class="admin-input-group"><label>标题 (中文)</label><input class="admin-input" id="wp-tZh" value="${esc(tZh)}" /></div>
+                <div class="admin-input-group"><label>描述 (中文)</label><textarea class="admin-input" id="wp-dZh" rows="2">${esc(dZh)}</textarea></div>
+              </div>
+              <!-- Shared -->
+              <div style="display:flex;gap:8px">
+                <div class="admin-input-group" style="flex:1"><label>ID</label><input class="admin-input" id="wp-id" value="${d.id}" /></div>
+                <div class="admin-input-group" style="flex:1"><label>Category</label><input class="admin-input" id="wp-cat" value="${d.category}" /></div>
+                <div class="admin-input-group" style="flex:1"><label>Date</label><input type="date" class="admin-input" id="wp-date" value="${d.date}" /></div>
+              </div>
+              <!-- Layers -->
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;margin-bottom:4px">
+                <span style="font-size:0.72rem;font-weight:700;color:var(--a-text-3);text-transform:uppercase;letter-spacing:0.06em">Layers</span>
+                <button class="admin-btn admin-btn-secondary admin-btn-sm" id="wp-add-layer"><i class="fa-solid fa-plus"></i> Add</button>
+              </div>
+              <div id="wp-layers"></div>
             </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
-              <span style="font-size:0.7rem;font-weight:700;color:var(--a-text-3);text-transform:uppercase;letter-spacing:0.07em">Layers</span>
-              <button class="admin-btn admin-btn-secondary admin-btn-sm" id="wp-add-layer"><i class="fa-solid fa-plus"></i> Add</button>
+            <!-- Right: live preview -->
+            <div style="flex:1;min-width:280px;display:flex;flex-direction:column;gap:12px">
+              <div style="font-size:0.72rem;font-weight:700;color:var(--a-text-3);text-transform:uppercase;letter-spacing:0.06em">Preview</div>
+              <div id="wp-preview" style="flex:1;border-radius:var(--a-radius);overflow:hidden;background:var(--a-glass);min-height:200px;display:flex;align-items:center;justify-content:center">
+                <span style="color:var(--a-text-3);font-size:0.8rem">Add layers to preview</span>
+              </div>
             </div>
-            <div id="wp-layers"></div>
           </div>
           <div class="admin-modal-actions">
             <button class="admin-btn admin-btn-secondary" id="wp-cancel">Cancel</button>
@@ -97,23 +128,67 @@ export async function renderWorkProcessManager(container: HTMLElement): Promise<
         </div>
       </div>`
 
+    // ── Language tabs ────────────────────────────────────────────────────
+    mc.querySelectorAll('.wp-lang-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        mc.querySelectorAll('.wp-lang-tab').forEach(b => b.classList.remove('active'))
+        btn.classList.add('active')
+        const targetLang = btn.getAttribute('data-lang')
+        mc.querySelectorAll('.wp-lang-panel').forEach(p => {
+          (p as HTMLElement).style.display = p.getAttribute('data-lang') === targetLang ? '' : 'none'
+        })
+      })
+    })
+
+    // ── Layers with live preview ────────────────────────────────────────
     let layers: IProcessLayer[] = [...d.layers]
     const lc = document.getElementById('wp-layers')!
+    const preview = document.getElementById('wp-preview')!
+
+    function updatePreview(): void {
+      if (layers.length === 0) {
+        preview.innerHTML = '<span style="color:var(--a-text-3);font-size:0.8rem">Add layers to preview</span>'
+        return
+      }
+      // Build a minimal WorkProcessView preview
+      preview.innerHTML = ''
+      const wrapper = document.createElement('div')
+      wrapper.style.cssText = 'position:relative;width:100%;aspect-ratio:16/10'
+      for (const layer of layers) {
+        const img = document.createElement('img')
+        img.src = layer.imageUrl
+        img.style.cssText = `position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:${layer.zIndex};opacity:${layer.zIndex===1?'1':'0.35'}`
+        img.onerror = () => { img.style.display = 'none' }
+        wrapper.appendChild(img)
+      }
+      preview.appendChild(wrapper)
+    }
+
     const renderLayers = (): void => {
       lc.innerHTML = layers.map((l,i)=>`
-        <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;padding:8px;background:var(--a-glass);border-radius:var(--a-radius);box-shadow:inset 0 0 0 1px var(--a-divider)">
-          <span style="font-size:0.7rem;color:var(--a-text-3);min-width:18px">#${i+1}</span>
+        <div style="display:flex;gap:6px;align-items:center;margin-bottom:4px;padding:6px 8px;background:var(--a-glass);border-radius:var(--a-radius)">
+          <span style="font-size:0.7rem;color:var(--a-text-3);min-width:20px;text-align:center">#${i+1}</span>
           <input class="admin-input wp-l-url" value="${l.imageUrl}" placeholder="Image URL" style="flex:1;font-size:0.8rem" />
-          <input class="admin-input wp-l-en" value="${typeof l.label==='string'?l.label:l.label.en}" placeholder="Label EN" style="width:90px;font-size:0.8rem" />
-          <input class="admin-input wp-l-zh" value="${typeof l.label==='string'?l.label:l.label.zh}" placeholder="Label ZH" style="width:90px;font-size:0.8rem" />
-          <input type="number" class="admin-input wp-l-z" value="${l.zIndex}" placeholder="Z" style="width:44px;font-size:0.8rem" />
-          <button class="admin-btn admin-btn-danger admin-btn-xs wp-rm"><i class="fa-solid fa-xmark"></i></button>
+          <input class="admin-input wp-l-en" value="${typeof l.label==='string'?l.label:l.label.en}" placeholder="Label EN" style="width:85px;font-size:0.8rem" />
+          <input class="admin-input wp-l-zh" value="${typeof l.label==='string'?l.label:l.label.zh}" placeholder="Label ZH" style="width:85px;font-size:0.8rem" />
+          <input type="number" class="admin-input wp-l-z" value="${l.zIndex}" placeholder="Z" style="width:52px;font-size:0.8rem;text-align:center" />
+          <button class="admin-btn admin-btn-danger admin-btn-xs wp-rm" title="Remove"><i class="fa-solid fa-xmark"></i></button>
         </div>`).join('')
-      document.querySelectorAll('.wp-rm').forEach((b,i)=>b.addEventListener('click',()=>{layers.splice(i,1);renderLayers()}))
+      document.querySelectorAll('.wp-rm').forEach((b,i)=>b.addEventListener('click',()=>{layers.splice(i,1);renderLayers();updatePreview()}))
+      // Live update on input
+      lc.querySelectorAll('input').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const allUrls = lc.querySelectorAll('.wp-l-url') as NodeListOf<HTMLInputElement>
+          const allZs = lc.querySelectorAll('.wp-l-z') as NodeListOf<HTMLInputElement>
+          allUrls.forEach((_,j)=>{ layers[j].imageUrl=allUrls[j].value; layers[j].zIndex=parseInt(allZs[j].value)||j+1 })
+          updatePreview()
+        })
+      })
     }
-    renderLayers()
-    document.getElementById('wp-add-layer')?.addEventListener('click',()=>{layers.push({imageUrl:'',label:{en:'',zh:''},zIndex:layers.length+1});renderLayers()})
+    renderLayers(); updatePreview()
+    document.getElementById('wp-add-layer')?.addEventListener('click',()=>{layers.push({imageUrl:'',label:{en:'',zh:''},zIndex:layers.length+1});renderLayers();updatePreview()})
 
+    // ── Close / Save ────────────────────────────────────────────────────
     const close=()=>{mc.innerHTML=''}
     document.getElementById('wp-close')?.addEventListener('click',close)
     document.getElementById('wp-cancel')?.addEventListener('click',close)
@@ -129,7 +204,7 @@ export async function renderWorkProcessManager(container: HTMLElement): Promise<
       const updated: IWorkProcess = {
         id:(document.getElementById('wp-id') as HTMLInputElement).value,
         title:{en:(document.getElementById('wp-tEn') as HTMLInputElement).value,zh:(document.getElementById('wp-tZh') as HTMLInputElement).value},
-        description:{en:'',zh:''},
+        description:{en:(document.getElementById('wp-dEn') as HTMLInputElement).value,zh:(document.getElementById('wp-dZh') as HTMLInputElement).value},
         date:(document.getElementById('wp-date') as HTMLInputElement).value,
         category:(document.getElementById('wp-cat') as HTMLInputElement).value as IWorkProcess['category'],
         layers:upd,
