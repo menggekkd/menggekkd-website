@@ -5,7 +5,11 @@
  * Not indexed, only accessible via /admin direct URL.
  */
 
+import '../styles/variables.css'
+import '../styles/reset.css'
+import '../styles/typography.css'
 import './styles/admin.css'
+import '../styles/lightbox.css'
 import { isAuthenticated } from './utils/api.ts'
 import { renderLoginPage } from './components/AdminAuth.ts'
 import { AdminLayout } from './components/AdminLayout.ts'

@@ -10,7 +10,8 @@ import { mountEmbedsGrid } from '../components/EmbedsGrid.ts'
 import { createButton } from '../components/Button.ts'
 import { createDivider } from '../components/Divider.ts'
 import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
-import { embeds } from '../data/embeds.ts'
+import { embeds as builtInEmbeds } from '../data/embeds.ts'
+import { getMergedEmbeds } from '../admin/data/bridge.ts'
 import { getLang } from '../data/i18n.ts'
 import { registerPageRerender } from '../utils/language.ts'
 import { updateSEO } from '../utils/seo.ts'
@@ -21,6 +22,7 @@ mountHeader()
 mountFooter()
 
 function renderPage(): void {
+  const embeds = getMergedEmbeds(builtInEmbeds)
   const lang = getLang()
   const app = document.getElementById('app')!
   app.innerHTML = ''
@@ -102,3 +104,4 @@ function renderPage(): void {
 
 renderPage()
 registerPageRerender(renderPage)
+window.addEventListener('admin-data-changed', () => renderPage())

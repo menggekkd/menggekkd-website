@@ -13,14 +13,31 @@
 // Types
 // ══════════════════════════════════════════════════════════════════════════════
 
+import type { LocalizedString } from '../../data/i18n.ts'
+
 export interface ImageRecord {
   id: string
   filename: string
-  url: string
+  url: string              // original format data-URL (always preserved)
+  webpUrl?: string         // WebP compressed version
   thumbnailUrl?: string
-  size: number
+  size: number             // original file size in bytes
+  webpSize?: number        // WebP file size in bytes
+  width?: number           // natural pixel width
+  height?: number          // natural pixel height
+  aspectRatio?: number     // width / height
   uploadedAt: string
-  category?: string
+  folder?: string          // folder path, e.g. "sketches" or "sketches/2024"
+  tags?: string[]          // user-defined tags
+  alt?: LocalizedString    // alt text / caption (bilingual)
+  description?: LocalizedString  // longer description / notes (bilingual)
+}
+
+export interface ImageFolder {
+  id: string
+  name: string
+  parentId: string | null  // null = root level
+  createdAt: string
 }
 
 export interface ContentRecord {
@@ -259,6 +276,69 @@ export function addLocalImages(records: ImageRecord[]): void {
 export function removeLocalImage(id: string): void {
   const filtered = getLocalImages().filter(i => i.id !== id)
   localStorage.setItem(LS_IMAGES_KEY, JSON.stringify(filtered))
+}
+
+/** Update metadata for a single image (merges with existing record) */
+export function updateLocalImage(id: string, patch: Partial<ImageRecord>): void {
+  const images = getLocalImages()
+  const idx = images.findIndex(i => i.id === id)
+  if (idx < 0) return
+  images[idx] = { ...images[idx], ...patch }
+  localStorage.setItem(LS_IMAGES_KEY, JSON.stringify(images))
+}
+
+/** Move images to a folder */
+export function moveImagesToFolder(ids: string[], folder: string): void {
+  const images = getLocalImages()
+  for (const img of images) {
+    if (ids.includes(img.id)) img.folder = folder || undefined
+  }
+  localStorage.setItem(LS_IMAGES_KEY, JSON.stringify(images))
+}
+
+// ── Folder management ──────────────────────────────────────────────────────
+
+const LS_FOLDERS_KEY = 'admin_local_folders'
+
+export function getLocalFolders(): ImageFolder[] {
+  try { return JSON.parse(localStorage.getItem(LS_FOLDERS_KEY) || '[]') } catch { return [] }
+}
+
+export function addLocalFolder(folder: ImageFolder): void {
+  const folders = getLocalFolders()
+  folders.push(folder)
+  localStorage.setItem(LS_FOLDERS_KEY, JSON.stringify(folders))
+}
+
+export function removeLocalFolder(id: string): void {
+  // Recursively collect child folder IDs
+  const folders = getLocalFolders()
+  const toRemove = new Set<string>()
+  const collect = (parentId: string) => {
+    toRemove.add(parentId)
+    folders.filter(f => f.parentId === parentId).forEach(f => collect(f.id))
+  }
+  collect(id)
+  const remaining = folders.filter(f => !toRemove.has(f.id))
+  localStorage.setItem(LS_FOLDERS_KEY, JSON.stringify(remaining))
+  // Move images in deleted folders to root
+  const images = getLocalImages()
+  const folderNames = new Set(folders.filter(f => toRemove.has(f.id)).map(f => f.name))
+  let changed = false
+  for (const img of images) {
+    if (img.folder && folderNames.has(img.folder)) {
+      img.folder = undefined
+      changed = true
+    }
+  }
+  if (changed) localStorage.setItem(LS_IMAGES_KEY, JSON.stringify(images))
+}
+
+/** Build a flat path → folder map for quick lookup */
+export function getFolderPathMap(): Map<string, ImageFolder> {
+  const map = new Map<string, ImageFolder>()
+  for (const f of getLocalFolders()) map.set(f.name, f)
+  return map
 }
 
 export function getLocalContent(): ContentRecord[] {

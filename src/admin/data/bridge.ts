@@ -38,6 +38,8 @@ function readStore<T>(key: string): T[] {
 
 function writeStore<T>(key: string, data: T[]): void {
   localStorage.setItem(key, JSON.stringify(data))
+  // Dispatch event so website components can refresh in real-time
+  window.dispatchEvent(new CustomEvent('admin-data-changed', { detail: { key } }))
 }
 
 // ══════════════════════════════════════════════════════════════════════════════

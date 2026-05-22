@@ -12,8 +12,9 @@ import { mountEmbedsGrid } from '../components/EmbedsGrid.ts'
 import { createButton } from '../components/Button.ts'
 import { createDivider } from '../components/Divider.ts'
 import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
-import { artworks } from '../data/artworks.ts'
-import { embeds } from '../data/embeds.ts'
+import { artworks as builtInArtworks } from '../data/artworks.ts'
+import { embeds as builtInEmbeds } from '../data/embeds.ts'
+import { getMergedArtworks, getMergedEmbeds } from '../admin/data/bridge.ts'
 import { getLang } from '../data/i18n.ts'
 import { registerPageRerender } from '../utils/language.ts'
 import { updateSEO } from '../utils/seo.ts'
@@ -28,6 +29,10 @@ function renderPage(): void {
   const app = document.getElementById('app')!
   app.innerHTML = ''
   app.className = 'portfolio-page'
+
+  // Use merged data (built-in + admin overrides) for real-time updates
+  const artworks = getMergedArtworks(builtInArtworks)
+  const embeds = getMergedEmbeds(builtInEmbeds)
 
   const wrapper = document.createElement('div')
   wrapper.className = 'portfolio-container'
@@ -137,3 +142,6 @@ function renderPage(): void {
 
 renderPage()
 registerPageRerender(renderPage)
+
+// Real-time update when admin changes data
+window.addEventListener('admin-data-changed', () => renderPage())

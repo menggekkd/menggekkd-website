@@ -42,8 +42,8 @@ export async function renderDocumentManager(container: HTMLElement): Promise<voi
             <tr>
               <td><code>${d.slug}</code></td>
               <td>${esc(typeof d.meta.title==='string'?d.meta.title:d.meta.title.en)}</td>
-              <td>${new Date(d.createdAt).toLocaleDateString()}</td>
-              <td>${new Date(d.updatedAt).toLocaleDateString()}</td>
+              <td class="col-mono">${new Date(d.createdAt).toLocaleDateString()}</td>
+              <td class="col-mono">${new Date(d.updatedAt).toLocaleDateString()}</td>
               <td>
                 <button class="admin-btn admin-btn-secondary admin-btn-xs doc-edit-btn" data-slug="${d.slug}"><i class="fa-solid fa-pen"></i></button>
                 <button class="admin-btn admin-btn-secondary admin-btn-xs doc-preview-btn" data-slug="${d.slug}"><i class="fa-solid fa-eye"></i></button>

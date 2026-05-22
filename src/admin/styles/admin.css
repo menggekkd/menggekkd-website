@@ -5,44 +5,50 @@
    ========================================================================== */
 
 /* ══════════════════════════════════════════════════════════════════════
-   Design Tokens (mirrors site variables.css palette)
+   Design Tokens — aliased from site variables.css (imported in admin.ts)
+   Only admin-layout–specific values are defined directly.
    ══════════════════════════════════════════════════════════════════════ */
 .admin-mode {
-  --a-bg:       #070707;
-  --a-surface:  #0f0f0f;
-  --a-elevated: #141414;
-  --a-overlay:  rgba(7,7,10,0.85);
-  --a-accent:   #266980;
-  --a-accent-h: #31849f;
-  --a-accent-subtle: rgba(38,105,128,0.12);
-  --a-text:     #eeeeee;
-  --a-text-2:   #a0a0ab;
-  --a-text-3:   #555560;
-  --a-danger:   #aa3333;
-  --a-warning:  #bbbb44;
-  --a-success:  #409040;
-  --a-divider:  rgba(255,255,255,0.07);
-  --a-glass:    rgba(255,255,255,0.04);
-  --a-glass-h:  rgba(255,255,255,0.08);
-  --a-glass-s:  rgba(255,255,255,0.12);
-  --a-blur:     blur(12px);
-  --a-shadow:   0 8px 32px rgba(0,0,0,0.5);
-  --a-shadow-sm:0 2px 8px rgba(0,0,0,0.3);
-  --a-radius:   12px;
-  --a-radius-lg:16px;
-  --a-radius-xl:24px;
-  --a-sidebar:  240px;
-  --a-sidebar-collapsed: 56px;
-  --a-topbar:   64px;
-  --a-trans:    200ms ease;
+  /* ── Colors (site ◆) ──────────────────────────────────────────────── */
+  --a-bg:            var(--color-bg-base);
+  --a-surface:       var(--color-bg-surface);
+  --a-elevated:      var(--color-bg-elevated);
+  --a-overlay:       var(--color-bg-overlay);
+  --a-accent:        var(--color-accent);
+  --a-accent-h:      var(--color-accent-hover);
+  --a-accent-subtle: var(--color-accent-subtle);
+  --a-text:          var(--color-text-primary);
+  --a-text-2:        var(--color-text-secondary);
+  --a-text-3:        var(--color-text-disabled);
+  --a-danger:        var(--color-danger);
+  --a-warning:       var(--color-warning);
+  --a-success:       var(--color-success);
+  --a-divider:       var(--color-divider);
 
-  font-family: 'MiSans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* ── Glassmorphism (site ◆) ───────────────────────────────────────── */
+  --a-glass:   var(--glass-bg);
+  --a-glass-h: var(--glass-bg-hover);
+  --a-glass-s: var(--glass-bg-strong);
+  --a-blur:    var(--glass-blur);
+  --a-shadow:  var(--glass-shadow);
+
+  /* ── Radii & transitions (site ◆) ─────────────────────────────────── */
+  --a-radius:    var(--radius-md);
+  --a-radius-lg: var(--radius-lg);
+  --a-radius-xl: var(--radius-xl);
+  --a-trans:     var(--transition-fast);
+
+  /* ── Admin-layout only ────────────────────────────────────────────── */
+  --a-shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+  --a-sidebar:   240px;
+  --a-sidebar-collapsed: 56px;
+  --a-topbar:    64px;
+
+  font-family: var(--font-body, 'MiSans', sans-serif);
+  font-variant-numeric: tabular-nums;
   background: var(--a-bg);
   color: var(--a-text);
-  margin: 0; padding: 0;
 }
-
-body { margin: 0; }
 
 /* ══════════════════════════════════════════════════════════════════════
    Login
@@ -229,6 +235,9 @@ body { margin: 0; }
 .admin-btn-success:hover { background: rgba(64,144,64,0.22); }
 .admin-btn-sm { padding: 8px 12px; font-size: 0.76rem; }
 .admin-btn-xs { padding: 0; width: 28px; height: 28px; font-size: 0.7rem; border-radius: var(--a-radius); display: inline-flex; align-items: center; justify-content: center; }
+.aw-ext-row { display: flex; gap: 6px; align-items: center; }
+.aw-ext-row .admin-btn-xs,
+#aw-ext-add { width: 32px; height: 32px; border-radius: var(--a-radius); }
 .admin-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -246,7 +255,7 @@ body { margin: 0; }
   color: var(--a-text); font-size: 0.88rem; font-family: inherit;
   outline: none; box-shadow: inset 0 0 0 1px var(--a-divider);
   transition: box-shadow var(--a-trans);
-  width: 100%; box-sizing: border-box;
+  width: 100%;
 }
 .admin-input:focus { box-shadow: inset 0 0 0 1.5px var(--a-accent); }
 .admin-input::placeholder { color: var(--a-text-3); }
@@ -255,9 +264,9 @@ select.admin-input { cursor: pointer; appearance: none; padding-right: 32px;
   background-repeat: no-repeat; background-position: right 12px center;
 }
 textarea.admin-input { resize: vertical; min-height: 60px; line-height: 1.6; }
-.admin-checkbox { display: flex; align-items: center; gap: 8px; }
-.admin-checkbox input[type=checkbox] { accent-color: var(--a-accent); width: 16px; height: 16px; }
-.admin-checkbox label { font-size: 0.84rem; color: var(--a-text); text-transform: none; letter-spacing: 0; }
+.admin-checkbox { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.admin-checkbox .admin-table-check { margin: 0; }
+.admin-checkbox label { font-size: 0.84rem; color: var(--a-text); text-transform: none; letter-spacing: 0; cursor: pointer; }
 
 /* ══════════════════════════════════════════════════════════════════════
    Stats Grid
@@ -271,7 +280,7 @@ textarea.admin-input { resize: vertical; min-height: 60px; line-height: 1.6; }
   padding: 20px; display: flex; flex-direction: column; gap: 8px;
 }
 .admin-stat-card .stat-icon { font-size: 1.35rem; color: var(--a-text); opacity: 0.5; }
-.admin-stat-card .stat-value { font-size: 1.75rem; font-weight: 700; }
+.admin-stat-card .stat-value { font-size: 1.75rem; font-weight: 700; font-family: var(--font-mono, 'JetBrains Mono', monospace); }
 .admin-stat-card .stat-label { font-size: 0.75rem; color: var(--a-text-2); text-transform: uppercase; letter-spacing: 0.06em; }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -285,12 +294,15 @@ textarea.admin-input { resize: vertical; min-height: 60px; line-height: 1.6; }
 }
 .admin-table { width: 100%; border-collapse: collapse; table-layout: fixed; contain: layout style; }
 .admin-table.resizing { will-change: width; }
-.admin-table th, .admin-table td {
+.admin-table td {
   padding: 10px 14px; text-align: left; font-size: 0.84rem;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+.admin-table td.col-mono,
+.admin-table code { font-family: var(--font-mono, 'JetBrains Mono', monospace); }
 .admin-table th {
-  font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+  padding: 10px 14px; text-align: left; font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   letter-spacing: 0.07em; color: var(--a-text-3); background: var(--a-glass);
   position: relative; user-select: none;
 }
@@ -304,27 +316,112 @@ textarea.admin-input { resize: vertical; min-height: 60px; line-height: 1.6; }
 .admin-table tr:hover td { background: var(--a-glass-h); }
 
 /* ══════════════════════════════════════════════════════════════════════
-   Image Grid
+   Image Manager (full-featured)
    ══════════════════════════════════════════════════════════════════════ */
+
+/* ── Layout ────────────────────────────────────────────────────────── */
+.admin-im-layout { display: flex; gap: 20px; min-height: calc(100vh - var(--a-topbar) - 56px); }
+.admin-im-sidebar {
+  width: 200px; flex-shrink: 0;
+  background: var(--a-glass); border-radius: var(--a-radius-lg);
+  padding: 16px; display: flex; flex-direction: column; gap: 8px;
+  backdrop-filter: var(--a-blur); -webkit-backdrop-filter: var(--a-blur);
+}
+.admin-im-sidebar-header {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.admin-im-sidebar-header h4 { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--a-text-2); }
+.admin-im-sidebar-search {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--a-glass); border-radius: var(--a-radius);
+  padding: 0 10px; height: 30px; margin-bottom: 4px;
+  box-shadow: inset 0 0 0 1px var(--a-divider);
+}
+.admin-im-sidebar-search i { color: var(--a-text-3); font-size: 0.7rem; }
+.admin-im-sidebar-search .admin-search-input { width: 100%; font-size: 0.78rem; }
+.admin-im-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+/* ── Folder Tree ────────────────────────────────────────────────────── */
+.admin-im-folder-tree {
+  list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px;
+}
+.admin-im-folder-item {
+  display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+  border-radius: var(--a-radius); cursor: pointer; font-size: 0.82rem;
+  color: var(--a-text-2); transition: background var(--a-trans), color var(--a-trans);
+}
+.admin-im-folder-item i { font-size: 0.85rem; width: 16px; text-align: center; flex-shrink: 0; }
+.admin-im-folder-item span:first-of-type { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-im-folder-item:hover { background: var(--a-glass-h); color: var(--a-text); }
+.admin-im-folder-item.active { background: var(--a-accent-subtle); color: var(--a-accent); font-weight: 600; }
+.admin-im-folder-count { font-size: 0.68rem; color: var(--a-text-3); background: var(--a-glass); padding: 1px 7px; border-radius: 10px; flex-shrink: 0; font-family: var(--font-mono, 'JetBrains Mono', monospace); }
+.admin-im-folder-item.active .admin-im-folder-count { background: var(--a-accent-subtle); color: var(--a-accent); }
+.admin-im-folder-del {
+  opacity: 0; transition: opacity var(--a-trans);
+  width: 22px; height: 22px; font-size: 0.6rem; flex-shrink: 0;
+}
+.admin-im-folder-item:hover .admin-im-folder-del { opacity: 1; }
+
+/* ── Batch Action Bar ───────────────────────────────────────────────── */
+.admin-im-batch {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 10px 16px; background: var(--a-accent-subtle); border-radius: var(--a-radius);
+  font-size: 0.82rem; color: var(--a-accent);
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+}
+
+/* ── Image Grid ─────────────────────────────────────────────────────── */
 .admin-image-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 180px)); gap: 10px;
 }
 .admin-image-card {
   background: var(--a-glass); border-radius: var(--a-radius); overflow: hidden;
-  display: flex; flex-direction: column; cursor: pointer;
+  display: flex; flex-direction: column; cursor: pointer; position: relative;
   box-shadow: var(--a-shadow-sm);
   transition: box-shadow var(--a-trans);
+  user-select: none;
 }
 .admin-image-card:hover { box-shadow: 0 0 0 2px var(--a-accent), var(--a-shadow); }
 .admin-image-card.selected { box-shadow: 0 0 0 2px var(--a-accent), var(--a-shadow); }
 .admin-image-card img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.admin-image-card-img-wrap {
+  overflow: hidden; background: var(--a-bg);
+  aspect-ratio: 1;
+}
 .admin-image-card .img-info { padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
 .admin-image-card .img-name { font-size: 0.7rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.admin-image-card .img-meta { font-size: 0.62rem; color: var(--a-text-2); display: flex; justify-content: space-between; }
+.admin-image-card .img-meta { font-size: 0.62rem; color: var(--a-text-2); display: flex; justify-content: space-between; font-family: var(--font-mono, 'JetBrains Mono', monospace); }
 
-/* ══════════════════════════════════════════════════════════════════════
-   Upload Zone
-   ══════════════════════════════════════════════════════════════════════ */
+/* ── Check overlay for multi-select (grid + table) ──────────────────── */
+.admin-image-card-check,
+.admin-table-check {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: rgba(0,0,0,0.45); color: transparent;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 0.8rem; cursor: pointer; flex-shrink: 0;
+  transition: background var(--a-trans), color var(--a-trans);
+}
+.admin-image-card-check { position: absolute; top: 6px; right: 6px; z-index: 2; }
+.admin-table-check { vertical-align: middle; }
+
+.admin-image-card:hover .admin-image-card-check,
+.admin-image-card.selected .admin-image-card-check,
+.admin-table tr:hover .admin-table-check:not(.checked),
+.admin-table-check.checked { color: #fff; }
+.admin-image-card.selected .admin-image-card-check,
+.admin-table-check.checked { background: var(--a-accent); }
+
+/* ── List View (reuses .admin-table) ─────────────────────────────────── */
+.admin-im-table-thumb { width: 40px; height: 40px; object-fit: cover; border-radius: 4px; display: block; }
+.admin-table tr.selected td { background: var(--a-accent-subtle) !important; }
+
+/* Checkbox column: no text truncation */
+.admin-table td:has(.admin-table-check),
+.admin-table th:has(.admin-table-check) {
+  text-overflow: clip; overflow: visible; text-align: center !important;
+}
+
+/* ── Upload Zone ────────────────────────────────────────────────────── */
 .admin-upload-zone {
   padding: 48px 40px;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -337,9 +434,56 @@ textarea.admin-input { resize: vertical; min-height: 60px; line-height: 1.6; }
   outline-color: var(--a-accent);
   background: var(--a-accent-subtle);
 }
-.admin-upload-zone i { font-size: 2.4rem; color: var(--a-text-2); display: block; margin-bottom: 12px; }
-.admin-upload-zone p { font-size: 0.88rem; color: var(--a-text-2); margin: 0; text-align: center; }
-.admin-upload-zone .upload-hint { font-size: 0.72rem; margin-top: 8px; }
+.admin-upload-zone.uploading { opacity: 0.6; pointer-events: none; }
+
+/* ── Image Library Picker (Artwork Gallery, Finder-style modal) ──────── */
+.aw-picker-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px;
+  align-content: flex-start;
+}
+.aw-picker-card {
+  background: var(--a-glass); border-radius: var(--a-radius);
+  overflow: hidden; cursor: pointer; text-align: center;
+  transition: box-shadow var(--a-trans);
+  box-shadow: var(--a-shadow-sm);
+}
+.aw-picker-card:hover { box-shadow: 0 0 0 2px var(--a-accent), var(--a-shadow); }
+.aw-picker-card img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.aw-picker-card span {
+  display: block; padding: 4px 6px; font-size: 0.6rem;
+  color: var(--a-text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Context Menu
+   ══════════════════════════════════════════════════════════════════════ */
+.admin-context-menu {
+  position: fixed; z-index: 9999; min-width: 180px;
+  background: var(--a-elevated); border-radius: var(--a-radius-lg);
+  box-shadow: var(--a-shadow); padding: 6px;
+  backdrop-filter: var(--a-blur); -webkit-backdrop-filter: var(--a-blur);
+  display: flex; flex-direction: column; gap: 2px;
+  animation: ctxFadeIn 120ms ease;
+}
+@keyframes ctxFadeIn { from { opacity: 0; transform: scale(0.96); } }
+.admin-context-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 14px; border: none; background: none;
+  color: var(--a-text); font-size: 0.84rem; font-family: inherit;
+  border-radius: var(--a-radius); cursor: pointer; text-align: left;
+  transition: background var(--a-trans);
+}
+.admin-context-item:hover { background: var(--a-glass-h); }
+.admin-context-item.danger { color: var(--a-danger); }
+.admin-context-item.danger:hover { background: rgba(170,51,51,0.12); }
+.admin-context-item.disabled { opacity: 0.4; cursor: not-allowed; }
+.admin-context-item i { width: 16px; text-align: center; font-size: 0.82rem; }
+.admin-context-divider { height: 1px; background: var(--a-divider); margin: 4px 8px; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Site lightbox z-index override (admin topbar is z=115)
+   ══════════════════════════════════════════════════════════════════════ */
+.admin-mode .lightbox-overlay { z-index: 9999; }
 
 /* ══════════════════════════════════════════════════════════════════════
    Markdown Editor
@@ -361,7 +505,7 @@ textarea.admin-input { resize: vertical; min-height: 60px; line-height: 1.6; }
 }
 .admin-editor-textarea {
   flex: 1; padding: 16px; background: transparent; color: var(--a-text);
-  border: none; resize: none; font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  border: none; resize: none; font-family: var(--font-mono, 'JetBrains Mono', 'Fira Code', monospace);
   font-size: 0.86rem; line-height: 1.7; outline: none; tab-size: 2;
   background: #0c0c0c
 }
@@ -371,7 +515,7 @@ textarea.admin-input { resize: vertical; min-height: 60px; line-height: 1.6; }
 .admin-editor-preview h1,.admin-editor-preview h2,.admin-editor-preview h3 { margin-top:1.2em;margin-bottom:0.5em; }
 .admin-editor-preview h1 { font-size:1.5rem; } .admin-editor-preview h2 { font-size:1.2rem; } .admin-editor-preview h3 { font-size:1rem; }
 .admin-editor-preview p { margin-bottom:0.8em; }
-.admin-editor-preview code { background:var(--a-glass-s); padding:2px 6px; border-radius:4px; font-family:'JetBrains Mono',monospace; font-size:0.8rem; }
+.admin-editor-preview code { background:var(--a-glass-s); padding:2px 6px; border-radius:4px; font-family:var(--font-mono, 'JetBrains Mono', monospace); font-size:0.8rem; }
 .admin-editor-preview pre { background:var(--a-surface); padding:14px; border-radius:var(--a-radius); overflow-x:auto; }
 .admin-editor-preview pre code { background:none; padding:0; }
 .admin-editor-preview img { max-width:100%; border-radius:var(--a-radius); }
@@ -435,8 +579,42 @@ textarea.admin-input { resize: vertical; min-height: 60px; line-height: 1.6; }
 .admin-toast.error   { background: rgba(170,51,51,0.13); color: var(--a-danger); }
 .admin-toast.info    { background: rgba(38,105,128,0.13); color: var(--a-accent); }
 
+/* ══════════════════════════════════════════════════════════════════════   Icon Buttons
+   ══════════════════════════════════════════════════════════════════ */
+.admin-btn-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border-radius: var(--a-radius);
+  border: none; background: none; color: var(--a-text-3); cursor: pointer;
+  font-size: 0.95rem; transition: background var(--a-trans), color var(--a-trans);
+}
+.admin-btn-icon:hover { background: var(--a-glass-h); color: var(--a-text-2); }
+.admin-btn-icon.active { background: var(--a-accent-subtle); color: var(--a-accent); }
+
 /* ══════════════════════════════════════════════════════════════════════
-   Toolbar
+   Search Bar
+   ══════════════════════════════════════════════════════════════════════ */
+.admin-search-wrap {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--a-glass); border-radius: var(--a-radius);
+  padding: 0 12px; height: 34px;
+  box-shadow: inset 0 0 0 1px var(--a-divider);
+  transition: box-shadow var(--a-trans);
+}
+.admin-search-wrap:focus-within { box-shadow: inset 0 0 0 1.5px var(--a-accent); }
+.admin-search-wrap i { color: var(--a-text-3); font-size: 0.82rem; }
+.admin-search-input {
+  border: none; background: none; color: var(--a-text); font-size: 0.84rem;
+  font-family: inherit; outline: none; width: 180px;
+}
+.admin-search-input::placeholder { color: var(--a-text-3); }
+.admin-search-clear {
+  border: none; background: none; color: var(--a-text-3); cursor: pointer;
+  padding: 0; font-size: 0.75rem; display: flex; align-items: center;
+  transition: color var(--a-trans);
+}
+.admin-search-clear:hover { color: var(--a-text-2); }
+
+/* ══════════════════════════════════════════════════════════════════   Toolbar
    ══════════════════════════════════════════════════════════════════════ */
 .admin-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 

@@ -49,7 +49,7 @@ export async function renderWorkProcessManager(container: HTMLElement): Promise<
             <td>${esc(typeof w.title==='string'?w.title:w.title.en)}</td>
             <td>${w.category}</td>
             <td>${w.layers.length} layers</td>
-            <td>${w.date}</td>
+            <td class="col-mono">${w.date}</td>
             <td>
               <button class="admin-btn admin-btn-secondary admin-btn-xs wp-edit-btn" data-id="${w.id}"><i class="fa-solid fa-pen"></i></button>
               <button class="admin-btn admin-btn-danger admin-btn-xs wp-del-btn" data-id="${w.id}"><i class="fa-solid fa-trash"></i></button>

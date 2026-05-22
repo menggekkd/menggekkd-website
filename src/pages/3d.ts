@@ -14,9 +14,10 @@ import { createButton } from '../components/Button.ts'
 import { createDivider } from '../components/Divider.ts'
 import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
 import type { Artwork } from '../data/artworks.ts'
-import { artworks } from '../data/artworks.ts'
-import { embeds } from '../data/embeds.ts'
-import { workProcesses } from '../data/work-process.ts'
+import { artworks as builtInArtworks } from '../data/artworks.ts'
+import { embeds as builtInEmbeds } from '../data/embeds.ts'
+import { workProcesses as builtInWorkProcesses } from '../data/work-process.ts'
+import { getMergedArtworks, getMergedEmbeds, getMergedWorkProcesses } from '../admin/data/bridge.ts'
 import { getLang, getLocalized, type LocalizedString } from '../data/i18n.ts'
 import type { IProcessLayer } from '../components/WorkProcessView.ts'
 import { registerPageRerender } from '../utils/language.ts'
@@ -28,6 +29,9 @@ mountHeader()
 mountFooter()
 
 function renderPage(): void {
+  const artworks = getMergedArtworks(builtInArtworks)
+  const workProcesses = getMergedWorkProcesses(builtInWorkProcesses)
+  const embeds = getMergedEmbeds(builtInEmbeds)
   const lang = getLang()
   const app = document.getElementById('app')!
   app.innerHTML = ''
@@ -207,3 +211,4 @@ function renderPage(): void {
 
 renderPage()
 registerPageRerender(renderPage)
+window.addEventListener('admin-data-changed', () => renderPage())
