@@ -168,7 +168,7 @@ body { margin: 0; }
 
 /* ── Main Area ──────────────────────────────────────────────────────── */
 .admin-main {
-  flex: 1; margin-left: var(--a-sidebar);
+  flex: 1; margin-left: var(--a-sidebar); min-width: 0;
   display: flex; flex-direction: column; min-height: 100vh;
   transition: margin-left var(--a-trans);
 }
@@ -193,7 +193,7 @@ body { margin: 0; }
 .admin-topbar h2 { font-size: 1.75rem; font-weight: 800; }
 .admin-topbar-spacer { flex: 1; }
 .admin-topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-.admin-content { flex: 1; padding: 28px; display: flex; flex-direction: column; gap: 24px; }
+.admin-content { flex: 1; padding: 28px; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
 
 /* ══════════════════════════════════════════════════════════════════════
    Cards & Panels
@@ -277,7 +277,12 @@ textarea.admin-input { resize: vertical; min-height: 60px; line-height: 1.6; }
 /* ══════════════════════════════════════════════════════════════════════
    Table
    ══════════════════════════════════════════════════════════════════════ */
-.admin-table-wrap { overflow-x: auto; border-radius: var(--a-radius); }
+.admin-table-wrap {
+  overflow-x: auto; overflow-y: visible;
+  max-width: 100%; border-radius: var(--a-radius);
+  /* Keep scrollbar inside the element, not the page */
+  overscroll-behavior-x: contain;
+}
 .admin-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .admin-table th, .admin-table td {
   padding: 10px 14px; text-align: left; font-size: 0.84rem;
@@ -288,14 +293,12 @@ textarea.admin-input { resize: vertical; min-height: 60px; line-height: 1.6; }
   letter-spacing: 0.07em; color: var(--a-text-3); background: var(--a-glass);
   position: relative; user-select: none;
 }
-.admin-table th::after {
-  content: '';
+.admin-col-handle {
   position: absolute; right: 0; top: 0; bottom: 0;
-  width: 6px; cursor: col-resize;
-  transition: background var(--a-trans);
+  width: 8px; cursor: col-resize; z-index: 1;
 }
-.admin-table th:hover::after,
-.admin-table th.resizing::after { background: var(--a-glass-s); }
+.admin-hover-handle .admin-col-handle,
+.admin-table th.resizing .admin-col-handle { background: var(--a-accent); }
 .admin-table tr:nth-child(even) td { background: var(--a-glass); }
 .admin-table tr:hover td { background: var(--a-glass-h); }
 
