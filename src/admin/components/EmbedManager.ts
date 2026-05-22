@@ -120,7 +120,7 @@ export async function renderEmbedManager(container: HTMLElement): Promise<void> 
             <div style="flex:0 0 300px;display:flex;flex-direction:column;gap:12px">
               <div style="font-size:0.72rem;font-weight:700;color:var(--a-text-3);text-transform:uppercase;letter-spacing:0.06em">Preview</div>
               <div id="em-preview" style="flex:1;border-radius:var(--a-radius);overflow:hidden;background:var(--a-glass);min-height:200px;display:flex;align-items:center;justify-content:center">
-                ${d.iframeUrl ? `<iframe src="${d.iframeUrl}" style="width:100%;height:100%;border:none" allowfullscreen loading="lazy"></iframe>` : '<span style="color:var(--a-text-3);font-size:0.8rem">Enter iframe URL to preview</span>'}
+                ${d.iframeUrl ? `<iframe src="${d.iframeUrl}" style="width:100%;aspect-ratio:${d.aspectRatio};border:none" allowfullscreen loading="lazy"></iframe>` : '<span style="color:var(--a-text-3);font-size:0.8rem">Enter iframe URL to preview</span>'}
               </div>
             </div>
           </div>
@@ -190,12 +190,16 @@ export async function renderEmbedManager(container: HTMLElement): Promise<void> 
 
     // ── Live preview update ──
     const previewEl = document.getElementById('em-preview')!
-    iframeEl.addEventListener('input', () => {
+    function refreshPreview(): void {
       const v = iframeEl.value.trim()
+      const ar = parseFloat(ratioEl.value) || 16/9
       previewEl.innerHTML = v
-        ? `<iframe src="${v}" style="width:100%;height:100%;border:none" allowfullscreen loading="lazy"></iframe>`
+        ? `<iframe src="${v}" style="width:100%;aspect-ratio:${ar};border:none" allowfullscreen loading="lazy"></iframe>`
         : '<span style="color:var(--a-text-3);font-size:0.8rem">Enter iframe URL to preview</span>'
-    })
+    }
+    iframeEl.addEventListener('input', refreshPreview)
+    wEl.addEventListener('input', refreshPreview)
+    hEl.addEventListener('input', refreshPreview)
 
     // ── Close / Save ───────────────────────────────────────────────────
     const close = () => { mc.innerHTML = '' }
