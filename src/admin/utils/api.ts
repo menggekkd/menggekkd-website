@@ -302,7 +302,6 @@ export async function uploadImagesToAPI(files: File[], folders?: string[]): Prom
     if (res.ok) {
       const data = await res.json()
       const images: ImageRecord[] = data.images || []
-      // The Worker also merges dimensions – double-check on client side
       for (let i = 0; i < images.length; i++) {
         const dims = dimsMap.get(String(i))
         if (dims) {
@@ -314,7 +313,10 @@ export async function uploadImagesToAPI(files: File[], folders?: string[]): Prom
       cacheAddImages(images)
       return images
     }
-  } catch { /* fall through to localStorage */ }
+    console.error('[API] Upload failed: HTTP', res.status, await res.text().catch(() => ''))
+  } catch (e) {
+    console.error('[API] Upload network error:', e)
+  }
 
   // Fallback: compress + store locally
   return uploadImagesLocal(files, folders?.[0])
@@ -376,8 +378,12 @@ export async function deleteImageViaAPI(id: string): Promise<boolean> {
       cacheRemoveImage(id)
       return true
     }
+    console.error('[API] Delete image failed: HTTP', res.status)
     return false
-  } catch { return false }
+  } catch (e) {
+    console.error('[API] Delete image network error:', e)
+    return false
+  }
 }
 
 /** Update image metadata via Worker API. */
@@ -396,8 +402,12 @@ export async function updateImageViaAPI(id: string, patch: Partial<ImageRecord>)
       cacheUpdateImage(id, patch)
       return true
     }
+    console.error('[API] Update image failed: HTTP', res.status)
     return false
-  } catch { return false }
+  } catch (e) {
+    console.error('[API] Update image network error:', e)
+    return false
+  }
 }
 
 // ── Folder API ──────────────────────────────────────────────────────────
@@ -437,8 +447,12 @@ export async function saveFoldersToAPI(folders: ImageFolder[]): Promise<boolean>
       cacheSetFolders(folders)
       return true
     }
+    console.error('[API] Save folders failed: HTTP', res.status)
     return false
-  } catch { return false }
+  } catch (e) {
+    console.error('[API] Save folders network error:', e)
+    return false
+  }
 }
 
 /** Rename or move a folder via Worker API */

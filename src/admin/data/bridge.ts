@@ -59,8 +59,13 @@ async function apiPut<T>(path: string, data: T[]): Promise<boolean> {
       },
       body: JSON.stringify(data),
     })
-    return res.ok
-  } catch {
+    if (!res.ok) {
+      console.error(`[Bridge] PUT ${path} failed: HTTP ${res.status}`, await res.text().catch(() => ''))
+      return false
+    }
+    return true
+  } catch (e) {
+    console.error(`[Bridge] PUT ${path} network error:`, e)
     return false
   }
 }
