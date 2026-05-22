@@ -17,7 +17,7 @@ import {
   uploadImagesToAPI, deleteImageViaAPI, updateImageViaAPI,
   removeLocalImage, updateLocalImage,
   moveImagesToFolder, addLocalFolder, removeLocalFolder,
-  saveFoldersToAPI, removeImageFromFolder,
+  saveFoldersToAPI, removeImageFromFolder, renameFolderViaAPI,
 } from '../utils/api.ts'
 import type { ImageRecord } from '../utils/api.ts'
 import { createContextMenu, type MenuItem } from './ContextMenu.ts'
@@ -82,7 +82,8 @@ export async function renderImageManager(container: HTMLElement): Promise<void> 
           <!-- Batch actions bar -->
           <div class="admin-im-batch" id="im-batch" style="display:none">
             <span id="im-batch-count">0 selected</span>
-            <button class="admin-btn admin-btn-sm" id="im-batch-move"><i class="fa-solid fa-folder-plus"></i> Move</button>
+            <button class="admin-btn admin-btn-sm" id="im-batch-move"><i class="fa-solid fa-folder-plus"></i> Add to Folder</button>
+            <button class="admin-btn admin-btn-sm" id="im-batch-rmfolder"><i class="fa-solid fa-folder-minus"></i> Remove from Folder</button>
             <button class="admin-btn admin-btn-sm" id="im-batch-tag"><i class="fa-solid fa-tags"></i> Tag</button>
             <button class="admin-btn admin-btn-sm" id="im-batch-selectall"><i class="fa-solid fa-check-double"></i> Select All</button>
             <button class="admin-btn admin-btn-sm admin-btn-danger" id="im-batch-del"><i class="fa-solid fa-trash"></i> Delete</button>
@@ -167,12 +168,13 @@ function bindUI(): void {
   // Batch actions
   document.getElementById('im-batch-del')!.addEventListener('click', batchDelete)
   document.getElementById('im-batch-move')!.addEventListener('click', batchMove)
+  document.getElementById('im-batch-rmfolder')!.addEventListener('click', batchRemoveFolder)
   document.getElementById('im-batch-tag')!.addEventListener('click', batchTag)
   document.getElementById('im-batch-selectall')!.addEventListener('click', selectAll)
 
-  // Folder add
-  document.getElementById('im-folder-add')!.addEventListener('click', async () => {
-    const name = prompt('Folder name:')
+  // Folder add (creates at root level)
+  document.getElementById('im-folder-add')!.addEventListener('click', () => {
+    const name = prompt('New folder name:')
     if (!name?.trim()) return
     addLocalFolder({ id: crypto.randomUUID(), name: name.trim(), parentId: null, createdAt: new Date().toISOString() })
     saveFoldersToAPI(getCachedFolders())
@@ -212,7 +214,6 @@ function renderFolders(): void {
   const folders = getCachedFolders()
   const images = getCachedImages()
 
-  // Count images per folder (from folders array on each image)
   const counts = new Map<string, number>()
   for (const img of images) {
     for (const fn of (img.folders || [])) {
@@ -220,9 +221,6 @@ function renderFolders(): void {
     }
   }
 
-  const totalImages = images.length
-
-  // Build nested tree
   const buildTree = (parentId: string | null, depth: number): string => {
     const children = folders.filter(f => {
       if (folderSearchQuery) return f.name.toLowerCase().includes(folderSearchQuery)
@@ -239,10 +237,6 @@ function renderFolders(): void {
             <span>${escHtml(f.name)}</span>
             <span class="admin-im-folder-count">${counts.get(f.name) || 0}</span>
           </span>
-          <span class="admin-im-folder-actions">
-            <button class="admin-btn-icon admin-im-folder-sub" data-folder-id="${f.id}" data-folder-name="${escAttr(f.name)}" title="New sub-folder"><i class="fa-solid fa-plus"></i></button>
-            <button class="admin-btn-icon admin-im-folder-del" data-folder-id="${f.id}" title="Delete folder"><i class="fa-solid fa-xmark"></i></button>
-          </span>
         </li>
         ${buildTree(f.id, depth + 1)}
       `
@@ -251,7 +245,7 @@ function renderFolders(): void {
 
   tree.innerHTML = `
     <li class="admin-im-folder-item ${currentFolder === '' ? 'active' : ''}" data-folder="">
-      <span><i class="fa-solid fa-folder-open"></i><span>All Images</span><span class="admin-im-folder-count">${totalImages}</span></span>
+      <span><i class="fa-solid fa-images"></i><span>All Images</span><span class="admin-im-folder-count">${images.length}</span></span>
     </li>
     ${buildTree(null, 0)}`
 
@@ -265,39 +259,56 @@ function renderFolders(): void {
       renderFolders()
       renderGrid()
     })
-  })
-
-  // New sub-folder
-  tree.querySelectorAll('.admin-im-folder-sub').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation()
-      const parentId = btn.getAttribute('data-folder-id')!
-      const parentName = btn.getAttribute('data-folder-name') || ''
-      const name = prompt(`New sub-folder under "${parentName}":`)
-      if (!name?.trim()) return
-      addLocalFolder({ id: crypto.randomUUID(), name: name.trim(), parentId, createdAt: new Date().toISOString() })
-      saveFoldersToAPI(getCachedFolders())
-      renderFolders()
-      showToast(`Folder "${name.trim()}" created`, 'success')
+    // Right-click context menu
+    li.addEventListener('contextmenu', (e) => {
+      e.preventDefault()
+      const folderId = li.getAttribute('data-folder-id')
+      if (!folderId) return
+      showFolderContextMenu((e as MouseEvent).clientX, (e as MouseEvent).clientY, folderId)
     })
   })
+}
 
-  // Delete folder
-  tree.querySelectorAll('.admin-im-folder-del').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation()
-      const id = btn.getAttribute('data-folder-id')!
-      const folder = folders.find(f => f.id === id)
-      if (!folder) return
-      if (!confirm(`Delete folder "${folder.name}"? Its sub-folders will also be deleted.`)) return
-      removeLocalFolder(id)
+// ── Folder Context Menu ────────────────────────────────────────────────
+
+function showFolderContextMenu(x: number, y: number, folderId: string): void {
+  const folder = getCachedFolders().find(f => f.id === folderId)
+  if (!folder) return
+  const folders = getCachedFolders()
+
+  const items: MenuItem[] = [
+    { label: `New sub-folder in "${folder.name}"`, icon: 'fa-folder-plus', action: () => {
+      const name = prompt(`New sub-folder under "${folder.name}":`)
+      if (!name?.trim()) return
+      addLocalFolder({ id: crypto.randomUUID(), name: name.trim(), parentId: folderId, createdAt: new Date().toISOString() })
+      saveFoldersToAPI(getCachedFolders())
+      renderFolders()
+      showToast(`"${name.trim()}" created`, 'success')
+    }},
+    { label: 'Rename', icon: 'fa-pen-to-square', action: () => {
+      const newName = prompt(`Rename "${folder.name}" to:`, folder.name)
+      if (!newName?.trim() || newName.trim() === folder.name) return
+      const trimmed = newName.trim()
+      renameFolderViaAPI(folderId, { name: trimmed })
+      // Update local cache
+      folder.name = trimmed
+      if (currentFolder === folder.name) currentFolder = trimmed
+      saveFoldersToAPI(folders)
+      renderFolders(); renderGrid()
+      showToast(`Renamed to "${trimmed}"`, 'success')
+    }},
+    { type: 'divider' },
+    { label: 'Delete Folder', icon: 'fa-trash', danger: true, action: () => {
+      if (!confirm(`Delete "${folder.name}" and its sub-folders? Images will be kept.`)) return
+      removeLocalFolder(folderId)
       saveFoldersToAPI(getCachedFolders())
       if (currentFolder === folder.name) currentFolder = ''
-      renderFolders()
-      renderGrid()
-      showToast(`Folder "${folder.name}" deleted`, 'success')
-    })
-  })
+      renderFolders(); renderGrid()
+      showToast(`"${folder.name}" deleted`, 'success')
+    }},
+  ]
+
+  ctxMenu.show(x, y, items)
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -356,7 +367,12 @@ function renderGrid(): void {
 // ── Grid View ───────────────────────────────────────────────────────────
 
 function renderGridView(container: HTMLElement, imgs: ImageRecord[]): void {
-  container.innerHTML = `<div class="admin-image-grid">${imgs.map(img => `
+  container.innerHTML = `<div class="admin-image-grid">${imgs.map(img => {
+    const folderBadges = (img.folders || []).slice(0, 3).map(fn =>
+      `<span class="admin-im-folder-badge" title="${escAttr(fn)}">${escHtml(fn.length > 10 ? fn.slice(0,10)+'…' : fn)}</span>`
+    ).join('')
+    const moreFolders = (img.folders || []).length > 3 ? `<span class="admin-im-folder-badge">+${(img.folders || []).length - 3}</span>` : ''
+    return `
     <div class="admin-image-card ${selectedIds.has(img.id) ? 'selected' : ''}" data-id="${img.id}">
       <div class="admin-image-card-check"><i class="fa-solid fa-circle-check"></i></div>
       <div class="admin-image-card-img-wrap">
@@ -364,12 +380,14 @@ function renderGridView(container: HTMLElement, imgs: ImageRecord[]): void {
       </div>
       <div class="img-info">
         <div class="img-name" title="${escAttr(img.filename)}">${escHtml(img.filename)}</div>
+        ${folderBadges ? `<div class="img-folders">${folderBadges}${moreFolders}</div>` : ''}
         <div class="img-meta">
           <span>${fmtSize(img.webpSize || img.size)}</span>
           <span>${fmtAspect(img)}</span>
         </div>
       </div>
-    </div>`).join('')}</div>`
+    </div>`
+  }).join('')}</div>`
 
   bindGridEvents(container, imgs)
 }
@@ -397,6 +415,7 @@ function renderListView(container: HTMLElement, imgs: ImageRecord[]): void {
             <td class="col-mono">${img.width || '?'}×${img.height || '?'}</td>
             <td class="col-mono">${fmtSize(img.webpSize || img.size)}</td>
             <td class="col-mono">${new Date(img.uploadedAt).toLocaleDateString()}</td>
+          <td>${(img.folders || []).map(fn => `<span class="admin-im-folder-badge">${escHtml(fn)}</span>`).join(' ')}</td>
           </tr>`).join('')}</tbody>
       </table>
     </div>`
@@ -579,6 +598,29 @@ function batchDelete(): void {
 function batchMove(): void {
   if (selectedIds.size === 0) return
   promptMoveFolder(Array.from(selectedIds))
+}
+
+function batchRemoveFolder(): void {
+  if (selectedIds.size === 0) return
+  const folders = getCachedFolders()
+  const options = folders.map(f => ({ name: f.name, value: f.name }))
+  const menu = createContextMenu()
+  const btn = document.getElementById('im-batch-rmfolder')!
+  const rect = btn.getBoundingClientRect()
+  const items: MenuItem[] = options.map(o => ({
+    label: o.name,
+    icon: 'fa-folder-minus',
+    action: async () => {
+      for (const id of selectedIds) {
+        await removeImageFromFolder(id, o.value)
+        removeLocalImage(id) // trigger re-sync
+      }
+      selectedIds.clear()
+      renderFolders(); renderGrid()
+      showToast(`Removed ${selectedIds.size} image(s) from "${o.name}"`, 'success')
+    },
+  }))
+  menu.show(rect.left, rect.bottom + 4, items)
 }
 
 function promptMoveFolder(ids: string[], anchorX?: number, anchorY?: number): void {

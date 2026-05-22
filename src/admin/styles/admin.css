@@ -739,3 +739,25 @@ textarea.admin-input { resize: vertical; min-height: 60px; line-height: 1.6; }
   .admin-content { padding: 12px; }
   .admin-topbar h2 { font-size: 0.95rem; }
 }
+
+/* ── Folder badges on image cards ──────────────────────────────────── */
+.admin-im-folder-badge {
+  display: inline-block;
+  font-size: 0.68rem;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--a-accent-subtle);
+  color: var(--a-accent);
+  margin-right: 3px;
+  margin-top: 2px;
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.img-folders { display: flex; flex-wrap: wrap; gap: 2px; }
+
+/* ── Folder tree hover ─────────────────────────────────────────────── */
+.admin-im-folder-item { position: relative; }
+.admin-im-folder-item:hover { background: var(--a-glass-h); }
+.admin-im-folder-item.active { background: var(--a-accent-subtle); }

@@ -528,6 +528,27 @@ addRoute('PUT', '/api/image-folders', async (request, env, _params) => {
   return json({ ok: true, count: data.length })
 })
 
+// ── Rename / update folder ──────────────────────────────────────────────
+
+addRoute('PATCH', '/api/image-folders/:id', async (request, env, params) => {
+  const authErr = await requireAuth(request, env)
+  if (authErr) return authErr
+  const patch = await request.json().catch(() => null)
+  if (!patch) return json({ error: 'Invalid body' }, 400)
+
+  if (patch.name) {
+    const old = await env.DB.prepare(`SELECT name FROM folders WHERE id = ?`).bind(params.id).first<{ name: string }>()
+    if (old?.name && old.name !== patch.name) {
+      await env.DB.prepare(`UPDATE image_folders SET folder_name = ? WHERE folder_name = ?`).bind(patch.name, old.name).run()
+      await env.DB.prepare(`UPDATE folders SET name = ? WHERE id = ?`).bind(patch.name, params.id).run()
+    }
+  }
+  if (patch.parentId !== undefined) {
+    await env.DB.prepare(`UPDATE folders SET parent_id = ? WHERE id = ?`).bind(patch.parentId || null, params.id).run()
+  }
+  return json({ ok: true })
+})
+
 // ══════════════════════════════════════════════════════════════════════════════
 // Main handler
 // ══════════════════════════════════════════════════════════════════════════════

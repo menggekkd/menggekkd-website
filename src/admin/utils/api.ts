@@ -424,6 +424,29 @@ export async function saveFoldersToAPI(folders: ImageFolder[]): Promise<boolean>
   } catch { return false }
 }
 
+/** Rename or move a folder via Worker API */
+export async function renameFolderViaAPI(id: string, patch: { name?: string; parentId?: string | null }): Promise<boolean> {
+  const token = localStorage.getItem(AUTH_TOKEN_KEY)
+  try {
+    const res = await fetch(`${API_BASE}/api/image-folders/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(patch),
+    })
+    if (res.ok && _folderCache) {
+      const f = _folderCache.find(fd => fd.id === id)
+      if (f) {
+        if (patch.name) f.name = patch.name
+        if (patch.parentId !== undefined) f.parentId = patch.parentId
+      }
+    }
+    return res.ok
+  } catch { return false }
+}
+
 // ══════════════════════════════════════════════════════════════════════════════
 // Local Storage (kept as fallback)
 // ══════════════════════════════════════════════════════════════════════════════
