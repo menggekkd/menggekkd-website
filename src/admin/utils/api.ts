@@ -494,7 +494,7 @@ export async function initImageStore(): Promise<void> {
 
 /** Generic API fetch helper — throws on network error, returns [] on empty */
 async function fetchFromAPI(path: string): Promise<unknown[]> {
-  const res = await fetch(`${API_BASE}${path}`)
+  const res = await fetch(`${API_BASE}${path}?t=${Date.now()}`)
   if (!res.ok) throw new Error(`API ${res.status}`)
   return res.json()
 }

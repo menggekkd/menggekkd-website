@@ -43,7 +43,7 @@ async function apiGet<T>(path: string): Promise<T[]> {
   const token = getToken()
   const headers: Record<string, string> = {}
   if (token) headers['Authorization'] = `Bearer ${token}`
-  const res = await fetch(`${API_BASE}${path}`, { headers })
+  const res = await fetch(`${API_BASE}${path}?t=${Date.now()}`, { headers })
   if (!res.ok) throw new Error(`API ${res.status}`)
   return res.json()
 }
