@@ -554,7 +554,13 @@ addRoute('PATCH', '/api/image-folders/:id', async (request, env, params) => {
   return json({ ok: true })
 })
 
-// ── Stats (public) ─────────────────────────────────────────────────────────
+// ── Stats (public, both /stats and /api/stats for compat) ──────────────────
+
+addRoute('GET', '/stats', async (_request, env, _params) => {
+  const img = await env.DB.prepare(`SELECT COUNT(*) as c FROM images`).first<{ c: number }>()
+  const fld = await env.DB.prepare(`SELECT COUNT(*) as c FROM folders`).first<{ c: number }>()
+  return json({ imageCount: img?.c || 0, folderCount: fld?.c || 0 })
+})
 
 addRoute('GET', '/api/stats', async (_request, env, _params) => {
   const img = await env.DB.prepare(`SELECT COUNT(*) as c FROM images`).first<{ c: number }>()
