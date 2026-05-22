@@ -29,9 +29,9 @@ const quickActions: QuickAction[] = [
   { id: 'artwork-gallery', label: 'Artwork Gallery', icon: 'fa-solid fa-paintbrush', navTarget: 'artworks', order: 1 },
   { id: 'new-document', label: 'New Document', icon: 'fa-solid fa-file-circle-plus', navTarget: 'documents', order: 2 },
   { id: 'manage-embeds', label: 'Embeds', icon: 'fa-solid fa-code', navTarget: 'embeds', order: 3 },
-  { id: 'work-process', label: 'Work Process', icon: 'fa-solid fa-list-check', navTarget: 'workproc', order: 4, btnClass: 'admin-btn-secondary' },
-  { id: 'markdown-editor', label: 'Markdown Editor', icon: 'fa-solid fa-pen-to-square', navTarget: 'editor', order: 5, btnClass: 'admin-btn-secondary' },
-  { id: 'asset-manager', label: 'Asset Manager', icon: 'fa-solid fa-box-archive', navTarget: 'assets', order: 6, btnClass: 'admin-btn-secondary' },
+  { id: 'work-process', label: 'Work Process', icon: 'fa-solid fa-images', navTarget: 'workproc', order: 4, btnClass: 'admin-btn-secondary' },
+  { id: 'markdown-editor', label: 'Markdown Editor', icon: 'fa-solid fa-file-pen', navTarget: 'editor', order: 5, btnClass: 'admin-btn-secondary' },
+  { id: 'asset-manager', label: 'Asset Manager', icon: 'fa-solid fa-store', navTarget: 'assets', order: 6, btnClass: 'admin-btn-secondary' },
 ]
 
 /** Get all registered quick actions (sorted by order) */
