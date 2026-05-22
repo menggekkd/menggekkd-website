@@ -6,7 +6,6 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "build:admin": "tsc && vite build --config vite.admin.config.ts && mv dist-admin/admin.html dist-admin/index.html",
     "preview": "vite preview"
   },
   "devDependencies": {
