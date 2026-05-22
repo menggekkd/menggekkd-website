@@ -270,9 +270,24 @@ const LS_ASSETS_KEY  = 'admin_local_assets'
 
 /** Upload images to Worker – sends as multipart FormData. Falls back to localStorage on failure. */
 export async function uploadImagesToAPI(files: File[], folder?: string): Promise<ImageRecord[]> {
+  // Extract dimensions before upload (Worker can't run Image() in its runtime)
+  const dimsMap = new Map<string, { width: number; height: number; aspectRatio: number }>()
+  await Promise.all(
+    files.map(async (f, i) => {
+      try {
+        const dims = await extractImageDimensions(f)
+        dimsMap.set(String(i), dims)
+      } catch { /* skip if extraction fails */ }
+    })
+  )
+
   const formData = new FormData()
   files.forEach(f => formData.append('files', f))
   if (folder) formData.append('folder', folder)
+  // Send dimensions as JSON so Worker can store them
+  if (dimsMap.size > 0) {
+    formData.append('dimensions', JSON.stringify(Object.fromEntries(dimsMap)))
+  }
 
   const token = localStorage.getItem(AUTH_TOKEN_KEY)
   const headers: Record<string, string> = {}
@@ -287,6 +302,15 @@ export async function uploadImagesToAPI(files: File[], folder?: string): Promise
     if (res.ok) {
       const data = await res.json()
       const images: ImageRecord[] = data.images || []
+      // The Worker also merges dimensions – double-check on client side
+      for (let i = 0; i < images.length; i++) {
+        const dims = dimsMap.get(String(i))
+        if (dims) {
+          images[i].width = dims.width
+          images[i].height = dims.height
+          images[i].aspectRatio = dims.aspectRatio
+        }
+      }
       cacheAddImages(images)
       return images
     }
@@ -294,6 +318,27 @@ export async function uploadImagesToAPI(files: File[], folder?: string): Promise
 
   // Fallback: compress + store locally
   return uploadImagesLocal(files, folder)
+}
+
+/** Extract width, height, aspectRatio from an image File using browser APIs */
+function extractImageDimensions(file: File): Promise<{ width: number; height: number; aspectRatio: number }> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => {
+      URL.revokeObjectURL(url)
+      resolve({
+        width: img.naturalWidth,
+        height: img.naturalHeight,
+        aspectRatio: img.naturalWidth / img.naturalHeight,
+      })
+    }
+    img.onerror = () => {
+      URL.revokeObjectURL(url)
+      reject(new Error('Failed to load image'))
+    }
+    img.src = url
+  })
 }
 
 /** Fetch image list from Worker. Falls back to localStorage. */

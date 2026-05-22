@@ -275,26 +275,30 @@ addRoute('POST', '/api/images/upload', async (request, env, _params) => {
   const formData = await request.formData()
   const folder = (formData.get('folder') as string) || ''
   const files = formData.getAll('files') as File[]
+  // Parse per-file dimensions sent by client (Worker can't run Image())
+  let dimensions: Record<string, { width: number; height: number; aspectRatio: number }> = {}
+  const dimsRaw = formData.get('dimensions') as string
+  if (dimsRaw) {
+    try { dimensions = JSON.parse(dimsRaw) } catch { /* ignore parse error */ }
+  }
 
   if (files.length === 0) return json({ error: 'No files provided' }, 400)
 
   const existing = await kvGetList<Record<string, unknown>>(env.DATA_KV, KV_IMAGES)
   const newRecords: Record<string, unknown>[] = []
 
-  for (const file of files) {
+  for (const [i, file] of files.entries()) {
     const id = crypto.randomUUID()
-    // Keep original extension from filename
     const ext = file.name.includes('.') ? file.name.split('.').pop() || 'webp' : 'webp'
     const r2Key = `images/${id}.${ext}`
     const mime = file.type || 'image/webp'
 
-    // Store in R2
     await env.IMAGE_R2.put(r2Key, file.stream(), {
       httpMetadata: { contentType: mime },
     })
 
-    // Worker URL to serve this image
     const url = `https://api.menggekkd.me/api/images/file/${id}`
+    const dims = dimensions[String(i)]
 
     newRecords.push({
       id,
@@ -302,6 +306,7 @@ addRoute('POST', '/api/images/upload', async (request, env, _params) => {
       r2Key,
       url,
       size: file.size,
+      ...(dims ? { width: dims.width, height: dims.height, aspectRatio: dims.aspectRatio } : {}),
       uploadedAt: new Date().toISOString(),
       folder: folder || undefined,
     })
