@@ -7,6 +7,7 @@ import { getAdminArtworks, saveAdminArtworks, downloadAsJSON } from '../data/bri
 import { showToast } from './Toast.ts'
 import { getLang } from '../../data/i18n.ts'
 import { getLocalImages, getLocalFolders } from '../utils/api.ts'
+import { openLightbox } from '../../components/Lightbox.ts'
 
 const CATEGORIES: Artwork['category'][] = ['illustrations', '3d', 'videos']
 
@@ -197,8 +198,8 @@ export async function renderArtworkManager(container: HTMLElement): Promise<void
             <!-- Right: preview -->
             <div style="flex:0 0 260px;display:flex;flex-direction:column;gap:12px">
               <div style="font-size:0.72rem;font-weight:700;color:var(--a-text-3);text-transform:uppercase;letter-spacing:0.06em">Preview</div>
-              <div id="aw-preview" style="flex:1;border-radius:var(--a-radius);overflow:hidden;background:var(--a-glass);min-height:200px;display:flex;align-items:center;justify-content:center">
-                ${d.url ? `<img src="${d.url}" style="max-width:100%;max-height:100%;object-fit:contain" onerror="this.parentElement.innerHTML='<span style=color:var(--a-text-3);font-size:0.8rem>Image not found</span>'" />` : '<span style="color:var(--a-text-3);font-size:0.8rem">Enter image URL to preview</span>'}
+              <div id="aw-preview" style="flex:1;border-radius:var(--a-radius);overflow:hidden;background:var(--a-glass);min-height:200px;display:flex;align-items:center;justify-content:center;cursor:${d.url?'pointer':'default'}">
+                ${d.url ? `<img src="${d.url}" style="max-width:100%;max-height:100%;object-fit:contain" onerror="this.parentElement.innerHTML='<span style=color:var(--a-text-3);font-size:0.8rem>Image not found</span>'" title="Click to open lightbox" />` : '<span style="color:var(--a-text-3);font-size:0.8rem">Enter image URL to preview</span>'}
               </div>
             </div>
           </div>
@@ -266,6 +267,28 @@ export async function renderArtworkManager(container: HTMLElement): Promise<void
       previewEl.innerHTML = v
         ? `<img src="${v}" style="max-width:100%;max-height:100%;object-fit:contain" onerror="this.parentElement.innerHTML='<span style=color:var(--a-text-3);font-size:0.8rem>Image not found</span>'" />`
         : '<span style="color:var(--a-text-3);font-size:0.8rem">Enter image URL to preview</span>'
+      previewEl.style.cursor = v ? 'pointer' : 'default'
+    })
+
+    // ── Click preview to open lightbox ──
+    previewEl.addEventListener('click', () => {
+      const currentUrl = (document.getElementById('aw-url') as HTMLInputElement).value.trim()
+      if (!currentUrl) return
+      const all = getAdminArtworks().length > 0 ? getAdminArtworks() : builtInArtworks
+      // Build a temporary artwork for the preview + the full list for navigation
+      const previewArtwork: Artwork = {
+        id: (document.getElementById('aw-id') as HTMLInputElement).value,
+        url: currentUrl,
+        thumbnail: currentUrl,
+        title: { en: (document.getElementById('aw-tEn') as HTMLInputElement).value, zh: (document.getElementById('aw-tZh') as HTMLInputElement).value },
+        description: { en: '', zh: '' },
+        date: (document.getElementById('aw-date') as HTMLInputElement).value,
+        category: (document.getElementById('aw-cat') as HTMLSelectElement).value as Artwork['category'],
+        aspectRatio: parseFloat((document.getElementById('aw-ratio') as HTMLInputElement).value) || 1,
+        featured: false,
+      }
+      const list = all.some(a => a.id === previewArtwork.id) ? all : [previewArtwork, ...all]
+      openLightbox(previewArtwork.id, list)
     })
 
     const close = () => { mc.innerHTML = '' }
