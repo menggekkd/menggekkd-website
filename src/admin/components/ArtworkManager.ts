@@ -301,7 +301,7 @@ function openLibraryPicker(onSelect: (url: string) => void): void {
   }
 
   const renderPickerImages = () => {
-    const folderImgs = pickerFolder ? images.filter(i => i.folder === pickerFolder) : images
+    const folderImgs = pickerFolder ? images.filter(i => (i.folders || []).includes(pickerFolder)) : images
     const q = pickerSearch
     const filtered = q ? folderImgs.filter(i =>
       i.filename.toLowerCase().includes(q) ||
@@ -357,7 +357,7 @@ function openLibraryPicker(onSelect: (url: string) => void): void {
       </div>
       ${folders.map(f => `
         <div class="admin-im-folder-item ${pickerFolder === f.name ? 'active' : ''}" data-folder="${esc(f.name)}" style="cursor:pointer">
-          <i class="fa-solid fa-folder"></i><span>${esc(f.name)}</span><span class="admin-im-folder-count">${images.filter(i => i.folder === f.name).length}</span>
+          <i class="fa-solid fa-folder"></i><span>${esc(f.name)}</span><span class="admin-im-folder-count">${images.filter(i => (i.folders || []).includes(f.name)).length}</span>
         </div>`).join('')}`
     tree.querySelectorAll('.admin-im-folder-item').forEach(item => {
       item.addEventListener('click', () => {

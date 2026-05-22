@@ -1,17 +1,14 @@
--- Image Hosting Schema for menggekkd-db (D1)
--- Run: npx wrangler d1 execute menggekkd-db --file=./schema.sql
+-- Image Hosting v2: Nested folders + multi-folder membership
 
--- Folders table
-CREATE TABLE IF NOT EXISTS folders (
+CREATE TABLE folders (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   parent_id TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  FOREIGN KEY (parent_id) REFERENCES folders(id) ON DELETE SET NULL
+  FOREIGN KEY (parent_id) REFERENCES folders(id) ON DELETE CASCADE
 );
 
--- Images table — folder is a plain text field matching folders.name
-CREATE TABLE IF NOT EXISTS images (
+CREATE TABLE images (
   id TEXT PRIMARY KEY,
   filename TEXT NOT NULL,
   r2_key TEXT NOT NULL,
@@ -20,7 +17,6 @@ CREATE TABLE IF NOT EXISTS images (
   width INTEGER,
   height INTEGER,
   aspect_ratio REAL,
-  folder TEXT,
   tags TEXT DEFAULT '[]',
   alt_en TEXT DEFAULT '',
   alt_zh TEXT DEFAULT '',
@@ -30,6 +26,14 @@ CREATE TABLE IF NOT EXISTS images (
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
--- Indexes
-CREATE INDEX IF NOT EXISTS idx_images_folder ON images(folder);
-CREATE INDEX IF NOT EXISTS idx_images_uploaded ON images(uploaded_at DESC);
+CREATE TABLE image_folders (
+  image_id TEXT NOT NULL,
+  folder_name TEXT NOT NULL,
+  PRIMARY KEY (image_id, folder_name),
+  FOREIGN KEY (image_id) REFERENCES images(id) ON DELETE CASCADE
+);
+
+CREATE INDEX idx_if_image ON image_folders(image_id);
+CREATE INDEX idx_if_folder ON image_folders(folder_name);
+CREATE INDEX idx_images_uploaded ON images(uploaded_at DESC);
+CREATE INDEX idx_folders_parent ON folders(parent_id);

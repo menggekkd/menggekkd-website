@@ -243,7 +243,7 @@ addRoute('PUT', '/api/documents', async (request, env, _params) => {
 // D1 Image Helpers — replaces KV for image & folder metadata
 // ══════════════════════════════════════════════════════════════════════════════
 
-function dbImageRow(row: Record<string, unknown>): Record<string, unknown> {
+function dbImageRow(row: Record<string, unknown>, folders: string[]): Record<string, unknown> {
   return {
     id: row.id,
     filename: row.filename,
@@ -253,7 +253,7 @@ function dbImageRow(row: Record<string, unknown>): Record<string, unknown> {
     width: row.width,
     height: row.height,
     aspectRatio: row.aspect_ratio,
-    folder: row.folder || undefined,
+    folders,
     tags: JSON.parse((row.tags as string) || '[]'),
     altEn: row.alt_en || '',
     altZh: row.alt_zh || '',
@@ -264,17 +264,28 @@ function dbImageRow(row: Record<string, unknown>): Record<string, unknown> {
   }
 }
 
+async function getImageFolders(db: D1Database, imageId: string): Promise<string[]> {
+  const { results } = await db.prepare(
+    `SELECT folder_name FROM image_folders WHERE image_id = ?`
+  ).bind(imageId).all<{ folder_name: string }>()
+  return results.map(r => r.folder_name)
+}
+
 // ══════════════════════════════════════════════════════════════════════════════
 // Image Endpoints (D1 + R2)
 // ══════════════════════════════════════════════════════════════════════════════
 
 addRoute('GET', '/api/images', async (_request, env, _params) => {
-  // Support optional ?folder= query for filtering
-  // For now, list all — client does filtering
   const { results } = await env.DB.prepare(
     `SELECT * FROM images ORDER BY uploaded_at DESC`
   ).all()
-  return json(results.map(dbImageRow))
+
+  const rows = await Promise.all(results.map(async (row: Record<string, unknown>) => {
+    const folders = await getImageFolders(env.DB, row.id as string)
+    return dbImageRow(row, folders)
+  }))
+
+  return json(rows)
 })
 
 addRoute('POST', '/api/images/upload', async (request, env, _params) => {
@@ -287,7 +298,9 @@ addRoute('POST', '/api/images/upload', async (request, env, _params) => {
   }
 
   const formData = await request.formData()
-  const folder = (formData.get('folder') as string) || null
+  const foldersRaw = (formData.get('folders') as string) || '[]'
+  let folders: string[] = []
+  try { folders = JSON.parse(foldersRaw) } catch { /* keep empty */ }
   const files = formData.getAll('files') as File[]
   let dimensions: Record<string, { width: number; height: number; aspectRatio: number }> = {}
   const dimsRaw = formData.get('dimensions') as string
@@ -309,14 +322,20 @@ addRoute('POST', '/api/images/upload', async (request, env, _params) => {
     })
 
     await env.DB.prepare(
-      `INSERT INTO images (id, filename, r2_key, url, size, width, height, aspect_ratio, folder, uploaded_at)
-       VALUES (?, ?, ?, '', ?, ?, ?, ?, ?, datetime('now'))`
+      `INSERT INTO images (id, filename, r2_key, url, size, width, height, aspect_ratio, uploaded_at)
+       VALUES (?, ?, ?, '', ?, ?, ?, ?, datetime('now'))`
     ).bind(
       id, file.name, r2Key,
       file.size,
       dims.width || null, dims.height || null, dims.aspectRatio || null,
-      folder,
     ).run()
+
+    // Insert folder associations
+    for (const fn of folders) {
+      if (fn) await env.DB.prepare(
+        `INSERT OR IGNORE INTO image_folders (image_id, folder_name) VALUES (?, ?)`
+      ).bind(id, fn).run()
+    }
 
     newRecords.push({
       id, filename: file.name, r2Key,
@@ -324,7 +343,7 @@ addRoute('POST', '/api/images/upload', async (request, env, _params) => {
       size: file.size,
       ...(dims.width ? { width: dims.width, height: dims.height, aspectRatio: dims.aspectRatio } : {}),
       uploadedAt: new Date().toISOString(),
-      folder: folder || undefined,
+      folders,
     })
   }
 
@@ -383,7 +402,7 @@ addRoute('PATCH', '/api/images/:id', async (request, env, params) => {
   const fields: string[] = []
   const values: unknown[] = []
   const map: Record<string, string> = {
-    filename: 'filename', folder: 'folder', size: 'size',
+    filename: 'filename', size: 'size',
     width: 'width', height: 'height', aspectRatio: 'aspect_ratio',
     uploadedAt: 'uploaded_at',
     altEn: 'alt_en', altZh: 'alt_zh',
@@ -394,6 +413,16 @@ addRoute('PATCH', '/api/images/:id', async (request, env, params) => {
     if (key in patch) {
       fields.push(`${col} = ?`)
       values.push(patch[key])
+    }
+  }
+
+  // Handle folders: replace all associations
+  if ('folders' in patch && Array.isArray(patch.folders)) {
+    await env.DB.prepare(`DELETE FROM image_folders WHERE image_id = ?`).bind(params.id).run()
+    for (const fn of patch.folders) {
+      if (fn) await env.DB.prepare(
+        `INSERT OR IGNORE INTO image_folders (image_id, folder_name) VALUES (?, ?)`
+      ).bind(params.id, fn).run()
     }
   }
 
@@ -434,6 +463,34 @@ addRoute('PATCH', '/api/images/:id', async (request, env, params) => {
   ).bind(...values).run()
 
   return json({ ok: true })
+})
+
+// ── Add/remove image from individual folders ───────────────────────────
+
+addRoute('POST', '/api/images/:id/folders', async (request, env, params) => {
+  const authErr = await requireAuth(request, env)
+  if (authErr) return authErr
+  const { folderName } = await request.json().catch(() => ({}))
+  if (!folderName) return json({ error: 'folderName required' }, 400)
+
+  await env.DB.prepare(
+    `INSERT OR IGNORE INTO image_folders (image_id, folder_name) VALUES (?, ?)`
+  ).bind(params.id, folderName).run()
+
+  const folders = await getImageFolders(env.DB, params.id)
+  return json({ ok: true, folders })
+})
+
+addRoute('DELETE', '/api/images/:id/folders/:folderName', async (request, env, params) => {
+  const authErr = await requireAuth(request, env)
+  if (authErr) return authErr
+
+  await env.DB.prepare(
+    `DELETE FROM image_folders WHERE image_id = ? AND folder_name = ?`
+  ).bind(params.id, params.folderName).run()
+
+  const folders = await getImageFolders(env.DB, params.id)
+  return json({ ok: true, folders })
 })
 
 // ── Folder Endpoints (D1) ────────────────────────────────────────────────

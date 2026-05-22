@@ -17,7 +17,7 @@ import {
   uploadImagesToAPI, deleteImageViaAPI, updateImageViaAPI,
   removeLocalImage, updateLocalImage,
   moveImagesToFolder, addLocalFolder, removeLocalFolder,
-  saveFoldersToAPI,
+  saveFoldersToAPI, removeImageFromFolder,
 } from '../utils/api.ts'
 import type { ImageRecord } from '../utils/api.ts'
 import { createContextMenu, type MenuItem } from './ContextMenu.ts'
@@ -195,7 +195,7 @@ async function uploadFiles(files: FileList): Promise<void> {
     return
   }
 
-  const recs = await uploadImagesToAPI(fileArray, currentFolder || undefined)
+  const recs = await uploadImagesToAPI(fileArray, currentFolder ? [currentFolder] : [])
   zone.classList.remove('uploading')
   if (recs.length > 0) {
     showToast(`Uploaded ${recs.length} image(s)`, 'success')
@@ -211,41 +211,74 @@ function renderFolders(): void {
   const tree = document.getElementById('im-folder-tree')!
   const folders = getCachedFolders()
   const images = getCachedImages()
-  const filtered = folderSearchQuery
-    ? folders.filter(f => f.name.toLowerCase().includes(folderSearchQuery))
-    : folders
 
-  // Count images per folder
+  // Count images per folder (from folders array on each image)
   const counts = new Map<string, number>()
-  counts.set('', images.filter(i => !i.folder).length) // root
-  for (const f of folders) {
-    counts.set(f.name, images.filter(i => i.folder === f.name).length)
+  for (const img of images) {
+    for (const fn of (img.folders || [])) {
+      counts.set(fn, (counts.get(fn) || 0) + 1)
+    }
   }
 
   const totalImages = images.length
 
+  // Build nested tree
+  const buildTree = (parentId: string | null, depth: number): string => {
+    const children = folders.filter(f => {
+      if (folderSearchQuery) return f.name.toLowerCase().includes(folderSearchQuery)
+      return (f.parentId || null) === parentId
+    })
+    if (children.length === 0) return ''
+    return children.map(f => {
+      const hasChildren = folders.some(c => c.parentId === f.id)
+      const isActive = currentFolder === f.name
+      return `
+        <li class="admin-im-folder-item ${isActive ? 'active' : ''}" data-folder="${escAttr(f.name)}" data-folder-id="${f.id}">
+          <span style="padding-left:${depth * 16}px">
+            <i class="fa-solid fa-folder${isActive ? '-open' : hasChildren ? '-tree' : ''}"></i>
+            <span>${escHtml(f.name)}</span>
+            <span class="admin-im-folder-count">${counts.get(f.name) || 0}</span>
+          </span>
+          <span class="admin-im-folder-actions">
+            <button class="admin-btn-icon admin-im-folder-sub" data-folder-id="${f.id}" data-folder-name="${escAttr(f.name)}" title="New sub-folder"><i class="fa-solid fa-plus"></i></button>
+            <button class="admin-btn-icon admin-im-folder-del" data-folder-id="${f.id}" title="Delete folder"><i class="fa-solid fa-xmark"></i></button>
+          </span>
+        </li>
+        ${buildTree(f.id, depth + 1)}
+      `
+    }).join('')
+  }
+
   tree.innerHTML = `
     <li class="admin-im-folder-item ${currentFolder === '' ? 'active' : ''}" data-folder="">
-      <i class="fa-solid fa-folder-open"></i><span>All Images</span><span class="admin-im-folder-count">${totalImages}</span>
+      <span><i class="fa-solid fa-folder-open"></i><span>All Images</span><span class="admin-im-folder-count">${totalImages}</span></span>
     </li>
-    ${filtered.map(f => `
-      <li class="admin-im-folder-item ${currentFolder === f.name ? 'active' : ''}" data-folder="${escAttr(f.name)}">
-        <i class="fa-solid fa-folder${currentFolder === f.name ? '-open' : ''}"></i>
-        <span>${escHtml(f.name)}</span>
-        <span class="admin-im-folder-count">${counts.get(f.name) || 0}</span>
-        <button class="admin-btn-icon admin-im-folder-del" data-folder-id="${f.id}" title="Delete folder"><i class="fa-solid fa-xmark"></i></button>
-      </li>
-    `).join('')}`
+    ${buildTree(null, 0)}`
 
   // Click to filter
-  tree.querySelectorAll('.admin-im-folder-item').forEach(li => {
+  tree.querySelectorAll('.admin-im-folder-item[data-folder]').forEach(li => {
     li.addEventListener('click', (e) => {
       const target = e.target as HTMLElement
-      if (target.closest('.admin-im-folder-del')) return
+      if (target.closest('button')) return
       currentFolder = (li.getAttribute('data-folder') || '')
       selectedIds.clear()
       renderFolders()
       renderGrid()
+    })
+  })
+
+  // New sub-folder
+  tree.querySelectorAll('.admin-im-folder-sub').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation()
+      const parentId = btn.getAttribute('data-folder-id')!
+      const parentName = btn.getAttribute('data-folder-name') || ''
+      const name = prompt(`New sub-folder under "${parentName}":`)
+      if (!name?.trim()) return
+      addLocalFolder({ id: crypto.randomUUID(), name: name.trim(), parentId, createdAt: new Date().toISOString() })
+      saveFoldersToAPI(getCachedFolders())
+      renderFolders()
+      showToast(`Folder "${name.trim()}" created`, 'success')
     })
   })
 
@@ -256,7 +289,7 @@ function renderFolders(): void {
       const id = btn.getAttribute('data-folder-id')!
       const folder = folders.find(f => f.id === id)
       if (!folder) return
-      if (!confirm(`Delete folder "${folder.name}"? Images inside will be moved to root.`)) return
+      if (!confirm(`Delete folder "${folder.name}"? Its sub-folders will also be deleted.`)) return
       removeLocalFolder(id)
       saveFoldersToAPI(getCachedFolders())
       if (currentFolder === folder.name) currentFolder = ''
@@ -280,7 +313,7 @@ function matchesSearch(img: ImageRecord, q: string): boolean {
     alt.toLowerCase().includes(q) ||
     desc.toLowerCase().includes(q) ||
     (img.tags || []).some(t => t.toLowerCase().includes(q)) ||
-    (img.folder || '').toLowerCase().includes(q)
+    (img.folders || []).join(' ').toLowerCase().includes(q)
   )
 }
 
@@ -291,7 +324,9 @@ function matchesSearch(img: ImageRecord, q: string): boolean {
 function renderGrid(): void {
   const container = document.getElementById('im-grid-container')!
   const allImgs = getCachedImages()
-  const folderImgs = currentFolder ? allImgs.filter(i => i.folder === currentFolder) : allImgs
+  const folderImgs = currentFolder
+    ? allImgs.filter(i => (i.folders || []).includes(currentFolder))
+    : allImgs
   const imgs = folderImgs.filter(i => matchesSearch(i, searchQuery))
 
   document.getElementById('im-count')!.textContent = `${imgs.length} images`
@@ -451,7 +486,7 @@ function updateBatchBar(): void {
 
 function selectAll(): void {
   const allImgs = getCachedImages()
-  const imgs = currentFolder ? allImgs.filter(i => i.folder === currentFolder) : allImgs
+  const imgs = currentFolder ? allImgs.filter(i => (i.folders || []).includes(currentFolder)) : allImgs
   const container = document.getElementById('im-grid-container')!
 
   if (selectedIds.size === imgs.length) {
@@ -501,14 +536,24 @@ function showContextMenu(x: number, y: number, id: string): void {
   if (!img) return
 
   const allImgs = getCachedImages()
-  const imgs = currentFolder ? allImgs.filter(i => i.folder === currentFolder) : allImgs
+  const imgs = currentFolder ? allImgs.filter(i => (i.folders || []).includes(currentFolder)) : allImgs
 
   const items: MenuItem[] = [
     { label: 'Preview', icon: 'fa-magnifying-glass', action: () => { openLightboxAdapter(img, imgs) } },
     { label: 'Edit Info', icon: 'fa-pen-to-square', action: () => openEditor(id) },
     { label: 'Copy URL', icon: 'fa-copy', action: () => { navigator.clipboard.writeText(img.webpUrl || img.url).then(() => showToast('URL copied', 'success')).catch(() => {}) } },
     { type: 'divider' },
-    { label: 'Move to Folder', icon: 'fa-folder-plus', keepOpen: true, action: () => promptMoveFolder([id], x, y) },
+    { label: 'Add to Folder', icon: 'fa-folder-plus', keepOpen: true, action: () => promptMoveFolder([id], x, y) },
+    ...((img.folders || []).map(fn => ({
+      label: `Remove from "${fn}"`,
+      icon: 'fa-folder-minus',
+      action: async () => {
+        await removeImageFromFolder(id, fn)
+        renderFolders(); renderGrid()
+        showToast(`Removed from "${fn}"`, 'success')
+      },
+    })) as MenuItem[]),
+    { type: 'divider' },
     { label: 'Download', icon: 'fa-download', action: () => downloadImage(img) },
     { type: 'divider' },
     { label: 'Delete', icon: 'fa-trash', danger: true, action: async () => { if (confirm(`Delete "${img.filename}"?`)) { removeLocalImage(id); deleteImageViaAPI(id); selectedIds.delete(id); renderFolders(); renderGrid(); showToast('Image deleted', 'success') } } },
@@ -665,7 +710,7 @@ function openEditor(id: string): void {
               <label>${lang==='zh'?'文件夹':'Folder'}</label>
               <select class="admin-input" id="im-edit-folder">
                 <option value="">${lang==='zh'?'根目录':'Root'}</option>
-                ${folders.map(f => `<option value="${escAttr(f.name)}" ${img.folder === f.name ? 'selected' : ''}>${escHtml(f.name)}</option>`).join('')}
+                ${folders.map(f => `<option value="${escAttr(f.name)}" ${(img.folders || []).includes(f.name) ? 'selected' : ''}>${escHtml(f.name)}</option>`).join('')}
               </select>
             </div>
             <div class="admin-input-group">
@@ -730,7 +775,7 @@ function openEditor(id: string): void {
       alt,
       description: desc,
       tags: tags.length ? tags : undefined,
-      folder: folder || undefined,
+      folders: folder ? [folder] : [],
       uploadedAt: dateVal ? new Date(dateVal).toISOString() : undefined,
     })
     updateImageViaAPI(id, {
@@ -738,7 +783,7 @@ function openEditor(id: string): void {
       alt,
       description: desc,
       tags: tags.length ? tags : undefined,
-      folder: folder || undefined,
+      folders: folder ? [folder] : [],
       uploadedAt: dateVal ? new Date(dateVal).toISOString() : undefined,
     })
     close()

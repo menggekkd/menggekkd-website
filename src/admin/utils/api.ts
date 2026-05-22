@@ -18,7 +18,7 @@ import type { LocalizedString } from '../../data/i18n.ts'
 export interface ImageRecord {
   id: string
   filename: string
-  url: string              // original format data-URL (always preserved)
+  url: string              // original format data-URL or Worker-served URL
   webpUrl?: string         // WebP compressed version
   thumbnailUrl?: string
   size: number             // original file size in bytes
@@ -27,7 +27,7 @@ export interface ImageRecord {
   height?: number          // natural pixel height
   aspectRatio?: number     // width / height
   uploadedAt: string
-  folder?: string          // folder path, e.g. "sketches" or "sketches/2024"
+  folders?: string[]       // v2: multiple folder memberships
   tags?: string[]          // user-defined tags
   alt?: LocalizedString    // alt text / caption (bilingual)
   description?: LocalizedString  // longer description / notes (bilingual)
@@ -269,7 +269,7 @@ const LS_ASSETS_KEY  = 'admin_local_assets'
 // ══════════════════════════════════════════════════════════════════════════════
 
 /** Upload images to Worker – sends as multipart FormData. Falls back to localStorage on failure. */
-export async function uploadImagesToAPI(files: File[], folder?: string): Promise<ImageRecord[]> {
+export async function uploadImagesToAPI(files: File[], folders?: string[]): Promise<ImageRecord[]> {
   // Extract dimensions before upload (Worker can't run Image() in its runtime)
   const dimsMap = new Map<string, { width: number; height: number; aspectRatio: number }>()
   await Promise.all(
@@ -283,7 +283,7 @@ export async function uploadImagesToAPI(files: File[], folder?: string): Promise
 
   const formData = new FormData()
   files.forEach(f => formData.append('files', f))
-  if (folder) formData.append('folder', folder)
+  if (folders && folders.length > 0) formData.append('folders', JSON.stringify(folders))
   // Send dimensions as JSON so Worker can store them
   if (dimsMap.size > 0) {
     formData.append('dimensions', JSON.stringify(Object.fromEntries(dimsMap)))
@@ -317,7 +317,7 @@ export async function uploadImagesToAPI(files: File[], folder?: string): Promise
   } catch { /* fall through to localStorage */ }
 
   // Fallback: compress + store locally
-  return uploadImagesLocal(files, folder)
+  return uploadImagesLocal(files, folders?.[0])
 }
 
 /** Extract width, height, aspectRatio from an image File using browser APIs */
@@ -350,6 +350,7 @@ export async function fetchImagesFromAPI(): Promise<ImageRecord[]> {
       // D1 returns flat fields — convert to LocalizedString format
       return raw.map((r: Record<string, unknown>) => ({
         ...r,
+        folders: r.folders as string[] || [],
         alt: (r.altEn || r.altZh) ? { en: (r.altEn as string) || '', zh: (r.altZh as string) || '' } : undefined,
         description: (r.descEn || r.descZh) ? { en: (r.descEn as string) || '', zh: (r.descZh as string) || '' } : undefined,
       })) as ImageRecord[]
@@ -498,18 +499,78 @@ export function updateLocalImage(id: string, patch: Partial<ImageRecord>): void 
 export function moveImagesToFolder(ids: string[], folder: string): void {
   const images = getLocalImages()
   for (const img of images) {
-    if (ids.includes(img.id)) img.folder = folder || undefined
+    if (ids.includes(img.id)) {
+      const folders = img.folders || []
+      if (!folders.includes(folder)) folders.push(folder)
+      img.folders = folders
+    }
   }
   localStorage.setItem(LS_IMAGES_KEY, JSON.stringify(images))
-  // Update cache + sync to API
-  const patch = { folder: folder || undefined }
+  // Sync to API
   ids.forEach(id => {
-    cacheUpdateImage(id, patch)
-    updateImageViaAPI(id, patch) // fire-and-forget
+    // POST to add folder
+    const token = localStorage.getItem(AUTH_TOKEN_KEY)
+    fetch(`${API_BASE}/api/images/${encodeURIComponent(id)}/folders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify({ folderName: folder }),
+    }).catch(() => {})
+  })
+  // Update cache
+  ids.forEach(id => {
+    if (_imageCache) {
+      const img = _imageCache.find(i => i.id === id)
+      if (img) {
+        const f = img.folders || []
+        if (!f.includes(folder)) img.folders = [...f, folder]
+      }
+    }
   })
 }
 
-// ── Folder management ──────────────────────────────────────────────────────
+// ── Folder membership API ──────────────────────────────────────────────
+
+export async function addImageToFolder(imageId: string, folderName: string): Promise<boolean> {
+  const token = localStorage.getItem(AUTH_TOKEN_KEY)
+  try {
+    const res = await fetch(`${API_BASE}/api/images/${encodeURIComponent(imageId)}/folders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify({ folderName }),
+    })
+    if (res.ok) {
+      const data = await res.json()
+      // Update cache
+      if (_imageCache) {
+        const img = _imageCache.find(i => i.id === imageId)
+        if (img) img.folders = data.folders || []
+      }
+      return true
+    }
+  } catch { /* fall through */ }
+  return false
+}
+
+export async function removeImageFromFolder(imageId: string, folderName: string): Promise<boolean> {
+  const token = localStorage.getItem(AUTH_TOKEN_KEY)
+  try {
+    const res = await fetch(`${API_BASE}/api/images/${encodeURIComponent(imageId)}/folders/${encodeURIComponent(folderName)}`, {
+      method: 'DELETE',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
+    if (res.ok) {
+      const data = await res.json()
+      if (_imageCache) {
+        const img = _imageCache.find(i => i.id === imageId)
+        if (img) img.folders = data.folders || []
+      }
+      return true
+    }
+  } catch { /* fall through */ }
+  return false
+}
+
+// ── Folder management (kept for compatibility) ──────────────────────────
 
 const LS_FOLDERS_KEY = 'admin_local_folders'
 
@@ -541,22 +602,19 @@ export function removeLocalFolder(id: string): void {
   const folderNames = new Set(folders.filter(f => toRemove.has(f.id)).map(f => f.name))
   let changed = false
   for (const img of images) {
-    if (img.folder && folderNames.has(img.folder)) {
-      img.folder = undefined
+    const flds = img.folders || []
+    const filtered = flds.filter(fn => !folderNames.has(fn))
+    if (filtered.length !== flds.length) {
+      img.folders = filtered
       changed = true
     }
   }
   if (changed) localStorage.setItem(LS_IMAGES_KEY, JSON.stringify(images))
-  // Also update cache + API for affected images
-  if (changed) {
-    const patch = { folder: undefined as string | undefined }
-    if (_imageCache) {
-      for (const img of _imageCache) {
-        if (img.folder && folderNames.has(img.folder)) {
-          img.folder = undefined
-          updateImageViaAPI(img.id, patch) // fire-and-forget sync
-        }
-      }
+  // Also update cache for affected images
+  if (changed && _imageCache) {
+    for (const img of _imageCache) {
+      const flds = img.folders || []
+      img.folders = flds.filter(fn => !folderNames.has(fn))
     }
   }
 }
@@ -606,7 +664,7 @@ export function deleteLocalAsset(name: string): void {
 // Local upload fallback (used when Worker API is unavailable)
 // ══════════════════════════════════════════════════════════════════════════════
 
-async function uploadImagesLocal(files: File[], folder?: string): Promise<ImageRecord[]> {
+async function uploadImagesLocal(files: File[], _folder?: string): Promise<ImageRecord[]> {
   // Dynamic import to avoid circular dependency
   const { compressToWebP } = await import('./imageCompress.ts')
   const recs: ImageRecord[] = []
@@ -628,7 +686,6 @@ async function uploadImagesLocal(files: File[], folder?: string): Promise<ImageR
         height: c.height,
         aspectRatio: c.aspectRatio,
         uploadedAt: new Date().toISOString(),
-        folder: folder || undefined,
       })
     } catch {
       recs.push({
@@ -637,7 +694,6 @@ async function uploadImagesLocal(files: File[], folder?: string): Promise<ImageR
         url: await toDataURL(f),
         size: f.size,
         uploadedAt: new Date().toISOString(),
-        folder: folder || undefined,
       })
     }
   }
