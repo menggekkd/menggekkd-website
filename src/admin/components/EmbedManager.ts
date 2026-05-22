@@ -1,10 +1,12 @@
 /**
  * EmbedManager — CRUD for embedded media (modal-based editing)
+ * v2: bilingual tabs, width×height → aspect ratio, type-aware external URL
  */
 import { embeds as builtInEmbeds } from '../../data/embeds.ts'
 import type { EmbedItem, EmbedType } from '../../data/embeds.ts'
 import { getAdminEmbeds, saveAdminEmbeds, downloadAsJSON } from '../data/bridge.ts'
 import { showToast } from './Toast.ts'
+import { getLang } from '../../data/i18n.ts'
 
 const TYPES: EmbedType[] = ['youtube', 'bilibili', 'sketchfab', 'generic']
 
@@ -69,21 +71,47 @@ export async function renderEmbedManager(container: HTMLElement): Promise<void> 
     const mc = document.getElementById('em-modal-container')!
     const existing = editId ? (getAdminEmbeds().length>0?getAdminEmbeds():builtInEmbeds).find(e=>e.id===editId) : null
     const d = existing || { id:`em-${Date.now()}`, type:'youtube' as EmbedType, iframeUrl:'', aspectRatio:16/9, title:{en:'',zh:''} }
-    const tEn = typeof d.title==='string'?d.title:(d.title?.en??''); const tZh = typeof d.title==='string'?d.title:(d.title?.zh??'')
+    const tEn = typeof d.title==='string'?d.title:(d.title?.en??'')
+    const tZh = typeof d.title==='string'?d.title:(d.title?.zh??'')
+    const isGeneric = d.type === 'generic'
+    const lang = getLang()
+
+    // Compute width/height from aspect ratio
+    const defaultW = 1280
+    const w = Math.round(defaultW)
+    const h = Math.round(defaultW / d.aspectRatio)
 
     mc.innerHTML = `
       <div class="admin-modal-overlay" id="em-overlay">
-        <div class="admin-modal">
-          <div class="admin-modal-header"><h3>${existing?'Edit Embed':'New Embed'}</h3><button class="admin-modal-close" id="em-close"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="admin-modal admin-modal-wide">
+          <div class="admin-modal-header"><h3>${existing?(lang==='zh'?'编辑嵌入':'Edit Embed'):(lang==='zh'?'新建嵌入':'New Embed')}</h3><button class="admin-modal-close" id="em-close"><i class="fa-solid fa-xmark"></i></button></div>
           <div class="admin-modal-body">
+            <!-- Language tabs -->
+            <div style="display:flex;gap:4px;margin-bottom:8px">
+              <button class="admin-btn admin-btn-sm admin-btn-secondary em-lang-tab active" data-lang="en">EN</button>
+              <button class="admin-btn admin-btn-sm admin-btn-secondary em-lang-tab" data-lang="zh">中文</button>
+            </div>
+            <!-- EN panel -->
+            <div class="em-lang-panel" data-lang="en">
+              <div class="admin-modal-grid">
+                <div class="admin-input-group"><label>Title (EN)</label><input class="admin-input" id="em-tEn" value="${esc(tEn)}" /></div>
+              </div>
+            </div>
+            <!-- ZH panel -->
+            <div class="em-lang-panel" data-lang="zh" style="display:none">
+              <div class="admin-modal-grid">
+                <div class="admin-input-group"><label>标题 (中文)</label><input class="admin-input" id="em-tZh" value="${esc(tZh)}" /></div>
+              </div>
+            </div>
+            <!-- Shared fields -->
             <div class="admin-modal-grid">
               <div class="admin-input-group"><label>ID</label><input class="admin-input" id="em-id" value="${d.id}" /></div>
               <div class="admin-input-group"><label>Type</label><select class="admin-input" id="em-type">${TYPES.map(t=>`<option ${d.type===t?'selected':''}>${t}</option>`).join('')}</select></div>
-              <div class="admin-input-group"><label>Title (EN)</label><input class="admin-input" id="em-tEn" value="${esc(tEn)}" /></div>
-              <div class="admin-input-group"><label>Title (ZH)</label><input class="admin-input" id="em-tZh" value="${esc(tZh)}" /></div>
-              <div class="admin-input-group" style="grid-column:1/-1"><label>Iframe URL</label><input class="admin-input" id="em-iframe" value="${d.iframeUrl}" /></div>
-              <div class="admin-input-group"><label>External URL</label><input class="admin-input" id="em-ext" value="${d.externalUrl||''}" /></div>
-              <div class="admin-input-group"><label>Aspect Ratio</label><input type="number" step="0.01" class="admin-input" id="em-ratio" value="${d.aspectRatio}" /></div>
+              <div class="admin-input-group"><label>Iframe URL</label><input class="admin-input" id="em-iframe" value="${d.iframeUrl}" /></div>
+              <div class="admin-input-group"><label>External URL</label><input class="admin-input" id="em-ext" value="${d.externalUrl||''}" ${isGeneric?'':'readonly style="opacity:0.55"'} /></div>
+              <div class="admin-input-group"><label>Width</label><input type="number" class="admin-input" id="em-w" value="${w}" /></div>
+              <div class="admin-input-group"><label>Height</label><input type="number" class="admin-input" id="em-h" value="${h}" /></div>
+              <div class="admin-input-group"><label>Aspect Ratio <span style="font-size:0.7rem;color:var(--a-text-3)" id="em-ar-display">${d.aspectRatio.toFixed(2)}</span></label><input type="hidden" id="em-ratio" value="${d.aspectRatio}" /></div>
             </div>
           </div>
           <div class="admin-modal-actions">
@@ -93,23 +121,82 @@ export async function renderEmbedManager(container: HTMLElement): Promise<void> 
         </div>
       </div>`
 
+    // ── Language tab switching ──────────────────────────────────────────
+    mc.querySelectorAll('.em-lang-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        mc.querySelectorAll('.em-lang-tab').forEach(b => b.classList.remove('active'))
+        btn.classList.add('active')
+        const targetLang = btn.getAttribute('data-lang')
+        mc.querySelectorAll('.em-lang-panel').forEach(p => {
+          (p as HTMLElement).style.display = p.getAttribute('data-lang') === targetLang ? '' : 'none'
+        })
+      })
+    })
+
+    // ── Width/Height → auto-calculate Aspect Ratio ─────────────────────
+    const wEl = document.getElementById('em-w') as HTMLInputElement
+    const hEl = document.getElementById('em-h') as HTMLInputElement
+    const ratioEl = document.getElementById('em-ratio') as HTMLInputElement
+    const arDisplay = document.getElementById('em-ar-display')!
+    function updateAR(): void {
+      const wv = parseFloat(wEl.value) || 0
+      const hv = parseFloat(hEl.value) || 0
+      const ar = hv > 0 ? wv / hv : 0
+      ratioEl.value = String(ar)
+      arDisplay.textContent = ar > 0 ? ar.toFixed(2) : '?'
+    }
+    wEl.addEventListener('input', updateAR)
+    hEl.addEventListener('input', updateAR)
+
+    // ── Type change → update External URL readonly + auto-generate ─────
+    const typeEl = document.getElementById('em-type') as HTMLSelectElement
+    const extEl = document.getElementById('em-ext') as HTMLInputElement
+    const iframeEl = document.getElementById('em-iframe') as HTMLInputElement
+
+    function updateExternal(): void {
+      const t = typeEl.value as EmbedType
+      if (t === 'generic') {
+        extEl.readOnly = false; extEl.style.opacity = '1'
+      } else {
+        extEl.readOnly = true; extEl.style.opacity = '0.55'
+        // Auto-generate from iframe URL
+        const iframe = iframeEl.value
+        if (t === 'youtube') {
+          const m = iframe.match(/(?:embed\/|watch\?v=)([a-zA-Z0-9_-]+)/)
+          if (m) extEl.value = `https://youtu.be/${m[1]}`
+        } else if (t === 'bilibili') {
+          const m = iframe.match(/bvid=([a-zA-Z0-9]+)/) || iframe.match(/\/video\/(BV[a-zA-Z0-9]+)/)
+          if (m) extEl.value = `https://www.bilibili.com/video/${m[1]}/`
+        } else if (t === 'sketchfab') {
+          const m = iframe.match(/(?:models\/|embed\/)([a-f0-9]{32})/)
+          if (m) extEl.value = `https://sketchfab.com/3d-models/${m[1]}`
+        }
+      }
+    }
+    typeEl.addEventListener('change', updateExternal)
+    iframeEl.addEventListener('input', updateExternal)
+    // Initial auto-generate on edit
+    if (!existing?.externalUrl) updateExternal()
+
+    // ── Close / Save ───────────────────────────────────────────────────
     const close = () => { mc.innerHTML = '' }
     document.getElementById('em-close')?.addEventListener('click', close)
     document.getElementById('em-cancel')?.addEventListener('click', close)
     document.getElementById('em-overlay')?.addEventListener('click', e => { if(e.target===e.currentTarget) close() })
     document.getElementById('em-save')?.addEventListener('click', async () => {
+      updateAR()
       const updated: EmbedItem = {
         id:(document.getElementById('em-id') as HTMLInputElement).value,
-        type:(document.getElementById('em-type') as HTMLSelectElement).value as EmbedType,
-        iframeUrl:(document.getElementById('em-iframe') as HTMLInputElement).value,
-        externalUrl:(document.getElementById('em-ext') as HTMLInputElement).value||undefined,
+        type:typeEl.value as EmbedType,
+        iframeUrl:iframeEl.value,
+        externalUrl:extEl.value||undefined,
         title:{en:(document.getElementById('em-tEn') as HTMLInputElement).value,zh:(document.getElementById('em-tZh') as HTMLInputElement).value},
-        aspectRatio:parseFloat((document.getElementById('em-ratio') as HTMLInputElement).value)||16/9,
+        aspectRatio:parseFloat(ratioEl.value)||16/9,
       }
       const all = getAdminEmbeds().length>0?getAdminEmbeds():[...builtInEmbeds]
       const idx = all.findIndex(e=>e.id===updated.id)
       if(idx>=0) all[idx]=updated; else all.unshift(updated)
-      await saveAdminEmbeds(all); showToast(`Embed saved`,'success'); close(); refreshTable()
+      await saveAdminEmbeds(all); showToast('Embed saved','success'); close(); refreshTable()
     })
   }
 
