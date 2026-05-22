@@ -12,6 +12,7 @@ import './styles/admin.css'
 import '../styles/lightbox.css'
 import { isAuthenticated } from './utils/api.ts'
 import { initDataBridge } from './data/bridge.ts'
+import { initImageStore } from './utils/api.ts'
 import { renderLoginPage } from './components/AdminAuth.ts'
 import { AdminLayout } from './components/AdminLayout.ts'
 import type { NavSection } from './components/AdminLayout.ts'
@@ -85,7 +86,7 @@ async function bootstrap(): Promise<void> {
   const root = document.getElementById('admin-root')!
   if (!root) return
 
-  await initDataBridge()
+  await Promise.all([initDataBridge(), initImageStore()])
 
   if (!isAuthenticated()) {
     renderLoginPage(root, {

@@ -13,7 +13,10 @@ compatibility_date = "2025-05-22"
 binding = "DATA_KV"
 id = "a23f554b6efb4f15abe338988c2454d9"
 preview_id = "7a5cf4eebec2418f9701ea7f19a27340"
-
+# ── R2 Bucket (enable R2 in Cloudflare Dashboard first, then uncomment) ───
+# [[r2_buckets]]
+# binding = "IMAGE_R2"
+# bucket_name = "menggekkd-images"
 # ── Secrets (set before first deploy) ─────────────────────────────────────
 #   npx wrangler secret put ADMIN_PASSWORD_HASH
 #   npx wrangler secret put JWT_SECRET

@@ -137,17 +137,27 @@ const KV_KEYS = {
 // Router
 // ══════════════════════════════════════════════════════════════════════════════
 
-type Handler = (request: Request, env: Env) => Promise<Response>
+type Handler = (request: Request, env: Env, params: Record<string, string>) => Promise<Response>
 
-const routes: Map<string, Handler> = new Map()
+interface Route {
+  method: string
+  pattern: URLPattern
+  handler: Handler
+}
+
+const routes: Route[] = []
 
 function addRoute(method: string, path: string, handler: Handler): void {
-  routes.set(`${method}:${path}`, handler)
+  routes.push({
+    method,
+    pattern: new URLPattern({ pathname: path }),
+    handler,
+  })
 }
 
 // ── Auth ──────────────────────────────────────────────────────────────────
 
-addRoute('POST', '/api/auth/login', async (request, env) => {
+addRoute('POST', '/api/auth/login', async (request, env, _params) => {
   const { password } = await request.json().catch(() => ({}))
   if (!password) return json({ error: 'Password required' }, 400)
 
@@ -165,12 +175,12 @@ addRoute('POST', '/api/auth/login', async (request, env) => {
 
 // ── Artworks (GET public, PUT protected) ──────────────────────────────────
 
-addRoute('GET', '/api/artworks', async (_request, env) => {
+addRoute('GET', '/api/artworks', async (_request, env, _params) => {
   const data = await kvGetList(env.DATA_KV, KV_KEYS.artworks)
   return json(data)
 })
 
-addRoute('PUT', '/api/artworks', async (request, env) => {
+addRoute('PUT', '/api/artworks', async (request, env, _params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
   const data = await request.json().catch(() => null)
@@ -181,12 +191,12 @@ addRoute('PUT', '/api/artworks', async (request, env) => {
 
 // ── Embeds (GET public, PUT protected) ────────────────────────────────────
 
-addRoute('GET', '/api/embeds', async (_request, env) => {
+addRoute('GET', '/api/embeds', async (_request, env, _params) => {
   const data = await kvGetList(env.DATA_KV, KV_KEYS.embeds)
   return json(data)
 })
 
-addRoute('PUT', '/api/embeds', async (request, env) => {
+addRoute('PUT', '/api/embeds', async (request, env, _params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
   const data = await request.json().catch(() => null)
@@ -197,12 +207,12 @@ addRoute('PUT', '/api/embeds', async (request, env) => {
 
 // ── Work Processes (GET public, PUT protected) ────────────────────────────
 
-addRoute('GET', '/api/work-processes', async (_request, env) => {
+addRoute('GET', '/api/work-processes', async (_request, env, _params) => {
   const data = await kvGetList(env.DATA_KV, KV_KEYS.workProcesses)
   return json(data)
 })
 
-addRoute('PUT', '/api/work-processes', async (request, env) => {
+addRoute('PUT', '/api/work-processes', async (request, env, _params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
   const data = await request.json().catch(() => null)
@@ -213,17 +223,135 @@ addRoute('PUT', '/api/work-processes', async (request, env) => {
 
 // ── Documents (GET public, PUT protected) ─────────────────────────────────
 
-addRoute('GET', '/api/documents', async (_request, env) => {
+addRoute('GET', '/api/documents', async (_request, env, _params) => {
   const data = await kvGetList(env.DATA_KV, KV_KEYS.documents)
   return json(data)
 })
 
-addRoute('PUT', '/api/documents', async (request, env) => {
+addRoute('PUT', '/api/documents', async (request, env, _params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
   const data = await request.json().catch(() => null)
   if (!Array.isArray(data)) return json({ error: 'Expected array' }, 400)
   await kvPutList(env.DATA_KV, KV_KEYS.documents, data)
+  return json({ ok: true, count: data.length })
+})
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Image KV keys
+// ══════════════════════════════════════════════════════════════════════════════
+
+const KV_IMAGES = 'data:images'
+const KV_FOLDERS = 'data:imageFolders'
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Image record type (duplicated from api.ts to keep Worker self-contained)
+// ══════════════════════════════════════════════════════════════════════════════
+
+interface ImageFolder {
+  id: string
+  name: string
+  parentId: string | null
+  createdAt: string
+}
+
+// ── Image Endpoints ──────────────────────────────────────────────────────
+
+addRoute('GET', '/api/images', async (_request, env, _params) => {
+  const data = await kvGetList(env.DATA_KV, KV_IMAGES)
+  return json(data)
+})
+
+addRoute('POST', '/api/images/upload', async (request, env, _params) => {
+  const authErr = await requireAuth(request, env)
+  if (authErr) return authErr
+
+  const contentType = request.headers.get('Content-Type') || ''
+  if (!contentType.includes('multipart/form-data')) {
+    return json({ error: 'Expected multipart/form-data' }, 400)
+  }
+
+  const formData = await request.formData()
+  const folder = (formData.get('folder') as string) || ''
+  const files = formData.getAll('files') as File[]
+
+  if (files.length === 0) return json({ error: 'No files provided' }, 400)
+
+  const existing = await kvGetList<Record<string, unknown>>(env.DATA_KV, KV_IMAGES)
+  const newRecords: Record<string, unknown>[] = []
+
+  for (const file of files) {
+    // Convert to base64 data URL for KV storage
+    const arrayBuffer = await file.arrayBuffer()
+    const bytes = new Uint8Array(arrayBuffer)
+    const base64 = btoa(String.fromCharCode(...bytes))
+    const mime = file.type || 'image/webp'
+    const dataUrl = `data:${mime};base64,${base64}`
+
+    const id = crypto.randomUUID()
+    newRecords.push({
+      id,
+      filename: file.name,
+      url: dataUrl,
+      size: file.size,
+      uploadedAt: new Date().toISOString(),
+      folder: folder || undefined,
+    })
+  }
+
+  const updated = [...existing, ...newRecords]
+  await kvPutList(env.DATA_KV, KV_IMAGES, updated)
+
+  return json({ ok: true, images: newRecords, count: newRecords.length })
+})
+
+addRoute('DELETE', '/api/images/:id', async (request, env, params) => {
+  const authErr = await requireAuth(request, env)
+  if (authErr) return authErr
+
+  const id = params.id
+  const existing = await kvGetList<Record<string, unknown>>(env.DATA_KV, KV_IMAGES)
+  const filtered = existing.filter((r: Record<string, unknown>) => r.id !== id)
+
+  if (filtered.length === existing.length) {
+    return json({ error: 'Image not found' }, 404)
+  }
+
+  await kvPutList(env.DATA_KV, KV_IMAGES, filtered)
+  return json({ ok: true })
+})
+
+addRoute('PATCH', '/api/images/:id', async (request, env, params) => {
+  const authErr = await requireAuth(request, env)
+  if (authErr) return authErr
+
+  const patch = await request.json().catch(() => null)
+  if (!patch || typeof patch !== 'object') return json({ error: 'Invalid patch' }, 400)
+
+  const id = params.id
+  const existing = await kvGetList<Record<string, unknown>>(env.DATA_KV, KV_IMAGES)
+  const idx = existing.findIndex((r: Record<string, unknown>) => r.id === id)
+
+  if (idx < 0) return json({ error: 'Image not found' }, 404)
+
+  existing[idx] = { ...existing[idx], ...patch }
+  await kvPutList(env.DATA_KV, KV_IMAGES, existing)
+  return json({ ok: true, image: existing[idx] })
+})
+
+// ── Image Folders ────────────────────────────────────────────────────────
+
+addRoute('GET', '/api/image-folders', async (_request, env, _params) => {
+  const data = await kvGetList<ImageFolder>(env.DATA_KV, KV_FOLDERS)
+  return json(data)
+})
+
+addRoute('PUT', '/api/image-folders', async (request, env, _params) => {
+  const authErr = await requireAuth(request, env)
+  if (authErr) return authErr
+  const data = await request.json().catch(() => null)
+  if (!Array.isArray(data)) return json({ error: 'Expected array' }, 400)
+  await kvPutList(env.DATA_KV, KV_FOLDERS, data)
   return json({ ok: true, count: data.length })
 })
 
@@ -235,7 +363,6 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
     const method = request.method
-    const path = url.pathname
 
     // CORS preflight
     if (method === 'OPTIONS') {
@@ -245,16 +372,22 @@ export default {
       })
     }
 
-    // Route matching
-    const key = `${method}:${path}`
-    const handler = routes.get(key)
-    if (handler) {
-      const res = await handler(request, env)
-      const headers = new Headers(res.headers)
-      for (const [k, v] of Object.entries(corsHeaders(request.headers.get('Origin')))) {
-        headers.set(k, v)
+    // Route matching with URLPattern
+    for (const route of routes) {
+      if (route.method !== method) continue
+      const match = route.pattern.exec(url)
+      if (match) {
+        const params: Record<string, string> = {}
+        for (const [key, value] of Object.entries(match.pathname.groups)) {
+          if (value) params[key] = value
+        }
+        const res = await route.handler(request, env, params)
+        const headers = new Headers(res.headers)
+        for (const [k, v] of Object.entries(corsHeaders(request.headers.get('Origin')))) {
+          headers.set(k, v)
+        }
+        return new Response(res.body, { status: res.status, statusText: res.statusText, headers })
       }
-      return new Response(res.body, { status: res.status, statusText: res.statusText, headers })
     }
 
     return json({ error: 'Not found' }, 404, corsHeaders(request.headers.get('Origin')))

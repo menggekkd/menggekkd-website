@@ -264,6 +264,124 @@ const LS_IMAGES_KEY  = 'admin_local_images'
 const LS_CONTENT_KEY = 'admin_local_content'
 const LS_ASSETS_KEY  = 'admin_local_assets'
 
+// ══════════════════════════════════════════════════════════════════════════════
+// Image API (Worker KV backend)
+// ══════════════════════════════════════════════════════════════════════════════
+
+/** Upload images to Worker – sends as multipart FormData. Falls back to localStorage on failure. */
+export async function uploadImagesToAPI(files: File[], folder?: string): Promise<ImageRecord[]> {
+  const formData = new FormData()
+  files.forEach(f => formData.append('files', f))
+  if (folder) formData.append('folder', folder)
+
+  const token = localStorage.getItem(AUTH_TOKEN_KEY)
+  const headers: Record<string, string> = {}
+  if (token) headers['Authorization'] = `Bearer ${token}`
+
+  try {
+    const res = await fetch(`${API_BASE}/api/images/upload`, {
+      method: 'POST',
+      headers,
+      body: formData,
+    })
+    if (res.ok) {
+      const data = await res.json()
+      return data.images || []
+    }
+  } catch { /* fall through to localStorage */ }
+
+  // Fallback: compress + store locally
+  return uploadImagesLocal(files, folder)
+}
+
+/** Fetch image list from Worker. Falls back to localStorage. */
+export async function fetchImagesFromAPI(): Promise<ImageRecord[]> {
+  try {
+    const res = await fetch(`${API_BASE}/api/images`)
+    if (res.ok) return res.json()
+  } catch { /* fall through */ }
+  return getLocalImages()
+}
+
+/** Delete an image via Worker API. Falls back to localStorage. */
+export async function deleteImageViaAPI(id: string): Promise<boolean> {
+  const token = localStorage.getItem(AUTH_TOKEN_KEY)
+  try {
+    const res = await fetch(`${API_BASE}/api/images/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
+    return res.ok
+  } catch { return false }
+}
+
+/** Update image metadata via Worker API. */
+export async function updateImageViaAPI(id: string, patch: Partial<ImageRecord>): Promise<boolean> {
+  const token = localStorage.getItem(AUTH_TOKEN_KEY)
+  try {
+    const res = await fetch(`${API_BASE}/api/images/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(patch),
+    })
+    return res.ok
+  } catch { return false }
+}
+
+// ── Folder API ──────────────────────────────────────────────────────────
+
+export async function fetchFoldersFromAPI(): Promise<ImageFolder[]> {
+  try {
+    const res = await fetch(`${API_BASE}/api/image-folders`)
+    if (res.ok) return res.json()
+  } catch { /* fall through */ }
+  return getLocalFolders()
+}
+
+export async function saveFoldersToAPI(folders: ImageFolder[]): Promise<boolean> {
+  const token = localStorage.getItem(AUTH_TOKEN_KEY)
+  try {
+    const res = await fetch(`${API_BASE}/api/image-folders`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(folders),
+    })
+    return res.ok
+  } catch { return false }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Local Storage (kept as fallback)
+// ══════════════════════════════════════════════════════════════════════════════
+
+// ── In-memory cache (API primary, localStorage mirror) ──────────────────
+
+let _imageCache: ImageRecord[] | null = null
+let _folderCache: ImageFolder[] | null = null
+
+/** Initialise image store from API. Call once at admin startup. */
+export async function initImageStore(): Promise<void> {
+  _imageCache = await fetchImagesFromAPI()
+  _folderCache = await fetchFoldersFromAPI()
+}
+
+/** Sync read from cache */
+export function getCachedImages(): ImageRecord[] {
+  if (!_imageCache) return getLocalImages()
+  return _imageCache
+}
+
+export function getCachedFolders(): ImageFolder[] {
+  if (!_folderCache) return getLocalFolders()
+  return _folderCache
+}
+
 export function getLocalImages(): ImageRecord[] {
   try { return JSON.parse(localStorage.getItem(LS_IMAGES_KEY) || '[]') } catch { return [] }
 }
@@ -373,4 +491,59 @@ export function saveLocalAsset(record: AssetRecord): void {
 export function deleteLocalAsset(name: string): void {
   const filtered = getLocalAssets().filter(a => a.name !== name)
   localStorage.setItem(LS_ASSETS_KEY, JSON.stringify(filtered))
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Local upload fallback (used when Worker API is unavailable)
+// ══════════════════════════════════════════════════════════════════════════════
+
+async function uploadImagesLocal(files: File[], folder?: string): Promise<ImageRecord[]> {
+  // Dynamic import to avoid circular dependency
+  const { compressToWebP } = await import('./imageCompress.ts')
+  const recs: ImageRecord[] = []
+
+  for (const f of files) {
+    if (!f.type.startsWith('image/')) continue
+    if (f.size > 10 * 1024 * 1024) continue
+
+    try {
+      const c = await compressToWebP(f)
+      recs.push({
+        id: crypto.randomUUID(),
+        filename: f.name,
+        url: c.url,
+        webpUrl: c.webpUrl,
+        size: c.originalSize,
+        webpSize: c.webpSize,
+        width: c.width,
+        height: c.height,
+        aspectRatio: c.aspectRatio,
+        uploadedAt: new Date().toISOString(),
+        folder: folder || undefined,
+      })
+    } catch {
+      recs.push({
+        id: crypto.randomUUID(),
+        filename: f.name,
+        url: await toDataURL(f),
+        size: f.size,
+        uploadedAt: new Date().toISOString(),
+        folder: folder || undefined,
+      })
+    }
+  }
+
+  if (recs.length > 0) {
+    addLocalImages(recs)
+  }
+  return recs
+}
+
+function toDataURL(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result as string)
+    reader.onerror = reject
+    reader.readAsDataURL(file)
+  })
 }

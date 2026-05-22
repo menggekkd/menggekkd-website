@@ -13,11 +13,13 @@
  */
 
 import {
-  getLocalImages, addLocalImages, removeLocalImage, updateLocalImage,
-  moveImagesToFolder, getLocalFolders, addLocalFolder, removeLocalFolder,
+  getCachedImages, getCachedFolders, initImageStore,
+  uploadImagesToAPI, deleteImageViaAPI, updateImageViaAPI,
+  removeLocalImage, updateLocalImage,
+  moveImagesToFolder, addLocalFolder, removeLocalFolder,
+  saveFoldersToAPI,
 } from '../utils/api.ts'
 import type { ImageRecord } from '../utils/api.ts'
-import { compressToWebP } from '../utils/imageCompress.ts'
 import { createContextMenu, type MenuItem } from './ContextMenu.ts'
 import { openLightbox } from '../../components/Lightbox.ts'
 import type { Artwork } from '../../data/artworks.ts'
@@ -44,6 +46,7 @@ const ctxMenu = createContextMenu()
 
 export async function renderImageManager(container: HTMLElement): Promise<void> {
   selectedIds.clear()
+  await initImageStore()
 
   container.innerHTML = `
     <div class="admin-im-layout">
@@ -168,10 +171,11 @@ function bindUI(): void {
   document.getElementById('im-batch-selectall')!.addEventListener('click', selectAll)
 
   // Folder add
-  document.getElementById('im-folder-add')!.addEventListener('click', () => {
+  document.getElementById('im-folder-add')!.addEventListener('click', async () => {
     const name = prompt('Folder name:')
     if (!name?.trim()) return
     addLocalFolder({ id: crypto.randomUUID(), name: name.trim(), parentId: null, createdAt: new Date().toISOString() })
+    saveFoldersToAPI(getCachedFolders())
     renderFolders()
     showToast(`Folder "${name.trim()}" created`, 'success')
   })
@@ -182,51 +186,19 @@ function bindUI(): void {
 // ══════════════════════════════════════════════════════════════════════════════
 
 async function uploadFiles(files: FileList): Promise<void> {
-  const recs: ImageRecord[] = []
   const zone = document.getElementById('im-zone')!
   zone.classList.add('uploading')
 
-  for (const f of Array.from(files)) {
-    if (!f.type.startsWith('image/')) continue
-    if (f.size > 10 * 1024 * 1024) { showToast(`${f.name} exceeds 10MB`, 'error'); continue }
-
-    try {
-      const c = await compressToWebP(f)
-      recs.push({
-        id: crypto.randomUUID(),
-        filename: f.name,
-        url: c.url,
-        webpUrl: c.webpUrl,
-        size: c.originalSize,
-        webpSize: c.webpSize,
-        width: c.width,
-        height: c.height,
-        aspectRatio: c.aspectRatio,
-        uploadedAt: new Date().toISOString(),
-        folder: currentFolder || undefined,
-      })
-    } catch {
-      // Fallback: no compression, still extract dimensions
-      const url = await toDataURL(f)
-      const dims = await getDimFromUrl(url)
-      recs.push({
-        id: crypto.randomUUID(),
-        filename: f.name,
-        url,
-        size: f.size,
-        width: dims.width,
-        height: dims.height,
-        aspectRatio: dims.aspectRatio,
-        uploadedAt: new Date().toISOString(),
-        folder: currentFolder || undefined,
-      })
-    }
+  const fileArray = Array.from(files).filter(f => f.type.startsWith('image/') && f.size <= 10 * 1024 * 1024)
+  if (fileArray.length === 0) {
+    zone.classList.remove('uploading')
+    return
   }
 
+  const recs = await uploadImagesToAPI(fileArray, currentFolder || undefined)
   zone.classList.remove('uploading')
   if (recs.length > 0) {
-    addLocalImages(recs)
-    showToast(`Uploaded ${recs.length} image(s) with WebP compression`, 'success')
+    showToast(`Uploaded ${recs.length} image(s)`, 'success')
     renderGrid()
   }
 }
@@ -237,8 +209,8 @@ async function uploadFiles(files: FileList): Promise<void> {
 
 function renderFolders(): void {
   const tree = document.getElementById('im-folder-tree')!
-  const folders = getLocalFolders()
-  const images = getLocalImages()
+  const folders = getCachedFolders()
+  const images = getCachedImages()
   const filtered = folderSearchQuery
     ? folders.filter(f => f.name.toLowerCase().includes(folderSearchQuery))
     : folders
@@ -286,6 +258,7 @@ function renderFolders(): void {
       if (!folder) return
       if (!confirm(`Delete folder "${folder.name}"? Images inside will be moved to root.`)) return
       removeLocalFolder(id)
+      saveFoldersToAPI(getCachedFolders())
       if (currentFolder === folder.name) currentFolder = ''
       renderFolders()
       renderGrid()
@@ -317,7 +290,7 @@ function matchesSearch(img: ImageRecord, q: string): boolean {
 
 function renderGrid(): void {
   const container = document.getElementById('im-grid-container')!
-  const allImgs = getLocalImages()
+  const allImgs = getCachedImages()
   const folderImgs = currentFolder ? allImgs.filter(i => i.folder === currentFolder) : allImgs
   const imgs = folderImgs.filter(i => matchesSearch(i, searchQuery))
 
@@ -477,7 +450,7 @@ function updateBatchBar(): void {
 }
 
 function selectAll(): void {
-  const allImgs = getLocalImages()
+  const allImgs = getCachedImages()
   const imgs = currentFolder ? allImgs.filter(i => i.folder === currentFolder) : allImgs
   const container = document.getElementById('im-grid-container')!
 
@@ -524,10 +497,10 @@ function openLightboxAdapter(img: ImageRecord, allImgs: ImageRecord[]): void {
 // ══════════════════════════════════════════════════════════════════════════════
 
 function showContextMenu(x: number, y: number, id: string): void {
-  const img = getLocalImages().find(i => i.id === id)
+  const img = getCachedImages().find(i => i.id === id)
   if (!img) return
 
-  const allImgs = getLocalImages()
+  const allImgs = getCachedImages()
   const imgs = currentFolder ? allImgs.filter(i => i.folder === currentFolder) : allImgs
 
   const items: MenuItem[] = [
@@ -538,7 +511,7 @@ function showContextMenu(x: number, y: number, id: string): void {
     { label: 'Move to Folder', icon: 'fa-folder-plus', keepOpen: true, action: () => promptMoveFolder([id], x, y) },
     { label: 'Download', icon: 'fa-download', action: () => downloadImage(img) },
     { type: 'divider' },
-    { label: 'Delete', icon: 'fa-trash', danger: true, action: () => { if (confirm(`Delete "${img.filename}"?`)) { removeLocalImage(id); selectedIds.delete(id); renderFolders(); renderGrid(); showToast('Image deleted', 'success') } } },
+    { label: 'Delete', icon: 'fa-trash', danger: true, action: async () => { if (confirm(`Delete "${img.filename}"?`)) { removeLocalImage(id); deleteImageViaAPI(id); selectedIds.delete(id); renderFolders(); renderGrid(); showToast('Image deleted', 'success') } } },
   ]
 
   ctxMenu.show(x, y, items)
@@ -552,7 +525,7 @@ function batchDelete(): void {
   if (selectedIds.size === 0) return
   if (!confirm(`Delete ${selectedIds.size} image(s)?`)) return
   const count = selectedIds.size
-  selectedIds.forEach(id => removeLocalImage(id))
+  selectedIds.forEach(id => { removeLocalImage(id); deleteImageViaAPI(id) })
   selectedIds.clear()
   renderFolders(); renderGrid()
   showToast(`Deleted ${count} image(s)`, 'success')
@@ -564,7 +537,7 @@ function batchMove(): void {
 }
 
 function promptMoveFolder(ids: string[], anchorX?: number, anchorY?: number): void {
-  const folders = getLocalFolders()
+  const folders = getCachedFolders()
   const options = [{ name: 'Root (no folder)', value: '' }, ...folders.map(f => ({ name: f.name, value: f.name }))]
   const menu = createContextMenu()
 
@@ -599,12 +572,13 @@ function batchTag(): void {
   if (!tag?.trim()) return
   const ids = Array.from(selectedIds)
   for (const id of ids) {
-    const img = getLocalImages().find(i => i.id === id)
+    const img = getCachedImages().find(i => i.id === id)
     if (!img) continue
     const tags = img.tags || []
     if (!tags.includes(tag.trim())) {
       tags.push(tag.trim())
       updateLocalImage(id, { tags })
+      updateImageViaAPI(id, { tags })
     }
   }
   showToast(`Tagged ${ids.length} image(s) with "#${tag.trim()}"`, 'success')
@@ -616,11 +590,11 @@ function batchTag(): void {
 // ══════════════════════════════════════════════════════════════════════════════
 
 function openEditor(id: string): void {
-  const img = getLocalImages().find(i => i.id === id)
+  const img = getCachedImages().find(i => i.id === id)
   if (!img) return
 
   const mc = document.getElementById('im-modal-container')!
-  const folders = getLocalFolders()
+  const folders = getCachedFolders()
   const dateVal = img.uploadedAt ? new Date(img.uploadedAt).toISOString().slice(0, 16) : ''
   const lang = getLang()
 
@@ -759,6 +733,14 @@ function openEditor(id: string): void {
       folder: folder || undefined,
       uploadedAt: dateVal ? new Date(dateVal).toISOString() : undefined,
     })
+    updateImageViaAPI(id, {
+      filename: name || undefined,
+      alt,
+      description: desc,
+      tags: tags.length ? tags : undefined,
+      folder: folder || undefined,
+      uploadedAt: dateVal ? new Date(dateVal).toISOString() : undefined,
+    })
     close()
     renderFolders(); renderGrid()
     showToast(lang === 'zh' ? '图片信息已更新' : 'Image info updated', 'success')
@@ -770,24 +752,6 @@ function openEditor(id: string): void {
 // ══════════════════════════════════════════════════════════════════════════════
 // Helpers
 // ══════════════════════════════════════════════════════════════════════════════
-
-function toDataURL(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const r = new FileReader()
-    r.onload = () => resolve(r.result as string)
-    r.onerror = reject
-    r.readAsDataURL(file)
-  })
-}
-
-async function getDimFromUrl(src: string): Promise<{ width: number; height: number; aspectRatio: number }> {
-  return new Promise(resolve => {
-    const img = new Image()
-    img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight, aspectRatio: img.naturalWidth / img.naturalHeight })
-    img.onerror = () => resolve({ width: 0, height: 0, aspectRatio: 0 })
-    img.src = src
-  })
-}
 
 function downloadImage(img: ImageRecord): void {
   const a = document.createElement('a')
