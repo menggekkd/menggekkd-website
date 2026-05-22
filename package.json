@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "build:admin": "tsc && vite build --config vite.admin.config.ts && mv dist-admin/admin.html dist-admin/index.html",
+    "preview": "vite preview",
+    "worker:dev": "cd worker && npx wrangler dev",
+    "worker:deploy": "cd worker && npx wrangler deploy"
   },
   "devDependencies": {
     "@types/node": "^25.7.0",

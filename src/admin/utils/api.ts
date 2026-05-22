@@ -162,7 +162,7 @@ export async function login(password: string): Promise<string> {
 async function clientSideLogin(password: string): Promise<string> {
   // SHA-256 hash of the admin password (set during initial setup)
   // Default: 'admin123' — CHANGE THIS in production!
-  const EXPECTED_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9'
+  const EXPECTED_HASH = 'df301c923068e5dfdce2c7394ebd60f0799ca0ab3bdff8b2391cc764006ef5c3'
 
   const encoder = new TextEncoder()
   const data = encoder.encode(password)

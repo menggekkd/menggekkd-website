@@ -1,0 +1,25 @@
+# Cloudflare Worker configuration
+# Deploy with: npx wrangler deploy
+
+name = "menggekkd-api"
+main = "index.ts"
+compatibility_date = "2025-05-22"
+
+# ── KV Namespace ──────────────────────────────────────────────────────────
+# Create before first deploy:
+#   npx wrangler kv:namespace create "menggekkd-data"
+#   npx wrangler kv:namespace create "menggekkd-data" --preview
+[[kv_namespaces]]
+binding = "DATA_KV"
+id = "a23f554b6efb4f15abe338988c2454d9"
+preview_id = "7a5cf4eebec2418f9701ea7f19a27340"
+
+# ── Secrets (set before first deploy) ─────────────────────────────────────
+#   npx wrangler secret put ADMIN_PASSWORD_HASH
+#   npx wrangler secret put JWT_SECRET
+# These are NOT committed to git — set them via CLI.
+
+# ── Observability ─────────────────────────────────────────────────────────
+[observability]
+enabled = true
+head_sampling_rate = 1

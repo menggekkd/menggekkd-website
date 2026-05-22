@@ -11,6 +11,7 @@ import '../styles/typography.css'
 import './styles/admin.css'
 import '../styles/lightbox.css'
 import { isAuthenticated } from './utils/api.ts'
+import { initDataBridge } from './data/bridge.ts'
 import { renderLoginPage } from './components/AdminAuth.ts'
 import { AdminLayout } from './components/AdminLayout.ts'
 import type { NavSection } from './components/AdminLayout.ts'
@@ -80,9 +81,11 @@ const pageRenderers: Record<string, { title: string; render: PageRenderer }> = {
 // App Bootstrap
 // ══════════════════════════════════════════════════════════════════════════════
 
-function bootstrap(): void {
+async function bootstrap(): Promise<void> {
   const root = document.getElementById('admin-root')!
   if (!root) return
+
+  await initDataBridge()
 
   if (!isAuthenticated()) {
     renderLoginPage(root, {

@@ -3,12 +3,17 @@
  * ─────────────────────────────────────────────────────────────────────────────
  * Provides a unified read/write layer for all content types.
  *
- * Architecture:
- *   Admin edits → localStorage (dev) / KV via Worker (prod)
- *   Website reads → bridge (checks localStorage/KV, falls back to built-in)
+ * Architecture (Production):
+ *   admin.menggekkd.me ──PUT──▶  api.menggekkd.me (Worker) ──▶  KV
+ *   menggekkd.me        ──GET──▶  api.menggekkd.me (Worker) ──▶  KV
+ *   Both share the same KV namespace → real-time sync across subdomains.
  *
- * This allows the admin panel to edit site content and see changes reflected
- * on the actual website without rebuilding.
+ * Architecture (Dev / Fallback):
+ *   All reads/writes go through localStorage (single-origin only).
+ *
+ * Init: call `initDataBridge()` once at app startup (both admin & main site).
+ * Getters: synchronous — read from the in-memory cache populated by init.
+ * Setters: async — persist to API → update cache → dispatch events.
  */
 
 import type { Artwork } from '../../data/artworks.ts'
@@ -17,50 +22,155 @@ import type { IWorkProcess } from '../../data/work-process.ts'
 import type { IDocumentData, IDocumentMeta } from '../../data/document.ts'
 
 // ══════════════════════════════════════════════════════════════════════════════
-// Storage Keys
+// API Configuration
 // ══════════════════════════════════════════════════════════════════════════════
 
-const KEYS = {
+const API_BASE = import.meta.env.PROD
+  ? 'https://api.menggekkd.me'
+  : 'http://localhost:8787'
+
+const AUTH_TOKEN_KEY = 'admin_auth_token'
+
+function getToken(): string | null {
+  return localStorage.getItem(AUTH_TOKEN_KEY)
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// HTTP helpers (lightweight fetch wrappers)
+// ══════════════════════════════════════════════════════════════════════════════
+
+async function apiGet<T>(path: string): Promise<T[]> {
+  try {
+    const token = getToken()
+    const headers: Record<string, string> = {}
+    if (token) headers['Authorization'] = `Bearer ${token}`
+    const res = await fetch(`${API_BASE}${path}`, { headers })
+    if (res.ok) return res.json()
+    return []
+  } catch {
+    return [] // Worker not deployed → fall back to localStorage below
+  }
+}
+
+async function apiPut<T>(path: string, data: T[]): Promise<boolean> {
+  try {
+    const token = getToken()
+    const res = await fetch(`${API_BASE}${path}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(data),
+    })
+    return res.ok
+  } catch {
+    return false
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// In-memory cache (shared between admin writes & main-site reads)
+// ══════════════════════════════════════════════════════════════════════════════
+
+const cache = {
+  artworks:      [] as Artwork[],
+  embeds:        [] as EmbedItem[],
+  workProcesses: [] as IWorkProcess[],
+  documents:     [] as AdminDocument[],
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// localStorage keys (fallback / dev)
+// ══════════════════════════════════════════════════════════════════════════════
+
+const LS_KEYS = {
   artworks:      'admin_data_artworks',
   embeds:        'admin_data_embeds',
   workProcesses: 'admin_data_workProcesses',
   documents:     'admin_data_documents',
-  documentMeta:  'admin_data_documentMeta',
 } as const
 
-// ══════════════════════════════════════════════════════════════════════════════
-// Generic read/write helpers
-// ══════════════════════════════════════════════════════════════════════════════
-
-function readStore<T>(key: string): T[] {
+function lsGet<T>(key: string): T[] {
   try { return JSON.parse(localStorage.getItem(key) || '[]') } catch { return [] }
 }
 
-function writeStore<T>(key: string, data: T[]): void {
+function lsSet<T>(key: string, data: T[]): void {
   localStorage.setItem(key, JSON.stringify(data))
-  // Dispatch event so website components can refresh in real-time
+}
+
+function dispatchChange(key: string): void {
   window.dispatchEvent(new CustomEvent('admin-data-changed', { detail: { key } }))
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// initDataBridge — call once at app startup
+// ══════════════════════════════════════════════════════════════════════════════
+
+/**
+ * Initialise the data bridge. Tries to load data from the Worker API first;
+ * falls back to localStorage if the Worker is unreachable.
+ *
+ * Call this once at startup in both admin.menggekkd.me and menggekkd.me.
+ */
+export async function initDataBridge(): Promise<void> {
+  const [artworks, embeds, workProcesses, documents] = await Promise.all([
+    apiGet<Artwork>('/api/artworks'),
+    apiGet<EmbedItem>('/api/embeds'),
+    apiGet<IWorkProcess>('/api/work-processes'),
+    apiGet<AdminDocument>('/api/documents'),
+  ])
+
+  // If all API calls returned empty, fall back to localStorage
+  const useLS = artworks.length === 0 && embeds.length === 0 &&
+                workProcesses.length === 0 && documents.length === 0
+
+  cache.artworks      = useLS ? lsGet<Artwork>(LS_KEYS.artworks) : artworks
+  cache.embeds        = useLS ? lsGet<EmbedItem>(LS_KEYS.embeds) : embeds
+  cache.workProcesses = useLS ? lsGet<IWorkProcess>(LS_KEYS.workProcesses) : workProcesses
+  cache.documents     = useLS ? lsGet<AdminDocument>(LS_KEYS.documents) : documents
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Generic type-safe write (API primary, localStorage mirror)
+// ══════════════════════════════════════════════════════════════════════════════
+
+async function saveThroughAPI<T>(
+  cacheRef: T[],
+  apiPath: string,
+  lsKey: string,
+  data: T[],
+): Promise<void> {
+  cacheRef.length = 0
+  cacheRef.push(...data)
+  lsSet(lsKey, data)
+  const ok = await apiPut<T>(apiPath, data)
+  if (!ok) {
+    // API unreachable — already saved to localStorage, will sync on next init
+    console.warn('[Bridge] API unreachable, data saved to localStorage only')
+  }
+  dispatchChange(lsKey)
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
 // Artworks
 // ══════════════════════════════════════════════════════════════════════════════
 
+/** Synchronous — reads from in-memory cache. Call initDataBridge() first. */
 export function getAdminArtworks(): Artwork[] {
-  return readStore<Artwork>(KEYS.artworks)
+  return cache.artworks
 }
 
-export function saveAdminArtworks(data: Artwork[]): void {
-  writeStore(KEYS.artworks, data)
+export async function saveAdminArtworks(data: Artwork[]): Promise<void> {
+  await saveThroughAPI(cache.artworks, '/api/artworks', LS_KEYS.artworks, data)
 }
 
 /** Merge: admin overrides take priority over built-in */
 export function getMergedArtworks(builtIn: Artwork[]): Artwork[] {
-  const admin = getAdminArtworks()
+  const admin = cache.artworks
   if (admin.length === 0) return builtIn
   const adminIds = new Set(admin.map(a => a.id))
-  const merged = builtIn.filter(a => !adminIds.has(a.id))
-  return [...admin, ...merged]
+  return [...admin, ...builtIn.filter(a => !adminIds.has(a.id))]
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -68,19 +178,18 @@ export function getMergedArtworks(builtIn: Artwork[]): Artwork[] {
 // ══════════════════════════════════════════════════════════════════════════════
 
 export function getAdminEmbeds(): EmbedItem[] {
-  return readStore<EmbedItem>(KEYS.embeds)
+  return cache.embeds
 }
 
-export function saveAdminEmbeds(data: EmbedItem[]): void {
-  writeStore(KEYS.embeds, data)
+export async function saveAdminEmbeds(data: EmbedItem[]): Promise<void> {
+  await saveThroughAPI(cache.embeds, '/api/embeds', LS_KEYS.embeds, data)
 }
 
 export function getMergedEmbeds(builtIn: EmbedItem[]): EmbedItem[] {
-  const admin = getAdminEmbeds()
+  const admin = cache.embeds
   if (admin.length === 0) return builtIn
   const adminIds = new Set(admin.map(e => e.id))
-  const merged = builtIn.filter(e => !adminIds.has(e.id))
-  return [...admin, ...merged]
+  return [...admin, ...builtIn.filter(e => !adminIds.has(e.id))]
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -88,19 +197,18 @@ export function getMergedEmbeds(builtIn: EmbedItem[]): EmbedItem[] {
 // ══════════════════════════════════════════════════════════════════════════════
 
 export function getAdminWorkProcesses(): IWorkProcess[] {
-  return readStore<IWorkProcess>(KEYS.workProcesses)
+  return cache.workProcesses
 }
 
-export function saveAdminWorkProcesses(data: IWorkProcess[]): void {
-  writeStore(KEYS.workProcesses, data)
+export async function saveAdminWorkProcesses(data: IWorkProcess[]): Promise<void> {
+  await saveThroughAPI(cache.workProcesses, '/api/work-processes', LS_KEYS.workProcesses, data)
 }
 
 export function getMergedWorkProcesses(builtIn: IWorkProcess[]): IWorkProcess[] {
-  const admin = getAdminWorkProcesses()
+  const admin = cache.workProcesses
   if (admin.length === 0) return builtIn
   const adminIds = new Set(admin.map(w => w.id))
-  const merged = builtIn.filter(w => !adminIds.has(w.id))
-  return [...admin, ...merged]
+  return [...admin, ...builtIn.filter(w => !adminIds.has(w.id))]
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -116,28 +224,27 @@ export interface AdminDocument {
 }
 
 export function getAdminDocuments(): AdminDocument[] {
-  return readStore<AdminDocument>(KEYS.documents)
+  return cache.documents
 }
 
-export function saveAdminDocuments(data: AdminDocument[]): void {
-  writeStore(KEYS.documents, data)
+export async function saveAdminDocuments(data: AdminDocument[]): Promise<void> {
+  await saveThroughAPI(cache.documents, '/api/documents', LS_KEYS.documents, data)
 }
 
 export function getAdminDocument(slug: string): AdminDocument | undefined {
-  return getAdminDocuments().find(d => d.slug === slug)
+  return cache.documents.find(d => d.slug === slug)
 }
 
-export function saveAdminDocument(doc: AdminDocument): void {
-  const docs = getAdminDocuments()
-  const idx = docs.findIndex(d => d.slug === doc.slug)
-  if (idx >= 0) docs[idx] = doc
-  else docs.push(doc)
-  saveAdminDocuments(docs)
+export async function saveAdminDocument(doc: AdminDocument): Promise<void> {
+  const idx = cache.documents.findIndex(d => d.slug === doc.slug)
+  if (idx >= 0) cache.documents[idx] = doc
+  else cache.documents.push(doc)
+  await saveAdminDocuments(cache.documents)
 }
 
-export function deleteAdminDocument(slug: string): void {
-  const docs = getAdminDocuments().filter(d => d.slug !== slug)
-  saveAdminDocuments(docs)
+export async function deleteAdminDocument(slug: string): Promise<void> {
+  const filtered = cache.documents.filter(d => d.slug !== slug)
+  await saveAdminDocuments(filtered)
 }
 
 /** Convert AdminDocument to IDocumentData for the document page renderer */

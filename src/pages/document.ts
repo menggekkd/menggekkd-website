@@ -9,7 +9,7 @@ import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
 import { registerPageRerender } from '../utils/language.ts'
 
 // Admin document bridge (loaded dynamically)
-import { getAdminDocument, adminDocToIDocumentData } from '../admin/data/bridge.ts'
+import { getAdminDocument, adminDocToIDocumentData, initDataBridge } from '../admin/data/bridge.ts'
 import { getLang } from '../data/i18n.ts'
 
 setupExternalLinkInterceptor()
@@ -46,4 +46,8 @@ function loadDocument() {
   registerPageRerender(() => initDocumentPage(templateDocument))
 }
 
-loadDocument()
+async function init() {
+  await initDataBridge()
+  loadDocument()
+}
+init()

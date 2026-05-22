@@ -11,7 +11,7 @@ import { createButton } from '../components/Button.ts'
 import { createDivider } from '../components/Divider.ts'
 import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
 import { embeds as builtInEmbeds } from '../data/embeds.ts'
-import { getMergedEmbeds } from '../admin/data/bridge.ts'
+import { getMergedEmbeds, initDataBridge } from '../admin/data/bridge.ts'
 import { getLang } from '../data/i18n.ts'
 import { registerPageRerender } from '../utils/language.ts'
 import { updateSEO } from '../utils/seo.ts'
@@ -102,6 +102,10 @@ function renderPage(): void {
   })
 }
 
-renderPage()
-registerPageRerender(renderPage)
-window.addEventListener('admin-data-changed', () => renderPage())
+async function init() {
+  await initDataBridge()
+  renderPage()
+  registerPageRerender(renderPage)
+  window.addEventListener('admin-data-changed', () => renderPage())
+}
+init()

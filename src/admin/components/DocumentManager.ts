@@ -64,9 +64,9 @@ export async function renderDocumentManager(container: HTMLElement): Promise<voi
       const slug=b.getAttribute('data-slug')!; const doc=getAdminDocuments().find(d=>d.slug===slug)
       if(doc){downloadDocAsMarkdown(doc);showToast(`Exported ${slug}.md`,'success')}
     }))
-    document.querySelectorAll('.doc-del-btn').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.doc-del-btn').forEach(b=>b.addEventListener('click',async()=>{
       const slug=b.getAttribute('data-slug')!; if(!confirm(`Delete "${slug}"?`))return
-      deleteAdminDocument(slug);showToast('Deleted','success');renderDocumentManager(container)
+      await deleteAdminDocument(slug);showToast('Deleted','success');renderDocumentManager(container)
     }))
   }
   bindBtns()
@@ -150,7 +150,7 @@ export async function renderDocumentManager(container: HTMLElement): Promise<voi
     document.getElementById('doc-cancel')?.addEventListener('click',close)
     document.getElementById('doc-overlay')?.addEventListener('click',e=>{if(e.target===e.currentTarget)close()})
 
-    document.getElementById('doc-save')?.addEventListener('click',()=>{
+    document.getElementById('doc-save')?.addEventListener('click',async()=>{
       raw[curLang]=edEl.value
       const slug=(document.getElementById('doc-slug') as HTMLInputElement).value.trim()
       if(!slug){showToast('Slug required','error');return}
@@ -164,7 +164,7 @@ export async function renderDocumentManager(container: HTMLElement): Promise<voi
         badges:(document.getElementById('doc-badges') as HTMLInputElement).value.split(',').map(s=>s.trim()).filter(Boolean),
       }
       const doc:AdminDocument={slug,meta:metaData,rawContent:{...raw},createdAt:existing?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()}
-      saveAdminDocument(doc);showToast(`Document "${slug}" saved!`,'success');close();renderDocumentManager(container)
+      await saveAdminDocument(doc);showToast(`Document "${slug}" saved!`,'success');close();renderDocumentManager(container)
     })
   }
 

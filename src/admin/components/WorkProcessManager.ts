@@ -58,9 +58,9 @@ export async function renderWorkProcessManager(container: HTMLElement): Promise<
         </tbody>
       </table>`
     document.querySelectorAll('.wp-edit-btn').forEach(b=>b.addEventListener('click',()=>openModal(b.getAttribute('data-id')!)))
-    document.querySelectorAll('.wp-del-btn').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.wp-del-btn').forEach(b=>b.addEventListener('click',async()=>{
       const id=b.getAttribute('data-id')!;if(!confirm(`Delete "${id}"?`))return
-      saveAdminWorkProcesses((getAdminWorkProcesses().length>0?getAdminWorkProcesses():builtInWP).filter(w=>w.id!==id))
+      await saveAdminWorkProcesses((getAdminWorkProcesses().length>0?getAdminWorkProcesses():builtInWP).filter(w=>w.id!==id))
       showToast('Deleted','success');refreshTable()
     }))
   }
@@ -118,7 +118,7 @@ export async function renderWorkProcessManager(container: HTMLElement): Promise<
     document.getElementById('wp-close')?.addEventListener('click',close)
     document.getElementById('wp-cancel')?.addEventListener('click',close)
     document.getElementById('wp-overlay')?.addEventListener('click',e=>{if(e.target===e.currentTarget)close()})
-    document.getElementById('wp-save')?.addEventListener('click',()=>{
+    document.getElementById('wp-save')?.addEventListener('click',async()=>{
       const urls=document.querySelectorAll('.wp-l-url') as NodeListOf<HTMLInputElement>
       const ens=document.querySelectorAll('.wp-l-en') as NodeListOf<HTMLInputElement>
       const zhs=document.querySelectorAll('.wp-l-zh') as NodeListOf<HTMLInputElement>
@@ -137,7 +137,7 @@ export async function renderWorkProcessManager(container: HTMLElement): Promise<
       const allData = getAdminWorkProcesses().length>0?getAdminWorkProcesses():[...builtInWP]
       const idx=allData.findIndex(w=>w.id===updated.id)
       if(idx>=0) allData[idx]=updated; else allData.unshift(updated)
-      saveAdminWorkProcesses(allData); showToast(`Saved`,'success'); close(); refreshTable()
+      await saveAdminWorkProcesses(allData); showToast(`Saved`,'success'); close(); refreshTable()
     })
   }
 

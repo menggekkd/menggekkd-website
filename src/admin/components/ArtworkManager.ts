@@ -77,11 +77,11 @@ export async function renderArtworkManager(container: HTMLElement): Promise<void
     document.querySelectorAll('.aw-edit-btn').forEach(btn =>
       btn.addEventListener('click', () => openModal(btn.getAttribute('data-id')!)))
     document.querySelectorAll('.aw-del-btn').forEach(btn =>
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const id = btn.getAttribute('data-id')!
         if (!confirm(`Delete artwork "${id}"?`)) return
         const data = getAdminArtworks().length > 0 ? getAdminArtworks() : builtInArtworks
-        saveAdminArtworks(data.filter(a => a.id !== id))
+        await saveAdminArtworks(data.filter(a => a.id !== id))
         showToast('Artwork deleted', 'success')
         refreshTable()
       }))
@@ -253,7 +253,7 @@ export async function renderArtworkManager(container: HTMLElement): Promise<void
     document.getElementById('aw-modal-cancel')?.addEventListener('click', close)
     document.getElementById('aw-modal-overlay')?.addEventListener('click', e => { if (e.target === e.currentTarget) close() })
 
-    document.getElementById('aw-modal-save')?.addEventListener('click', () => {
+    document.getElementById('aw-modal-save')?.addEventListener('click', async () => {
       const extInputs = document.querySelectorAll<HTMLInputElement>('.aw-ext-input')
       const extUrls = Array.from(extInputs).map(i => i.value.trim()).filter(Boolean)
       const updated: Artwork = {
@@ -271,7 +271,7 @@ export async function renderArtworkManager(container: HTMLElement): Promise<void
       const all = getAdminArtworks().length > 0 ? getAdminArtworks() : [...builtInArtworks]
       const idx = all.findIndex(a => a.id === updated.id)
       if (idx >= 0) all[idx] = updated; else all.unshift(updated)
-      saveAdminArtworks(all)
+      await saveAdminArtworks(all)
       showToast(`Artwork "${updated.id}" saved`, 'success')
       close(); refreshTable()
     })

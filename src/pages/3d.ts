@@ -17,7 +17,7 @@ import type { Artwork } from '../data/artworks.ts'
 import { artworks as builtInArtworks } from '../data/artworks.ts'
 import { embeds as builtInEmbeds } from '../data/embeds.ts'
 import { workProcesses as builtInWorkProcesses } from '../data/work-process.ts'
-import { getMergedArtworks, getMergedEmbeds, getMergedWorkProcesses } from '../admin/data/bridge.ts'
+import { getMergedArtworks, getMergedEmbeds, getMergedWorkProcesses, initDataBridge } from '../admin/data/bridge.ts'
 import { getLang, getLocalized, type LocalizedString } from '../data/i18n.ts'
 import type { IProcessLayer } from '../components/WorkProcessView.ts'
 import { registerPageRerender } from '../utils/language.ts'
@@ -209,6 +209,10 @@ function renderPage(): void {
   }, { once: true })
 }
 
-renderPage()
-registerPageRerender(renderPage)
-window.addEventListener('admin-data-changed', () => renderPage())
+async function init() {
+  await initDataBridge()
+  renderPage()
+  registerPageRerender(renderPage)
+  window.addEventListener('admin-data-changed', () => renderPage())
+}
+init()

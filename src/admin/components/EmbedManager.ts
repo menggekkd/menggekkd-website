@@ -58,9 +58,9 @@ export async function renderEmbedManager(container: HTMLElement): Promise<void> 
         </tbody>
       </table>`
     document.querySelectorAll('.em-edit-btn').forEach(b => b.addEventListener('click', () => openModal(b.getAttribute('data-id')!)))
-    document.querySelectorAll('.em-del-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.em-del-btn').forEach(b => b.addEventListener('click', async () => {
       const id = b.getAttribute('data-id')!; if (!confirm(`Delete "${id}"?`)) return
-      saveAdminEmbeds((getAdminEmbeds().length>0?getAdminEmbeds():builtInEmbeds).filter(e => e.id !== id))
+      await saveAdminEmbeds((getAdminEmbeds().length>0?getAdminEmbeds():builtInEmbeds).filter(e => e.id !== id))
       showToast('Embed deleted', 'success'); refreshTable()
     }))
   }
@@ -97,7 +97,7 @@ export async function renderEmbedManager(container: HTMLElement): Promise<void> 
     document.getElementById('em-close')?.addEventListener('click', close)
     document.getElementById('em-cancel')?.addEventListener('click', close)
     document.getElementById('em-overlay')?.addEventListener('click', e => { if(e.target===e.currentTarget) close() })
-    document.getElementById('em-save')?.addEventListener('click', () => {
+    document.getElementById('em-save')?.addEventListener('click', async () => {
       const updated: EmbedItem = {
         id:(document.getElementById('em-id') as HTMLInputElement).value,
         type:(document.getElementById('em-type') as HTMLSelectElement).value as EmbedType,
@@ -109,7 +109,7 @@ export async function renderEmbedManager(container: HTMLElement): Promise<void> 
       const all = getAdminEmbeds().length>0?getAdminEmbeds():[...builtInEmbeds]
       const idx = all.findIndex(e=>e.id===updated.id)
       if(idx>=0) all[idx]=updated; else all.unshift(updated)
-      saveAdminEmbeds(all); showToast(`Embed saved`,'success'); close(); refreshTable()
+      await saveAdminEmbeds(all); showToast(`Embed saved`,'success'); close(); refreshTable()
     })
   }
 

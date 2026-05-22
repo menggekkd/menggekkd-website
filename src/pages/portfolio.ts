@@ -14,7 +14,7 @@ import { createDivider } from '../components/Divider.ts'
 import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
 import { artworks as builtInArtworks } from '../data/artworks.ts'
 import { embeds as builtInEmbeds } from '../data/embeds.ts'
-import { getMergedArtworks, getMergedEmbeds } from '../admin/data/bridge.ts'
+import { getMergedArtworks, getMergedEmbeds, initDataBridge } from '../admin/data/bridge.ts'
 import { getLang } from '../data/i18n.ts'
 import { registerPageRerender } from '../utils/language.ts'
 import { updateSEO } from '../utils/seo.ts'
@@ -140,8 +140,10 @@ function renderPage(): void {
   })
 }
 
-renderPage()
-registerPageRerender(renderPage)
-
-// Real-time update when admin changes data
-window.addEventListener('admin-data-changed', () => renderPage())
+async function init() {
+  await initDataBridge()
+  renderPage()
+  registerPageRerender(renderPage)
+  window.addEventListener('admin-data-changed', () => renderPage())
+}
+init()
