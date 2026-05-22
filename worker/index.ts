@@ -37,7 +37,7 @@ function corsHeaders(origin: string | null): HeadersInit {
   const allowOrigin = origin && ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0]
   return {
     'Access-Control-Allow-Origin': allowOrigin,
-    'Access-Control-Allow-Methods': 'GET,PUT,POST,DELETE,OPTIONS',
+    'Access-Control-Allow-Methods': 'GET,PUT,POST,PATCH,DELETE,OPTIONS',
     'Access-Control-Allow-Headers': 'Authorization,Content-Type',
     'Access-Control-Max-Age': '86400',
   }
@@ -385,6 +385,7 @@ addRoute('PATCH', '/api/images/:id', async (request, env, params) => {
   const map: Record<string, string> = {
     filename: 'filename', folder: 'folder', size: 'size',
     width: 'width', height: 'height', aspectRatio: 'aspect_ratio',
+    uploadedAt: 'uploaded_at',
     altEn: 'alt_en', altZh: 'alt_zh',
     descEn: 'desc_en', descZh: 'desc_zh',
   }
