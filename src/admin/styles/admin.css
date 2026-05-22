@@ -315,8 +315,8 @@ textarea.admin-input { resize: vertical; min-height: 60px; line-height: 1.6; }
 }
 .admin-hover-handle .admin-col-handle,
 .admin-table th.resizing .admin-col-handle { background: var(--a-accent); }
-.admin-table tr:nth-child(even) td { background: var(--a-glass); }
-.admin-table tr:hover td { background: var(--a-glass-h); }
+.admin-table tr:nth-child(even) td { background: rgba(255, 255, 255, 0.025); }
+.admin-table tr:hover td { background: rgba(255, 255, 255, 0.06); }
 
 /* ══════════════════════════════════════════════════════════════════════
    Image Manager (full-featured)
