@@ -4,6 +4,8 @@
    deep-teal accent (#266980), MiSans + JetBrains Mono typography.
    ========================================================================== */
 
+@import url('https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css');
+
 /* ══════════════════════════════════════════════════════════════════════
    Design Tokens — aliased from site variables.css (imported in admin.ts)
    Only admin-layout–specific values are defined directly.
