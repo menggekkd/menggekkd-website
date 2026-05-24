@@ -82,7 +82,7 @@ function emptyState(section: string): string {
     </div>`
 }
 
-// ── Docs Layout: unified 3-column grid with folder dividers ───────────
+// ── Docs Layout: sidebar folder tree + multi-column card grid ─────────
 
 function renderDocsLayout(docs: ReturnType<typeof getAdminDocuments>, folders: DocFolder[], section: string): string {
   if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, sectionDesc(section) + ' · 0 documents')}${emptyState(section)}${sectionFooter(section)}</div>`
@@ -90,59 +90,80 @@ function renderDocsLayout(docs: ReturnType<typeof getAdminDocuments>, folders: D
   // Build folder lookup
   const folderMap = new Map<string, DocFolder>()
   for (const f of folders) folderMap.set(f.id, f)
-
-  // Group docs by their root folder
   const rootFolders = folders.filter(f => !f.parentId)
+
+  // Assign each doc to its root folder
   const uncategorized: typeof docs = []
   const byFolder = new Map<string, typeof docs>()
   for (const f of rootFolders) byFolder.set(f.id, [])
-
   for (const d of docs) {
     if (!d.folders || d.folders.length === 0) { uncategorized.push(d); continue }
     let assigned = false
     for (const fid of d.folders) {
-      // Check if fid is a root folder or find its root
       const f = folderMap.get(fid)
       if (!f) continue
       const rootId = f.parentId || f.id
-      const root = rootFolders.find(rf => rf.id === rootId)
-      if (root) {
-        byFolder.get(root.id)!.push(d)
-        assigned = true
-        break
-      }
+      if (byFolder.has(rootId)) { byFolder.get(rootId)!.push(d); assigned = true; break }
     }
     if (!assigned) uncategorized.push(d)
   }
 
-  // Render: each folder gets a heading row that spans full width, then its docs in the grid
-  function folderSection(folder: DocFolder, folderDocs: typeof docs): string {
-    if (folderDocs.length === 0) return ''
-    return `
-      <div class="dp-doc-folder-heading">
-        <h2><i class="fa-solid fa-folder-open" style="color:var(--color-accent)"></i> ${escHtml(folder.name)}</h2>
-        <span class="dp-section-count">${folderDocs.length}</span>
-      </div>
-      ${folderDocs.map(d => renderDocCard(d, section)).join('')}`
+  // Build sidebar folder tree HTML
+  function renderFolderTree(folderList: DocFolder[], depth: number): string {
+    return folderList.filter(f => !f.parentId || depth > 0 ? true : false).map(f => {
+      const count = (byFolder.get(f.id) || []).length
+      const children = folders.filter(cf => cf.parentId === f.id)
+      return `
+        <li class="dp-sidebar-folder${count > 0 ? ' has-docs' : ''}">
+          <span class="dp-sidebar-folder-link" data-folder-id="${f.id}">
+            <i class="fa-solid fa-folder${count > 0 ? '-open' : ''}" style="color:var(--color-accent);font-size:0.75rem"></i>
+            <span>${escHtml(f.name)}</span>
+            ${count > 0 ? `<span class="dp-sidebar-count">${count}</span>` : ''}
+          </span>
+          ${children.length > 0 ? `<ul class="dp-sidebar-sub">${renderFolderTree(children, depth + 1)}</ul>` : ''}
+        </li>`
+    }).join('')
   }
 
   return `<div class="doc-portal">
-    ${sectionHeader(section, sectionDesc(section) + ` · ${docs.length} document${docs.length !== 1 ? 's' : ''}${rootFolders.length > 0 ? ` · ${rootFolders.length} categor${rootFolders.length !== 1 ? 'ies' : 'y'}` : ''}`)}
+    ${sectionHeader(section, sectionDesc(section) + ` · ${docs.length} document${docs.length !== 1 ? 's' : ''}`)}
     <div class="dp-content-shell">
-      <section class="dp-section">
-        <div class="dp-doc-list">
-          ${[...byFolder.entries()].map(([fid, folderDocs]) => {
-            const f = folderMap.get(fid)!
-            return folderSection(f, folderDocs)
-          }).join('')}
-          ${uncategorized.length > 0 ? `
-          <div class="dp-doc-folder-heading">
-            <h2>Uncategorized</h2>
-            <span class="dp-section-count">${uncategorized.length}</span>
+      <div class="dp-docs-layout">
+        <!-- Sidebar: folder navigation -->
+        <aside class="dp-docs-sidebar">
+          <div class="dp-sidebar-header">
+            <h3><i class="fa-solid fa-layer-group"></i> Folders</h3>
+            <span class="dp-sidebar-header-count">${rootFolders.length}</span>
           </div>
-          ${uncategorized.map(d => renderDocCard(d, section)).join('')}` : ''}
-        </div>
-      </section>
+          <ul class="dp-sidebar-tree">
+            ${renderFolderTree(rootFolders, 0)}
+            ${uncategorized.length > 0 ? `
+            <li class="dp-sidebar-folder has-docs">
+              <span class="dp-sidebar-folder-link" data-folder-id="__uncat__">
+                <i class="fa-solid fa-ellipsis" style="color:var(--color-text-disabled);font-size:0.75rem"></i>
+                <span>Uncategorized</span>
+                <span class="dp-sidebar-count">${uncategorized.length}</span>
+              </span>
+            </li>` : ''}
+          </ul>
+          ${docs.length > 0 ? `
+          <div class="dp-sidebar-all">
+            <span class="dp-sidebar-folder-link is-active" data-folder-id="__all__">
+              <i class="fa-solid fa-grid-2" style="font-size:0.75rem"></i>
+              <span>All Documents</span>
+              <span class="dp-sidebar-count">${docs.length}</span>
+            </span>
+          </div>` : ''}
+        </aside>
+
+        <!-- Main: document card grid -->
+        <main class="dp-docs-main">
+          <div class="dp-doc-list" id="dp-doc-grid">
+            ${docs.map(d => renderDocCard(d, section, d.folders || [])).join('')}
+          </div>
+          ${docs.length === 0 ? emptyState(section) : ''}
+        </main>
+      </div>
       ${sectionFooter(section)}
     </div>
   </div>`
@@ -547,10 +568,11 @@ function escHtml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
-function renderDocCard(d: ReturnType<typeof getAdminDocument>, section: string): string {
+function renderDocCard(d: ReturnType<typeof getAdminDocument>, section: string, folderIds?: string[]): string {
   if (!d) return ''
+  const fidAttr = folderIds && folderIds.length > 0 ? ` data-folder-ids="${folderIds.join(',')}"` : ''
   return `
-    <a href="/${section}/${d.slug}" class="dp-doc-card">
+    <a href="/${section}/${d.slug}" class="dp-doc-card"${fidAttr}>
       <div class="dp-doc-card-icon"><i class="fa-solid fa-file-lines"></i></div>
       <div class="dp-doc-card-body">
         <h3 class="dp-doc-card-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</h3>
