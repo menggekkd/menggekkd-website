@@ -706,3 +706,82 @@
   transition: opacity .15s;
 }
 .dp-doc-card:hover .dp-doc-card-arrow { opacity: 1; }
+
+/* ── Blog layout ─────────────────────────────────────────────────────── */
+.dp-blog-list { display: flex; flex-direction: column; gap: 12px; }
+.dp-blog-card {
+  display: block; padding: 20px 22px; background: var(--glass-bg);
+  border-radius: var(--radius-lg); text-decoration: none;
+  transition: background var(--transition-fast), transform .1s ease;
+}
+.dp-blog-card:hover { background: var(--glass-bg-h, rgba(255,255,255,0.06)); transform: translateX(3px); }
+.dp-blog-card-body { display: flex; flex-direction: column; gap: 8px; }
+.dp-blog-card-title { font-size: 1.1rem; font-weight: 650; color: var(--color-text-primary); margin: 0; }
+.dp-blog-card-summary { font-size: 0.88rem; color: var(--color-text-secondary); line-height: 1.55; }
+.dp-blog-card-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 0.76rem; color: var(--color-text-disabled); }
+
+/* ── Wiki layout ─────────────────────────────────────────────────────── */
+.dp-wiki-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.dp-wiki-category { display: flex; flex-direction: column; gap: 10px; }
+.dp-wiki-cat-title { font-size: 0.95rem; font-weight: 700; color: var(--color-text-primary); margin: 0; display: flex; align-items: center; gap: 8px; }
+.dp-wiki-link {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+  background: var(--glass-bg); border-radius: var(--radius-sm); text-decoration: none;
+  transition: background var(--transition-fast);
+}
+.dp-wiki-link:hover { background: var(--glass-bg-h, rgba(255,255,255,0.06)); }
+.dp-wiki-link-title { flex: 1; font-size: 0.85rem; color: var(--color-text-primary); font-weight: 500; }
+.dp-wiki-link-date { font-size: 0.7rem; color: var(--color-text-disabled); flex-shrink: 0; }
+
+/* ── Lab layout ──────────────────────────────────────────────────────── */
+.dp-lab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.dp-lab-card {
+  display: flex; gap: 14px; padding: 20px; background: var(--glass-bg);
+  border-radius: var(--radius-lg); text-decoration: none;
+  transition: background var(--transition-fast), transform .1s ease;
+}
+.dp-lab-card:hover { background: var(--glass-bg-h, rgba(255,255,255,0.06)); transform: translateY(-2px); }
+.dp-lab-card-icon {
+  width: 40px; height: 40px; border-radius: var(--radius-md);
+  background: rgba(255,255,255,0.06); display: flex; align-items: center;
+  justify-content: center; flex-shrink: 0; font-size: 1rem; color: var(--color-accent);
+}
+.dp-lab-card-body { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.dp-lab-card-title { font-size: 0.95rem; font-weight: 650; color: var(--color-text-primary); margin: 0; }
+.dp-lab-card-desc { font-size: 0.8rem; color: var(--color-text-secondary); line-height: 1.45; }
+.dp-lab-card-meta { display: flex; align-items: center; justify-content: space-between; font-size: 0.72rem; color: var(--color-text-disabled); margin-top: 4px; }
+
+/* ── Projects layout ─────────────────────────────────────────────────── */
+.dp-projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.dp-project-card {
+  display: flex; gap: 16px; padding: 22px; background: var(--glass-bg);
+  border-radius: var(--radius-lg); text-decoration: none;
+  transition: background var(--transition-fast), transform .1s ease;
+}
+.dp-project-card:hover { background: var(--glass-bg-h, rgba(255,255,255,0.06)); transform: translateY(-2px); }
+.dp-project-card-icon {
+  width: 48px; height: 48px; border-radius: var(--radius-md);
+  background: rgba(255,255,255,0.08); display: flex; align-items: center;
+  justify-content: center; flex-shrink: 0; font-size: 1.2rem; color: var(--color-accent);
+}
+.dp-project-card-body { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+.dp-project-card-title { font-size: 1rem; font-weight: 650; color: var(--color-text-primary); margin: 0; }
+.dp-project-card-desc { font-size: 0.84rem; color: var(--color-text-secondary); line-height: 1.5; }
+.dp-project-card-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 0.74rem; color: var(--color-text-disabled); margin-top: 4px; }
+
+/* ── Responsive for new layouts ──────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .dp-wiki-grid { grid-template-columns: 1fr; }
+  .dp-projects-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .dp-blog-card { padding: 14px 16px; }
+  .dp-blog-card-title { font-size: 0.98rem; }
+  .dp-lab-grid { grid-template-columns: 1fr; }
+  .dp-lab-card { padding: 14px; }
+  .dp-project-card { padding: 16px; }
+}
+@media (max-width: 480px) {
+  .dp-wiki-link { padding: 6px 10px; }
+  .dp-wiki-link-title { font-size: 0.8rem; }
+}
