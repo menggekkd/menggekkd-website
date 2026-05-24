@@ -12,7 +12,32 @@ import { getAdminDocument, adminDocToIDocumentData, initDataBridge } from '../ad
 import { getLang, setLang } from '../data/i18n.ts'
 import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
 
+const MAIN_SITE = 'https://menggekkd.me'
+
 setupExternalLinkInterceptor()
+
+/** Rewrite relative nav links in header/footer/nav-overlay to point to main site */
+function fixNavLinks(): void {
+  // Targets: header nav, footer links, navigation overlay
+  const selectors = [
+    '#site-header a[href^="/"]',
+    '.site-footer a[href^="/"]',
+    '.nav-overlay a[href^="/"]',
+  ]
+  for (const sel of selectors) {
+    document.querySelectorAll(sel).forEach(a => {
+      const href = a.getAttribute('href')
+      if (href && href.startsWith('/') && !href.startsWith('//')) {
+        a.setAttribute('href', MAIN_SITE + href)
+        // Open in same tab (not a new window)
+        a.removeAttribute('target')
+      }
+    })
+  }
+  // Also fix header avatar/home link (may use relative path)
+  const homeLink = document.querySelector('#site-header a[href="/"]') as HTMLAnchorElement | null
+  if (homeLink) homeLink.href = MAIN_SITE + '/'
+}
 
 async function init(): Promise<void> {
   const app = document.getElementById('app')!
@@ -39,6 +64,8 @@ async function init(): Promise<void> {
       data.seo.canonicalPath = `https://docs.menggekkd.me/${slug}`
     }
     initDocumentPage(data)
+    // Rewrite nav links to main site (docs subdomain doesn't host other pages)
+    setTimeout(fixNavLinks, 0)
   }
 
   renderWithLang(getLang())
