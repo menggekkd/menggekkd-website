@@ -91,8 +91,11 @@ async function init(): Promise<void> {
 
   // Check visibility
   if (doc.visibility === 'private') {
-    app.innerHTML = `<div class="docs-state"><i class="fa-solid fa-lock"></i><h2>Access Denied</h2><p>This document is private and requires authentication to view.</p><a href="https://menggekkd.me" style="color:var(--color-accent)">← Back to menggekkd.me</a></div>`
-    return
+    const hasToken = !!localStorage.getItem('admin_auth_token')
+    if (!hasToken) {
+      app.innerHTML = `<div class="docs-state"><i class="fa-solid fa-lock"></i><h2>Access Denied</h2><p>This document is private. <a href="https://admin.menggekkd.me" style="color:var(--color-accent)">Log in</a> to view it.</p><a href="https://menggekkd.me" style="color:var(--color-accent)">← Back to menggekkd.me</a></div>`
+      return
+    }
   }
 
   function renderWithLang(lang: 'en' | 'zh'): void {

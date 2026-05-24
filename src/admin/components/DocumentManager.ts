@@ -184,10 +184,10 @@ function openEditor(container: HTMLElement, editSlug?: string): void {
             <div style="margin-top:12px;padding:12px;background:var(--a-glass);border-radius:var(--a-radius)">
               <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
                 <span style="font-size:0.72rem;font-weight:700;color:var(--a-text-3);text-transform:uppercase;letter-spacing:0.06em">SEO Settings</span>
-                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.78rem;color:var(--a-text-2)">
-                  <input type="checkbox" id="doc-seo-enabled" ${seoData.enabled !== false ? 'checked' : ''} style="accent-color:var(--a-accent)" />
-                  Enable SEO indexing
-                </label>
+                <div class="admin-checkbox" style="cursor:pointer" id="doc-seo-enabled-wrap">
+                  <div class="admin-table-check${seoData.enabled !== false ? ' checked' : ''}" id="doc-seo-enabled"><i class="fa-solid fa-circle-check"></i></div>
+                  <label style="cursor:pointer;font-size:0.78rem">Enable SEO indexing</label>
+                </div>
               </div>
               <div id="doc-seo-fields" style="${seoData.enabled === false ? 'display:none' : ''}">
                 <div class="admin-modal-grid">
@@ -315,10 +315,13 @@ function openEditor(container: HTMLElement, editSlug?: string): void {
   document.getElementById('doc-overlay')?.addEventListener('click', e => { if (e.target === e.currentTarget) close() })
 
   // ── SEO toggle ─────────────────────────────────────────────────────────
-  const seoEnabledCb = document.getElementById('doc-seo-enabled') as HTMLInputElement
+  const seoCheckWrap = document.getElementById('doc-seo-enabled-wrap')!
+  const seoCheck = document.getElementById('doc-seo-enabled')!
   const seoFields = document.getElementById('doc-seo-fields')!
-  seoEnabledCb?.addEventListener('change', () => {
-    seoFields.style.display = seoEnabledCb.checked ? '' : 'none'
+  seoCheckWrap.addEventListener('click', () => {
+    seoCheck.classList.toggle('checked')
+    seoFields.style.display = seoCheck.classList.contains('checked') ? '' : 'none'
+    updateSeoPreview()
   })
 
   // ── SEO live preview ───────────────────────────────────────────────────
@@ -381,7 +384,7 @@ function openEditor(container: HTMLElement, editSlug?: string): void {
       items: meta.items || [],
     }
 
-    const seoEnabled = (document.getElementById('doc-seo-enabled') as HTMLInputElement)?.checked !== false
+    const seoEnabled = document.getElementById('doc-seo-enabled')!.classList.contains('checked')
     const seoTitleEn = (document.getElementById('doc-seo-title-en') as HTMLInputElement)?.value || ''
     const seoTitleZh = (document.getElementById('doc-seo-title-zh') as HTMLInputElement)?.value || ''
     const seoDescEn = (document.getElementById('doc-seo-desc-en') as HTMLTextAreaElement)?.value || ''
