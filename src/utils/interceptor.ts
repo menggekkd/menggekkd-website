@@ -19,8 +19,14 @@ export function setupExternalLinkInterceptor() {
       // Parse the URL against current origin to resolve relative links correctly
       const url = new URL(anchor.href) // anchor.href returns fully resolved URL
 
-      // Check if it's an external domain
-      if (url.hostname && url.hostname !== window.location.hostname) {
+      // Check if it's an external domain — allow subdomains of the same root domain
+      const isSameRootDomain = (host: string): boolean => {
+        const currentRoot = window.location.hostname.split('.').slice(-2).join('.')
+        const targetRoot = host.split('.').slice(-2).join('.')
+        return currentRoot === targetRoot
+      }
+
+      if (url.hostname && !isSameRootDomain(url.hostname)) {
         e.preventDefault()
         
         const redirectUrl = `/redirect.html?target=${encodeURIComponent(url.toString())}`
