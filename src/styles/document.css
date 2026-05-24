@@ -644,6 +644,20 @@
 .dp-section-hero-text p {
   font-size: 0.95rem; color: var(--color-text-secondary); margin: 0;
 }
+
+/* Section search bar */
+.dp-section-search {
+  display: flex; align-items: center; gap: 10px; margin-top: 16px;
+  background: var(--glass-bg); border-radius: var(--radius-md);
+  padding: 11px 16px; max-width: 480px;
+}
+.dp-section-search i { color: var(--color-text-disabled); font-size: 0.85rem; flex-shrink: 0; }
+.dp-section-search-input {
+  flex: 1; background: none; border: none; outline: none;
+  font-size: 0.88rem; color: var(--color-text-primary); font-family: inherit;
+}
+.dp-section-search-input::placeholder { color: var(--color-text-disabled); }
+
 .dp-section-hero-actions {
   display: flex; gap: 8px; flex-shrink: 0;
 }
@@ -843,6 +857,92 @@
   display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
   font-size: 0.68rem; color: var(--color-text-disabled);
   margin-top: 2px;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Search Page — Google-style results
+   ══════════════════════════════════════════════════════════════════════════ */
+.dp-search-hero { padding: 12px 0 16px; }
+.dp-search-bar-lg {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--glass-bg); border-radius: var(--radius-lg);
+  padding: 14px 18px;
+}
+.dp-search-bar-lg i { color: var(--color-text-disabled); font-size: 1rem; flex-shrink: 0; }
+.dp-search-input-lg {
+  flex: 1; background: none; border: none; outline: none;
+  font-size: 1rem; color: var(--color-text-primary); font-family: inherit;
+}
+.dp-search-input-lg::placeholder { color: var(--color-text-disabled); }
+.dp-search-clear {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: rgba(255,255,255,0.08); color: var(--color-text-disabled);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 0.8rem; flex-shrink: 0; transition: background var(--transition-fast);
+}
+.dp-search-clear:hover { background: rgba(255,255,255,0.15); color: var(--color-text-primary); }
+
+/* Pre-selection filter chips */
+.dp-search-filters {
+  display: flex; flex-wrap: wrap; gap: 8px; padding-top: 14px;
+}
+.dp-filter-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: var(--radius-full);
+  background: var(--glass-bg); color: var(--color-text-secondary);
+  font-size: 0.8rem; font-weight: 500; cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+.dp-filter-chip:hover { background: var(--glass-bg-h, rgba(255,255,255,0.08)); color: var(--color-text-primary); }
+.dp-filter-chip.is-active { background: var(--color-accent-subtle); color: var(--color-accent-hover); font-weight: 600; }
+.dp-filter-chip i { font-size: 0.7rem; }
+.dp-filter-count {
+  font-size: 0.64rem; opacity: 0.7; margin-left: 2px;
+}
+.dp-filter-chip.is-active .dp-filter-count { opacity: 1; }
+
+/* Search stats */
+.dp-search-stats {
+  font-size: 0.82rem; color: var(--color-text-secondary);
+  padding-bottom: 4px;
+}
+
+/* Search result cards — Google-style */
+.dp-search-results {
+  display: flex; flex-direction: column; gap: 2px;
+}
+.dp-search-result-card {
+  display: block; padding: 18px 20px; border-radius: var(--radius-md);
+  text-decoration: none;
+  transition: background var(--transition-fast);
+}
+.dp-search-result-card:hover { background: var(--glass-bg); }
+.dp-sr-header {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 4px;
+}
+.dp-sr-section {
+  font-size: 0.68rem; color: var(--color-accent); font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.04em;
+  display: flex; align-items: center; gap: 4px;
+}
+.dp-sr-path {
+  font-size: 0.68rem; color: var(--color-text-disabled);
+  font-family: var(--font-mono, monospace);
+}
+.dp-sr-title {
+  font-size: 1.05rem; font-weight: 650; color: var(--color-accent-hover);
+  margin: 0 0 4px; line-height: 1.35;
+}
+.dp-search-result-card:hover .dp-sr-title { text-decoration: underline; }
+.dp-sr-snippet {
+  font-size: 0.82rem; color: var(--color-text-secondary);
+  line-height: 1.5; margin: 0;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.dp-sr-footer {
+  display: flex; align-items: center; gap: 10px; margin-top: 6px;
+  font-size: 0.7rem; color: var(--color-text-disabled);
 }
 
 /* ── Wiki layout — 3-column category cards ────────────────────────────── */

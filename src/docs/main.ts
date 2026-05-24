@@ -35,13 +35,6 @@ function sectionDesc(s: string): string {
   }
   return descs[s] || ''
 }
-function showToast(msg: string, _type: string): void {
-  const el = document.createElement('div')
-  el.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--a-accent);color:#fff;padding:10px 20px;border-radius:8px;font-size:0.84rem;z-index:9999;animation:a-slide-up .3s ease'
-  el.textContent = msg
-  document.body.appendChild(el)
-  setTimeout(() => { el.remove() }, 3000)
-}
 
 // ══════════════════════════════════════════════════════════════════════════════
 // Section Layouts — unified content engine, different views per section
@@ -60,6 +53,10 @@ function sectionHeader(section: string, subtitle: string): string {
             <h1>${sectionLabel(section)}</h1>
             <p>${subtitle}</p>
           </div>
+        </div>
+        <div class="dp-section-search" id="dp-section-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input class="dp-section-search-input" type="text" placeholder="Search in ${sectionLabel(section)}..." />
         </div>
       </div>
     </div>`
@@ -445,6 +442,17 @@ const sectionLayouts: Record<string, SectionLayoutFn> = {
   projects: renderProjectsLayout,
 }
 
+function initSectionSearch(section: string): void {
+  const input = document.getElementById('dp-section-search')?.querySelector('input') as HTMLInputElement | null
+  if (!input) return
+  input.addEventListener('keydown', (e) => {
+    if ((e as KeyboardEvent).key === 'Enter') {
+      const q = input.value.trim()
+      if (q) window.location.href = `/search?q=${encodeURIComponent(q)}&section=${section}`
+    }
+  })
+}
+
 function initBlogTimeline(): void {
   const timeline = document.getElementById('dp-timeline')
   const main = document.getElementById('dp-blog-main')
@@ -608,37 +616,135 @@ async function init(): Promise<void> {
         </div>
       </div>`
 
-    // Search handler
+    // Search handler — navigate to /search page
     document.getElementById('dp-search')?.addEventListener('keydown', (e) => {
       if ((e as KeyboardEvent).key === 'Enter') {
         const q = (e.target as HTMLInputElement).value.trim()
-        if (q) {
-          // Simple search: find matching documents
-          const results = publicDocs.filter(d => {
-            const title = typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || '')
-            return title.toLowerCase().includes(q.toLowerCase()) || d.slug.toLowerCase().includes(q.toLowerCase())
-          })
-          if (results.length === 1) {
-            const d = results[0]
-            window.location.href = `/${d.section !== 'docs' ? d.section + '/' : ''}${d.slug}`
-          } else if (results.length > 1) {
-            // Show inline results
-            app.innerHTML = `<div class="doc-page"><div class="doc-shell">
-              <div class="doc-meta-section"><h1 class="doc-title">Search: ${escHtml(q)}</h1><p class="doc-summary">${results.length} result${results.length !== 1 ? 's' : ''}</p></div>
-              <div class="doc-section-divider"></div>
-              <div class="doc-content-row"><main class="doc-main"><div class="markdown-body">
-                <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:8px">
-                  ${results.map(d => `<li><a href="/${d.section !== 'docs' ? d.section + '/' : ''}${d.slug}" style="color:var(--color-accent);text-decoration:none;font-weight:600">
-                    <i class="${sectionIconFA(d.section)}"></i> ${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}
-                  </a><span style="font-size:0.78rem;color:var(--color-text-disabled);margin-left:8px">${d.section}</span></li>`).join('')}
-                </ul>
-              </div></main></div>
-            </div></div>`
-          } else {
-            showToast('No results found', 'info')
-          }
-        }
+        if (q) window.location.href = `/search?q=${encodeURIComponent(q)}`
       }
+    })
+
+    return
+  }
+
+  // ── Search page ───────────────────────────────────────────────────────
+  if (segments[0] === 'search') {
+    mountHeader()
+    mountFooter()
+    setTimeout(fixNavLinks, 0)
+
+    const params = new URLSearchParams(window.location.search)
+    const query = params.get('q') || ''
+    const filterSection = params.get('section') || ''
+
+    const publicDocs = getAdminDocuments().filter(d => d.visibility === 'public')
+
+    // Search function
+    function searchDocs(q: string, sec: string) {
+      const lower = q.toLowerCase()
+      return publicDocs.filter(d => {
+        if (sec && d.section !== sec) return false
+        const title = typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || '')
+        const summary = typeof d.meta.summary === 'string' ? d.meta.summary : (d.meta.summary?.en || '')
+        return title.toLowerCase().includes(lower) ||
+               d.slug.toLowerCase().includes(lower) ||
+               summary.toLowerCase().includes(lower)
+      })
+    }
+
+    const results = query ? searchDocs(query, filterSection) : []
+    const sectionCounts = (KNOWN_SECTIONS as readonly string[]).map(s => ({
+      id: s, count: searchDocs(query, s).length
+    }))
+
+    const totalAll = results.length
+
+    app.innerHTML = `<div class="doc-portal">
+      <div class="dp-hero-banner">
+        <div class="dp-hero-banner-inner" style="max-width:900px">
+          <a href="/" class="dp-back-link"><i class="fa-solid fa-arrow-left"></i> Back to Knowledge Base</a>
+          <div class="dp-search-hero">
+            <div class="dp-search-bar-lg" id="dp-search-bar-lg">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input class="dp-search-input-lg" id="dp-search-input-lg" type="text" value="${escHtml(query)}" placeholder="Search across all sections..." />
+              ${query ? `<button class="dp-search-clear" id="dp-search-clear"><i class="fa-solid fa-xmark"></i></button>` : ''}
+            </div>
+          </div>
+          <!-- Pre-selection bar -->
+          <div class="dp-search-filters" id="dp-search-filters">
+            <button class="dp-filter-chip${!filterSection ? ' is-active' : ''}" data-section="">All<span class="dp-filter-count">${publicDocs.filter(d => searchDocs(query, '').includes(d)).length}</span></button>
+            ${sectionCounts.map(s => `
+            <button class="dp-filter-chip${filterSection === s.id ? ' is-active' : ''}" data-section="${s.id}">
+              <i class="${sectionIconFA(s.id)}"></i> ${sectionLabel(s.id)}<span class="dp-filter-count">${s.count}</span>
+            </button>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="dp-content-shell" style="max-width:900px">
+        ${query ? `
+        <div class="dp-search-stats">${totalAll} result${totalAll !== 1 ? 's' : ''} for <strong>"${escHtml(query)}"</strong>${filterSection ? ` in ${sectionLabel(filterSection)}` : ''}</div>
+        ${totalAll > 0 ? `
+        <div class="dp-search-results">
+          ${results.map(d => `
+          <a href="/${d.section}/${d.slug}" class="dp-search-result-card">
+            <div class="dp-sr-header">
+              <span class="dp-sr-section"><i class="${sectionIconFA(d.section)}"></i> ${sectionLabel(d.section)}</span>
+              <span class="dp-sr-path">/${d.section}/${d.slug}</span>
+            </div>
+            <h3 class="dp-sr-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</h3>
+            <p class="dp-sr-snippet">${escHtml(typeof d.meta.summary === 'string' ? d.meta.summary : (d.meta.summary?.en || 'No description'))}</p>
+            <div class="dp-sr-footer">
+              ${d.meta.date ? `<span><i class="fa-regular fa-calendar"></i> ${d.meta.date}</span>` : ''}
+              ${(d.meta.badges || []).length > 0 ? `<span class="dp-doc-card-badges">${(d.meta.badges as string[]).map(b => `<span class="dp-badge">${escHtml(b)}</span>`).join('')}</span>` : ''}
+            </div>
+          </a>`).join('')}
+        </div>
+        ` : `
+        <div class="dp-empty">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <h3>No results found</h3>
+          <p>Try different keywords or browse sections directly.</p>
+        </div>`}
+        ` : `
+        <div class="dp-empty">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <h3>Search the Knowledge Base</h3>
+          <p>Type a query to find documents across all sections.</p>
+        </div>`}
+        <footer class="dp-footer-note">
+          <p><a href="/"><i class="fa-solid fa-house"></i> Knowledge Base</a> · Search</p>
+        </footer>
+      </div>
+    </div>`
+
+    // Pre-selection chip click
+    document.querySelectorAll('.dp-filter-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const sec = (chip as HTMLElement).dataset.section || ''
+        const q = (document.getElementById('dp-search-input-lg') as HTMLInputElement).value.trim()
+        const newParams = new URLSearchParams()
+        if (q) newParams.set('q', q)
+        if (sec) newParams.set('section', sec)
+        window.location.href = `/search${newParams.toString() ? '?' + newParams.toString() : ''}`
+      })
+    })
+
+    // Search input handler
+    document.getElementById('dp-search-input-lg')?.addEventListener('keydown', (e) => {
+      if ((e as KeyboardEvent).key === 'Enter') {
+        const q = (e.target as HTMLInputElement).value.trim()
+        const newParams = new URLSearchParams()
+        if (q) newParams.set('q', q)
+        if (filterSection) newParams.set('section', filterSection)
+        window.location.href = `/search${newParams.toString() ? '?' + newParams.toString() : ''}`
+      }
+    })
+
+    // Clear button
+    document.getElementById('dp-search-clear')?.addEventListener('click', () => {
+      const newParams = new URLSearchParams()
+      if (filterSection) newParams.set('section', filterSection)
+      window.location.href = `/search${newParams.toString() ? '?' + newParams.toString() : ''}`
     })
 
     return
@@ -659,6 +765,9 @@ async function init(): Promise<void> {
 
     // Init timeline for blog section
     if (section === 'blog') initBlogTimeline()
+
+    // Init section search bar
+    initSectionSearch(section)
 
     return
   }
