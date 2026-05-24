@@ -302,6 +302,9 @@ addRoute('PUT', '/api/documents', async (request, env, _params) => {
     await env.DB.prepare(
       `DELETE FROM documents WHERE slug NOT IN (${placeholders})`
     ).bind(...slugs).run()
+  } else {
+    // Empty list = delete everything
+    await env.DB.prepare(`DELETE FROM documents`).run()
   }
 
   // 2. Invalidate KV cache

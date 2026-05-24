@@ -4,9 +4,7 @@
  * Uses the same document rendering pipeline as the main site (initDocumentPage).
  * Slug is extracted from the URL pathname (e.g., /my-doc).
  */
-import '../styles/variables.css'
-import '../styles/reset.css'
-import '../styles/typography.css'
+import '../style.css'
 import '../styles/document.css'
 
 import { initDocumentPage } from '../components/DocumentPage.ts'
