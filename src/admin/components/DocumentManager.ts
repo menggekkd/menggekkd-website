@@ -287,9 +287,14 @@ function openEditor(container: HTMLElement, editSlug?: string): void {
 
   // ── Save ───────────────────────────────────────────────────────────────
   document.getElementById('doc-save')?.addEventListener('click', async () => {
-    const slug = (document.getElementById('doc-slug') as HTMLInputElement).value.trim()
-    if (!slug) { showToast('Slug is required', 'error'); return }
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+    try {
+      // Capture latest editor content before reading (belt-and-suspenders)
+      raw.en = edEn.value
+      raw.zh = edZh.value
+
+      const slug = (document.getElementById('doc-slug') as HTMLInputElement).value.trim()
+      if (!slug) { showToast('Slug is required', 'error'); return }
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
       showToast('Slug: lowercase letters, digits, hyphens only (e.g. my-document)', 'error')
       return
     }
@@ -337,6 +342,10 @@ function openEditor(container: HTMLElement, editSlug?: string): void {
     showToast(`Document "${slug}" saved! Published at docs.menggekkd.me/${slug}`, 'success')
     close()
     renderDocumentManager(container)
+    } catch (err) {
+      console.error('[DocManager] Save failed:', err)
+      showToast('Save failed — please try again', 'error')
+    }
   })
 }
 

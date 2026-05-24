@@ -87,8 +87,13 @@ const pageRenderers: Record<string, { title: string; render: PageRenderer }> = {
 // ══════════════════════════════════════════════════════════════════════════════
 
 window.addEventListener('admin-auth-expired', () => {
-  // Token already cleared by bridge.ts. Reload to show login page.
-  setTimeout(() => window.location.reload(), 100)
+  // Token already cleared by bridge.ts.
+  // Destroy current layout and show login page (no full-page reload needed).
+  const root = document.getElementById('admin-root')
+  if (root) {
+    adminLayout = null
+    renderLoginPage(root, { onLoginSuccess: () => bootstrap() })
+  }
 })
 
 // ══════════════════════════════════════════════════════════════════════════════
