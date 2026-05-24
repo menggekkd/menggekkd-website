@@ -149,10 +149,13 @@ async function saveThroughAPI<T>(
   lsKey: string,
   data: T[],
 ): Promise<void> {
+  // IMPORTANT: copy data before mutating cacheRef, because the caller
+  // often passes cache.documents as both cacheRef AND data (same array).
+  const snapshot = [...data]
   cacheRef.length = 0
-  cacheRef.push(...data)
-  lsSet(lsKey, data)
-  const ok = await apiPut<T>(apiPath, data)
+  cacheRef.push(...snapshot)
+  lsSet(lsKey, snapshot)
+  const ok = await apiPut<T>(apiPath, snapshot)
   if (!ok) {
     // API unreachable — already saved to localStorage, will sync on next init
     console.warn('[Bridge] API unreachable, data saved to localStorage only')
