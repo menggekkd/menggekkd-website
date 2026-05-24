@@ -17,6 +17,7 @@ import { getLang, getLocalized } from '../data/i18n.ts'
 import { skillTags, software2D, software3D, softwareOther, heroSocialLinks, publishingPlatforms } from '../data/skills.ts'
 import platformsBg from '../assets/ui/background/BG_WarmthFromMiku.webp'
 import { artworks } from '../data/artworks.ts'
+import { initDataBridge, getMergedArtworks } from '../admin/data/bridge.ts'
 import { registerPageRerender } from '../utils/language.ts'
 import { updateSEO } from '../utils/seo.ts'
 
@@ -25,7 +26,11 @@ setupExternalLinkInterceptor()
 mountHeader()
 mountFooter()
 
-function renderPage(): void {
+async function renderPage(): Promise<void> {
+  // Sync with admin Artwork Gallery data (merged: built-in + admin overrides)
+  await initDataBridge()
+  const mergedArtworks = getMergedArtworks(artworks)
+
   const lang = getLang()
   const app = document.getElementById('app')!
   app.innerHTML = '' // clear previous content
@@ -166,7 +171,7 @@ function renderPage(): void {
 
   // Featured works section
   shell.appendChild(createDivider('about-wide-divider'))
-  const featured = artworks.filter(a => a.featured).length ? artworks.filter(a => a.featured) : artworks.slice(0, 6)
+  const featured = mergedArtworks.filter(a => a.featured).length ? mergedArtworks.filter(a => a.featured) : mergedArtworks.slice(0, 6)
   mountMasonryGallery(shell, featured, { title: lang === 'zh' ? '精选作品' : 'Featured Works' })
 
   // ════════════════════════════════════════════════════════════════════════════
@@ -218,5 +223,11 @@ function renderPage(): void {
   })
 }
 
-renderPage()
-registerPageRerender(renderPage)
+async function init() {
+  await initDataBridge()
+  renderPage()
+  registerPageRerender(renderPage)
+  // Re-render when admin data changes (e.g., artwork edits from admin panel)
+  window.addEventListener('admin-data-changed', () => renderPage())
+}
+init()
