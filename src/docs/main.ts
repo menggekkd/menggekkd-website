@@ -17,10 +17,6 @@ const MAIN_SITE = 'https://menggekkd.me'
 
 const KNOWN_SECTIONS = ['docs', 'blog', 'wiki', 'lab', 'projects'] as const
 
-function sectionIcon(s: string): string {
-  const icons: Record<string, string> = { docs: 'fa-solid fa-file-lines', blog: 'fa-solid fa-pen-to-square', wiki: 'fa-solid fa-book', lab: 'fa-solid fa-flask', projects: 'fa-solid fa-cubes' }
-  return `<i class="${icons[s] || 'fa-solid fa-file-lines'}"></i>`
-}
 function sectionIconFA(s: string): string {
   const icons: Record<string, string> = { docs: 'fa-solid fa-file-lines', blog: 'fa-solid fa-pen-to-square', wiki: 'fa-solid fa-book', lab: 'fa-solid fa-flask', projects: 'fa-solid fa-cubes' }
   return icons[s] || 'fa-solid fa-file-lines'
