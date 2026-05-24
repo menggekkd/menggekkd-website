@@ -444,7 +444,13 @@
   color: var(--color-text-disabled);
 }
 
-/* Task list — borderless solid block style */
+/* Task list — remove bullet, borderless solid block style */
+.markdown-body li:has(input[type="checkbox"]) {
+  list-style-type: none;
+}
+.markdown-body ul:has(input[type="checkbox"]) {
+  padding-left: var(--space-2); list-style-type: none;
+}
 .markdown-body input[type="checkbox"] {
   appearance: none; -webkit-appearance: none;
   width: 16px; height: 16px; margin-right: 8px;

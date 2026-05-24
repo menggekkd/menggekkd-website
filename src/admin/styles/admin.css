@@ -534,6 +534,8 @@ textarea.admin-input { resize: vertical; min-height: 60px; line-height: 1.6; }
 .admin-editor-preview ol { list-style-type:decimal; }
 .admin-editor-preview del,
 .admin-editor-preview s { text-decoration:line-through; color:var(--a-text-3); }
+.admin-editor-preview li:has(input[type="checkbox"]) { list-style-type:none; }
+.admin-editor-preview ul:has(input[type="checkbox"]) { padding-left:8px; list-style-type:none; }
 .admin-editor-preview input[type="checkbox"] { appearance:none; -webkit-appearance:none; width:16px; height:16px; margin-right:8px; vertical-align:middle; border-radius:4px; background:rgba(255,255,255,0.08); display:inline-flex; align-items:center; justify-content:center; position:relative; flex-shrink:0; }
 .admin-editor-preview input[type="checkbox"]:checked { background:var(--a-accent); }
 .admin-editor-preview input[type="checkbox"]:checked::after { content:''; display:block; width:5px; height:9px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg) translateY(-1px); }
