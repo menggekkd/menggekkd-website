@@ -61,6 +61,11 @@ async function apiPut<T>(path: string, data: T[]): Promise<boolean> {
     })
     if (!res.ok) {
       console.error(`[Bridge] PUT ${path} failed: HTTP ${res.status}`, await res.text().catch(() => ''))
+      // Token expired or invalid — clear it and signal re-auth
+      if (res.status === 401) {
+        localStorage.removeItem(AUTH_TOKEN_KEY)
+        window.dispatchEvent(new CustomEvent('admin-auth-expired'))
+      }
       return false
     }
     return true

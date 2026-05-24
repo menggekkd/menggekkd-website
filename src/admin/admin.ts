@@ -83,6 +83,15 @@ const pageRenderers: Record<string, { title: string; render: PageRenderer }> = {
 // ══════════════════════════════════════════════════════════════════════════════
 // App Bootstrap
 // ══════════════════════════════════════════════════════════════════════════════
+// Global auth-expired handler — token cleared by bridge.ts on 401
+// ══════════════════════════════════════════════════════════════════════════════
+
+window.addEventListener('admin-auth-expired', () => {
+  // Token already cleared by bridge.ts. Reload to show login page.
+  setTimeout(() => window.location.reload(), 100)
+})
+
+// ══════════════════════════════════════════════════════════════════════════════
 // Exported navigation — used by Dashboard Quick Actions & other components
 // ══════════════════════════════════════════════════════════════════════════════
 
