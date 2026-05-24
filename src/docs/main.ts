@@ -33,7 +33,11 @@ function sectionHeader(section: string, subtitle: string): string {
   return `
     <div class="dp-hero-banner">
       <div class="dp-hero-banner-inner">
-        <a href="/" class="dp-back-link"><i class="fa-solid fa-arrow-left"></i> ${t('nav.back')}</a>
+        <div class="dp-section-back-nav">
+          <a href="/" class="doc-back-btn"><i class="fa-solid fa-house"></i> <span>${t('nav.home')}</span></a>
+          <i class="fa-solid fa-chevron-right doc-back-arrow"></i>
+          <a href="/${section}" class="doc-back-btn is-current"><i class="${sectionIconFA(section)}"></i> <span>${sectionLabel(section)}</span></a>
+        </div>
         <div class="dp-section-hero">
           <div class="dp-section-hero-icon"><i class="${sectionIconFA(section)}"></i></div>
           <div class="dp-section-hero-text">
@@ -651,7 +655,9 @@ async function init(): Promise<void> {
     app.innerHTML = `<div class="doc-portal">
       <div class="dp-hero-banner">
         <div class="dp-hero-banner-inner" style="max-width:900px">
-          <a href="/" class="dp-back-link"><i class="fa-solid fa-arrow-left"></i> ${t('nav.back')}</a>
+        <div class="dp-section-back-nav">
+          <a href="/" class="doc-back-btn"><i class="fa-solid fa-house"></i> <span>${t('nav.home')}</span></a>
+        </div>
           <div class="dp-search-hero">
             <div class="dp-search-bar-lg" id="dp-search-bar-lg">
               <i class="fa-solid fa-magnifying-glass"></i>
