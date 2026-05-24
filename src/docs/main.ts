@@ -12,6 +12,7 @@ import { mountHeader } from '../components/Header.ts'
 import { mountFooter } from '../components/Footer.ts'
 import { getAdminDocument, getAdminDocuments, adminDocToIDocumentData, initDataBridge, fetchDocFolders, type DocFolder } from '../admin/data/bridge.ts'
 import { getLang, setLang } from '../data/i18n.ts'
+import { t, sectionLabel, sectionDesc, unitLabel } from './i18n.ts'
 
 const MAIN_SITE = 'https://menggekkd.me'
 
@@ -20,20 +21,6 @@ const KNOWN_SECTIONS = ['docs', 'blog', 'wiki', 'lab', 'projects'] as const
 function sectionIconFA(s: string): string {
   const icons: Record<string, string> = { docs: 'fa-solid fa-file-lines', blog: 'fa-solid fa-pen-to-square', wiki: 'fa-solid fa-book', lab: 'fa-solid fa-flask', projects: 'fa-solid fa-cubes' }
   return icons[s] || 'fa-solid fa-file-lines'
-}
-function sectionLabel(s: string): string {
-  const labels: Record<string, string> = { docs: 'Docs', blog: 'Blog', wiki: 'Wiki', lab: 'Lab', projects: 'Projects' }
-  return labels[s] || s
-}
-function sectionDesc(s: string): string {
-  const descs: Record<string, string> = {
-    docs: 'Technical documentation & guides',
-    blog: 'Articles, devlog & thoughts',
-    wiki: 'Lore, worldbuilding & references',
-    lab: 'Experiments & playground',
-    projects: 'Portfolio & project showcases',
-  }
-  return descs[s] || ''
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -46,7 +33,7 @@ function sectionHeader(section: string, subtitle: string): string {
   return `
     <div class="dp-hero-banner">
       <div class="dp-hero-banner-inner">
-        <a href="/" class="dp-back-link"><i class="fa-solid fa-arrow-left"></i> Back to Knowledge Base</a>
+        <a href="/" class="dp-back-link"><i class="fa-solid fa-arrow-left"></i> ${t('nav.back')}</a>
         <div class="dp-section-hero">
           <div class="dp-section-hero-icon"><i class="${sectionIconFA(section)}"></i></div>
           <div class="dp-section-hero-text">
@@ -56,14 +43,14 @@ function sectionHeader(section: string, subtitle: string): string {
         </div>
         <div class="dp-section-search" id="dp-section-search">
           <i class="fa-solid fa-magnifying-glass"></i>
-          <input class="dp-section-search-input" type="text" placeholder="Search in ${sectionLabel(section)}..." />
+          <input class="dp-section-search-input" type="text" placeholder="${t('list.search', { section: sectionLabel(section) })}" />
         </div>
       </div>
     </div>`
 }
 
 function sectionFooter(section: string): string {
-  return `<footer class="dp-footer-note"><p><a href="/"><i class="fa-solid fa-house"></i> Knowledge Base</a> · ${sectionLabel(section)}</p></footer>`
+  return `<footer class="dp-footer-note"><p><a href="/"><i class="fa-solid fa-house"></i> ${t('nav.home')}</a> · ${sectionLabel(section)}</p></footer>`
 }
 
 function emptyState(section: string): string {
@@ -72,8 +59,8 @@ function emptyState(section: string): string {
       <section class="dp-section">
         <div class="dp-empty">
           <i class="${sectionIconFA(section)}"></i>
-          <h3>Nothing here yet</h3>
-          <p>Documents in <strong>${sectionLabel(section)}</strong> with <strong>Public</strong> visibility will appear here.<br>Create content in the <a href="https://admin.menggekkd.me" style="color:var(--color-accent)">Admin Panel</a>.</p>
+          <h3>${t('list.emptyTitle')}</h3>
+          <p>${t('list.emptyDesc', { section: sectionLabel(section) })}</p>
         </div>
       </section>
     </div>`
@@ -82,7 +69,7 @@ function emptyState(section: string): string {
 // ── Docs Layout: sidebar folder tree + multi-column card grid ─────────
 
 function renderDocsLayout(docs: ReturnType<typeof getAdminDocuments>, folders: DocFolder[], section: string): string {
-  if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, sectionDesc(section) + ' · 0 documents')}${emptyState(section)}${sectionFooter(section)}</div>`
+  if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, sectionDesc(section) + ' · 0 ' + unitLabel('document', 0))}${emptyState(section)}${sectionFooter(section)}</div>`
 
   // Build folder lookup
   const folderMap = new Map<string, DocFolder>()
@@ -123,13 +110,13 @@ function renderDocsLayout(docs: ReturnType<typeof getAdminDocuments>, folders: D
   }
 
   return `<div class="doc-portal">
-    ${sectionHeader(section, sectionDesc(section) + ` · ${docs.length} document${docs.length !== 1 ? 's' : ''}`)}
+    ${sectionHeader(section, sectionDesc(section) + ` · ${docs.length} ${unitLabel('document', docs.length)}`)}
     <div class="dp-content-shell">
       <div class="dp-docs-layout">
         <!-- Sidebar: folder navigation -->
         <aside class="dp-docs-sidebar">
           <div class="dp-sidebar-header">
-            <h3><i class="fa-solid fa-layer-group"></i> Folders</h3>
+            <h3><i class="fa-solid fa-layer-group"></i> ${t('folder.title')}</h3>
             <span class="dp-sidebar-header-count">${rootFolders.length}</span>
           </div>
           <ul class="dp-sidebar-tree">
@@ -138,7 +125,7 @@ function renderDocsLayout(docs: ReturnType<typeof getAdminDocuments>, folders: D
             <li class="dp-sidebar-folder has-docs">
               <span class="dp-sidebar-folder-link" data-folder-id="__uncat__">
                 <i class="fa-solid fa-ellipsis" style="color:var(--color-text-disabled);font-size:0.75rem"></i>
-                <span>Uncategorized</span>
+                <span>${t('folder.uncategorized')}</span>
                 <span class="dp-sidebar-count">${uncategorized.length}</span>
               </span>
             </li>` : ''}
@@ -147,7 +134,7 @@ function renderDocsLayout(docs: ReturnType<typeof getAdminDocuments>, folders: D
           <div class="dp-sidebar-all">
             <span class="dp-sidebar-folder-link is-active" data-folder-id="__all__">
               <i class="fa-solid fa-grid-2" style="font-size:0.75rem"></i>
-              <span>All Documents</span>
+              <span>${t('folder.allDocs')}</span>
               <span class="dp-sidebar-count">${docs.length}</span>
             </span>
           </div>` : ''}
@@ -169,7 +156,7 @@ function renderDocsLayout(docs: ReturnType<typeof getAdminDocuments>, folders: D
 // ── Blog Layout: folder sidebar + Twitter cards + timeline ──────────────
 
 function renderBlogLayout(docs: ReturnType<typeof getAdminDocuments>, folders: DocFolder[], section: string): string {
-  if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, 'Articles, devlog & thoughts · 0 posts')}${emptyState(section)}${sectionFooter(section)}</div>`
+  if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, t('blog.subtitle') + ' · 0 ' + unitLabel('post', 0))}${emptyState(section)}${sectionFooter(section)}</div>`
 
   // Sort by date descending
   const sorted = [...docs].sort((a, b) => (b.meta.date || b.updatedAt).localeCompare(a.meta.date || a.updatedAt))
@@ -226,13 +213,13 @@ function renderBlogLayout(docs: ReturnType<typeof getAdminDocuments>, folders: D
     </a>`).join('')
 
   return `<div class="doc-portal">
-    ${sectionHeader(section, `Articles, devlog & thoughts · ${docs.length} post${docs.length !== 1 ? 's' : ''}`)}
+    ${sectionHeader(section, t('blog.subtitle') + ` · ${docs.length} ${unitLabel('post', docs.length)}`)}
     <div class="dp-content-shell">
       <div class="dp-blog-layout">
         <!-- Left: folder sidebar -->
         <aside class="dp-docs-sidebar">
           <div class="dp-sidebar-header">
-            <h3><i class="fa-solid fa-layer-group"></i> Folders</h3>
+            <h3><i class="fa-solid fa-layer-group"></i> ${t('folder.title')}</h3>
             <span class="dp-sidebar-header-count">${rootFolders.length}</span>
           </div>
           <ul class="dp-sidebar-tree">
@@ -241,7 +228,7 @@ function renderBlogLayout(docs: ReturnType<typeof getAdminDocuments>, folders: D
             <li class="dp-sidebar-folder has-docs">
               <span class="dp-sidebar-folder-link" data-folder-id="__uncat__">
                 <i class="fa-solid fa-ellipsis" style="color:var(--color-text-disabled);font-size:0.7rem"></i>
-                <span>Uncategorized</span>
+                <span>${t('folder.uncategorized')}</span>
                 <span class="dp-sidebar-count">${uncategorized.length}</span>
               </span>
             </li>` : ''}
@@ -250,7 +237,7 @@ function renderBlogLayout(docs: ReturnType<typeof getAdminDocuments>, folders: D
           <div class="dp-sidebar-all">
             <span class="dp-sidebar-folder-link is-active" data-folder-id="__all__">
               <i class="fa-solid fa-grid-2" style="font-size:0.7rem"></i>
-              <span>All Posts</span>
+              <span>${t('folder.allPosts')}</span>
               <span class="dp-sidebar-count">${docs.length}</span>
             </span>
           </div>` : ''}
@@ -295,7 +282,7 @@ function renderBlogLayout(docs: ReturnType<typeof getAdminDocuments>, folders: D
 // ── Wiki Layout: 3-column category cards with bullet links ──────────────
 
 function renderWikiLayout(docs: ReturnType<typeof getAdminDocuments>, folders: DocFolder[], section: string): string {
-  if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, 'Lore, worldbuilding & references · 0 entries')}${emptyState(section)}${sectionFooter(section)}</div>`
+  if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, t('wiki.subtitle') + ' · 0 ' + unitLabel('entry', 0))}${emptyState(section)}${sectionFooter(section)}</div>`
 
   // Group by root folders (categories)
   const byFolder = new Map<string, typeof docs>()
@@ -309,7 +296,7 @@ function renderWikiLayout(docs: ReturnType<typeof getAdminDocuments>, folders: D
   }
 
   return `<div class="doc-portal">
-    ${sectionHeader(section, `Lore, worldbuilding & references · ${docs.length} entr${docs.length !== 1 ? 'ies' : 'y'}`)}
+    ${sectionHeader(section, t('wiki.subtitle') + ` · ${docs.length} ${unitLabel('entry', docs.length)}`)}
     <div class="dp-content-shell">
       <section class="dp-section">
         <div class="dp-wiki-grid">
@@ -354,25 +341,25 @@ function renderWikiLayout(docs: ReturnType<typeof getAdminDocuments>, folders: D
 // ── Lab Layout: 3-column experiment cards with status ───────────────────
 
 function renderLabLayout(docs: ReturnType<typeof getAdminDocuments>, _folders: DocFolder[], section: string): string {
-  if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, 'Experiments & playground · 0 projects')}${emptyState(section)}${sectionFooter(section)}</div>`
+  if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, t('lab.subtitle') + ' · 0 ' + unitLabel('project', 0))}${emptyState(section)}${sectionFooter(section)}</div>`
 
   // Infer status from badges or meta
   function getStatus(d: ReturnType<typeof getAdminDocument>): { label: string; cls: string } {
     const badges = (d?.meta.badges || []) as string[]
     const lower = badges.map(b => b.toLowerCase())
     if (lower.some(b => b.includes('done') || b.includes('complete') || b.includes('completed')))
-      return { label: 'Complete', cls: 'dp-lab-card-status--done' }
+      return { label: t('lab.status.done'), cls: 'dp-lab-card-status--done' }
     if (lower.some(b => b.includes('wip') || b.includes('progress') || b.includes('active')))
-      return { label: 'WIP', cls: 'dp-lab-card-status--wip' }
+      return { label: t('lab.status.wip'), cls: 'dp-lab-card-status--wip' }
     // Check if has a custom status field in meta
     const status = (d?.meta as any)?.status as string | undefined
-    if (status === 'done') return { label: 'Complete', cls: 'dp-lab-card-status--done' }
-    if (status === 'wip') return { label: 'WIP', cls: 'dp-lab-card-status--wip' }
+    if (status === 'done') return { label: t('lab.status.done'), cls: 'dp-lab-card-status--done' }
+    if (status === 'wip') return { label: t('lab.status.wip'), cls: 'dp-lab-card-status--wip' }
     return { label: '', cls: '' }
   }
 
   return `<div class="doc-portal">
-    ${sectionHeader(section, `Experiments & playground · ${docs.length} project${docs.length !== 1 ? 's' : ''}`)}
+    ${sectionHeader(section, t('lab.subtitle') + ` · ${docs.length} ${unitLabel('project', docs.length)}`)}
     <div class="dp-content-shell">
       <section class="dp-section">
         <div class="dp-lab-grid">
@@ -403,13 +390,13 @@ function renderLabLayout(docs: ReturnType<typeof getAdminDocuments>, _folders: D
 // ── Projects Layout: 2-column portfolio cards ───────────────────────────
 
 function renderProjectsLayout(docs: ReturnType<typeof getAdminDocuments>, _folders: DocFolder[], section: string): string {
-  if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, 'Portfolio & project showcases · 0 projects')}${emptyState(section)}${sectionFooter(section)}</div>`
+  if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, t('projects.subtitle') + ' · 0 ' + unitLabel('project', 0))}${emptyState(section)}${sectionFooter(section)}</div>`
 
   // Sort by date descending
   const sorted = [...docs].sort((a, b) => (b.meta.date || b.updatedAt).localeCompare(a.meta.date || a.updatedAt))
 
   return `<div class="doc-portal">
-    ${sectionHeader(section, `Portfolio & project showcases · ${docs.length} project${docs.length !== 1 ? 's' : ''}`)}
+    ${sectionHeader(section, t('projects.subtitle') + ` · ${docs.length} ${unitLabel('project', docs.length)}`)}
     <div class="dp-content-shell">
       <section class="dp-section">
         <div class="dp-projects-grid">
@@ -546,11 +533,11 @@ async function init(): Promise<void> {
         <section class="dp-hero-banner">
           <div class="dp-hero">
             <div class="dp-hero-inner">
-              <h1 class="dp-hero-title">Knowledge Base</h1>
-              <p class="dp-hero-sub">Personal knowledge platform — docs, blog, wiki, lab, projects. A growing network of ideas.</p>
+              <h1 class="dp-hero-title">${t('home.title')}</h1>
+              <p class="dp-hero-sub">${t('home.subtitle')}</p>
               <div class="dp-hero-search" id="dp-search-wrap">
                 <i class="fa-solid fa-magnifying-glass"></i>
-                <input class="dp-search-input" id="dp-search" type="text" placeholder="Search across all sections..." />
+                <input class="dp-search-input" id="dp-search" type="text" placeholder="${t('home.search')}" />
                 <span class="dp-search-hint">Press <kbd>Enter</kbd> to search</span>
               </div>
             </div>
@@ -561,8 +548,8 @@ async function init(): Promise<void> {
           <!-- Section portals -->
           <section class="dp-section">
             <div class="dp-section-header">
-              <h2>Sections</h2>
-              <span class="dp-section-count">${totalDocs} document${totalDocs !== 1 ? 's' : ''} across ${sections.filter(s => s.count > 0).length} sections</span>
+              <h2>${t('home.sections')}</h2>
+              <span class="dp-section-count">${totalDocs} ${unitLabel('document', totalDocs)} ${t('home.docsAcross')} ${sections.filter(s => s.count > 0).length} ${t('home.docsAcrossSuffix')}</span>
             </div>
             <div class="dp-portal-grid">
               ${sections.map(s => `
@@ -572,8 +559,7 @@ async function init(): Promise<void> {
                     <div class="dp-portal-card-title">${sectionLabel(s.id)}</div>
                     <div class="dp-portal-card-desc">${sectionDesc(s.id)}</div>
                     <div class="dp-portal-card-meta">
-                      <span>${s.count} doc${s.count !== 1 ? 's' : ''}</span>
-
+                      <span>${s.count} ${unitLabel('doc', s.count)}</span>
                     </div>
                   </div>
                 </a>
@@ -585,7 +571,7 @@ async function init(): Promise<void> {
           ${recentDocs.length > 0 ? `
           <section class="dp-section">
             <div class="dp-section-header">
-              <h2>Recent Updates</h2>
+              <h2>${t('home.recent')}</h2>
             </div>
             <div class="dp-recent-grid">
               ${recentDocs.map(d => `
@@ -603,15 +589,15 @@ async function init(): Promise<void> {
           <section class="dp-section">
             <div class="dp-empty">
               <i class="fa-solid fa-seedling"></i>
-              <h3>A new knowledge space awaits</h3>
-              <p>Documents published with <strong>Public</strong> visibility will appear here.<br>Create content in the <a href="https://admin.menggekkd.me" style="color:var(--color-accent)">Admin Panel</a>.</p>
+              <h3>${t('home.emptyTitle')}</h3>
+              <p>${t('home.emptyDesc')}</p>
             </div>
           </section>
           ` : ''}
 
           <!-- Footer note -->
           <footer class="dp-footer-note">
-            <p>Powered by <a href="https://menggekkd.me">menggekkd.me</a> · Document Engine</p>
+            <p>${t('home.footer')}</p>
           </footer>
         </div>
       </div>`
@@ -662,17 +648,17 @@ async function init(): Promise<void> {
     app.innerHTML = `<div class="doc-portal">
       <div class="dp-hero-banner">
         <div class="dp-hero-banner-inner" style="max-width:900px">
-          <a href="/" class="dp-back-link"><i class="fa-solid fa-arrow-left"></i> Back to Knowledge Base</a>
+          <a href="/" class="dp-back-link"><i class="fa-solid fa-arrow-left"></i> ${t('nav.back')}</a>
           <div class="dp-search-hero">
             <div class="dp-search-bar-lg" id="dp-search-bar-lg">
               <i class="fa-solid fa-magnifying-glass"></i>
-              <input class="dp-search-input-lg" id="dp-search-input-lg" type="text" value="${escHtml(query)}" placeholder="Search across all sections..." />
+              <input class="dp-search-input-lg" id="dp-search-input-lg" type="text" value="${escHtml(query)}" placeholder="${t('search.placeholder')}" />
               ${query ? `<button class="dp-search-clear" id="dp-search-clear"><i class="fa-solid fa-xmark"></i></button>` : ''}
             </div>
           </div>
           <!-- Pre-selection bar -->
           <div class="dp-search-filters" id="dp-search-filters">
-            <button class="dp-filter-chip${!filterSection ? ' is-active' : ''}" data-section="">All<span class="dp-filter-count">${publicDocs.filter(d => searchDocs(query, '').includes(d)).length}</span></button>
+            <button class="dp-filter-chip${!filterSection ? ' is-active' : ''}" data-section="">${t('search.all')}<span class="dp-filter-count">${publicDocs.filter(d => searchDocs(query, '').includes(d)).length}</span></button>
             ${sectionCounts.map(s => `
             <button class="dp-filter-chip${filterSection === s.id ? ' is-active' : ''}" data-section="${s.id}">
               <i class="${sectionIconFA(s.id)}"></i> ${sectionLabel(s.id)}<span class="dp-filter-count">${s.count}</span>
@@ -682,7 +668,7 @@ async function init(): Promise<void> {
       </div>
       <div class="dp-content-shell" style="max-width:900px">
         ${query ? `
-        <div class="dp-search-stats">${totalAll} result${totalAll !== 1 ? 's' : ''} for <strong>"${escHtml(query)}"</strong>${filterSection ? ` in ${sectionLabel(filterSection)}` : ''}</div>
+        <div class="dp-search-stats">${totalAll} ${totalAll !== 1 ? t('search.resultsFor') : t('search.resultFor')} <strong>"${escHtml(query)}"</strong>${filterSection ? ` ${t('search.in')} ${sectionLabel(filterSection)}` : ''}</div>
         ${totalAll > 0 ? `
         <div class="dp-search-results">
           ${results.map(d => `
@@ -702,17 +688,17 @@ async function init(): Promise<void> {
         ` : `
         <div class="dp-empty">
           <i class="fa-solid fa-magnifying-glass"></i>
-          <h3>No results found</h3>
-          <p>Try different keywords or browse sections directly.</p>
+          <h3>${t('search.noResults')}</h3>
+          <p>${t('search.noResultsDesc')}</p>
         </div>`}
         ` : `
         <div class="dp-empty">
           <i class="fa-solid fa-magnifying-glass"></i>
-          <h3>Search the Knowledge Base</h3>
-          <p>Type a query to find documents across all sections.</p>
+          <h3>${t('search.noQuery')}</h3>
+          <p>${t('search.noQueryDesc')}</p>
         </div>`}
         <footer class="dp-footer-note">
-          <p><a href="/"><i class="fa-solid fa-house"></i> Knowledge Base</a> · Search</p>
+          <p><a href="/"><i class="fa-solid fa-house"></i> ${t('nav.home')}</a> · Search</p>
         </footer>
       </div>
     </div>`
@@ -778,14 +764,14 @@ async function init(): Promise<void> {
     doc = getAdminDocuments().find(d => d.section === section && d.slug === slug)
   }
   if (!doc) {
-    app.innerHTML = `<div class="docs-state"><i class="fa-solid fa-file-circle-xmark"></i><h2>Not found</h2><p>"${slug}" does not exist.</p><a href="https://menggekkd.me" style="color:var(--color-accent)">← Back to menggekkd.me</a></div>`
+    app.innerHTML = `<div class="docs-state"><i class="fa-solid fa-file-circle-xmark"></i><h2>Not found</h2><p>"${slug}" ${t('error.notFound')}</p><a href="https://menggekkd.me" style="color:var(--color-accent)">${t('error.back')}</a></div>`
     return
   }
 
   if (doc.visibility === 'private') {
     const hasAuth = document.cookie.split(';').some(c => c.trim().startsWith('admin_auth='))
     if (!hasAuth) {
-      app.innerHTML = `<div class="docs-state"><i class="fa-solid fa-lock"></i><h2>Access Denied</h2><p>This document is private. <a href="https://admin.menggekkd.me" style="color:var(--color-accent)">Log in</a> to view it.</p><a href="https://menggekkd.me" style="color:var(--color-accent)">← Back to menggekkd.me</a></div>`
+      app.innerHTML = `<div class="docs-state"><i class="fa-solid fa-lock"></i><h2>Access Denied</h2><p>${t('error.private')} <a href="https://admin.menggekkd.me" style="color:var(--color-accent)">${t('error.login')}</a> to view it.</p><a href="https://menggekkd.me" style="color:var(--color-accent)">${t('error.back')}</a></div>`
       return
     }
   }
