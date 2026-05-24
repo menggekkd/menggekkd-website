@@ -51,16 +51,18 @@ type SectionLayoutFn = (docs: ReturnType<typeof getAdminDocuments>, folders: Doc
 
 function sectionHeader(section: string, subtitle: string): string {
   return `
-    <section class="dp-section">
-      <a href="/" class="dp-back-link"><i class="fa-solid fa-arrow-left"></i> Back to Knowledge Base</a>
-      <div class="dp-section-hero">
-        <div class="dp-section-hero-icon"><i class="${sectionIconFA(section)}"></i></div>
-        <div>
-          <h1 class="dp-hero-title" style="text-align:left">${sectionLabel(section)}</h1>
-          <p class="dp-hero-sub" style="text-align:left;margin-bottom:0">${subtitle}</p>
+    <div class="dp-hero-banner">
+      <div class="dp-hero-banner-inner">
+        <a href="/" class="dp-back-link"><i class="fa-solid fa-arrow-left"></i> Back to Knowledge Base</a>
+        <div class="dp-section-hero">
+          <div class="dp-section-hero-icon"><i class="${sectionIconFA(section)}"></i></div>
+          <div class="dp-section-hero-text">
+            <h1>${sectionLabel(section)}</h1>
+            <p>${subtitle}</p>
+          </div>
         </div>
       </div>
-    </section>`
+    </div>`
 }
 
 function sectionFooter(section: string): string {
@@ -69,16 +71,18 @@ function sectionFooter(section: string): string {
 
 function emptyState(section: string): string {
   return `
-    <section class="dp-section">
-      <div class="dp-empty">
-        <i class="${sectionIconFA(section)}"></i>
-        <h3>Nothing here yet</h3>
-        <p>Documents in <strong>${sectionLabel(section)}</strong> with <strong>Public</strong> visibility will appear here.<br>Create content in the <a href="https://admin.menggekkd.me" style="color:var(--color-accent)">Admin Panel</a>.</p>
-      </div>
-    </section>`
+    <div class="dp-content-shell">
+      <section class="dp-section">
+        <div class="dp-empty">
+          <i class="${sectionIconFA(section)}"></i>
+          <h3>Nothing here yet</h3>
+          <p>Documents in <strong>${sectionLabel(section)}</strong> with <strong>Public</strong> visibility will appear here.<br>Create content in the <a href="https://admin.menggekkd.me" style="color:var(--color-accent)">Admin Panel</a>.</p>
+        </div>
+      </section>
+    </div>`
 }
 
-// ── Docs Layout: folder tree + document cards ──────────────────────────
+// ── Docs Layout: folder tree + 3-column doc cards ──────────────────────
 
 function renderDocsLayout(docs: ReturnType<typeof getAdminDocuments>, folders: DocFolder[], section: string): string {
   if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, sectionDesc(section) + ' · 0 documents')}${emptyState(section)}${sectionFooter(section)}</div>`
@@ -94,58 +98,56 @@ function renderDocsLayout(docs: ReturnType<typeof getAdminDocuments>, folders: D
 
   return `<div class="doc-portal">
     ${sectionHeader(section, sectionDesc(section) + ` · ${docs.length} document${docs.length !== 1 ? 's' : ''}${folders.length > 0 ? ` · ${activeGroups.length} categor${activeGroups.length !== 1 ? 'ies' : 'y'}` : ''}`)}
-    ${activeGroups.map(g => `
-    <section class="dp-section">
-      <div class="dp-section-header"><h2><i class="fa-solid fa-folder-open" style="color:var(--color-accent);margin-right:6px"></i> ${escHtml(g.folder.name)}</h2><span class="dp-section-count">${g.docs.length}</span></div>
-      <div class="dp-doc-list">${g.docs.map(d => renderDocCard(d, section)).join('')}</div>
-    </section>`).join('')}
-    ${uncategorized.length > 0 ? `
-    <section class="dp-section">
-      <div class="dp-section-header"><h2>Uncategorized</h2><span class="dp-section-count">${uncategorized.length}</span></div>
-      <div class="dp-doc-list">${uncategorized.map(d => renderDocCard(d, section)).join('')}</div>
-    </section>` : ''}
-    ${sectionFooter(section)}
+    <div class="dp-content-shell">
+      ${activeGroups.map(g => `
+      <section class="dp-section">
+        <div class="dp-section-header"><h2><i class="fa-solid fa-folder-open" style="color:var(--color-accent);margin-right:6px"></i> ${escHtml(g.folder.name)}</h2><span class="dp-section-count">${g.docs.length}</span></div>
+        <div class="dp-doc-list">${g.docs.map(d => renderDocCard(d, section)).join('')}</div>
+      </section>`).join('')}
+      ${uncategorized.length > 0 ? `
+      <section class="dp-section">
+        <div class="dp-section-header"><h2>Uncategorized</h2><span class="dp-section-count">${uncategorized.length}</span></div>
+        <div class="dp-doc-list">${uncategorized.map(d => renderDocCard(d, section)).join('')}</div>
+      </section>` : ''}
+      ${sectionFooter(section)}
+    </div>
   </div>`
 }
 
-// ── Blog Layout: time-flow, date-grouped ───────────────────────────────
+// ── Blog Layout: 2-column magazine cards ────────────────────────────────
 
 function renderBlogLayout(docs: ReturnType<typeof getAdminDocuments>, _folders: DocFolder[], section: string): string {
   if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, 'Articles, devlog & thoughts · 0 posts')}${emptyState(section)}${sectionFooter(section)}</div>`
 
-  // Group by date (year-month)
-  const byDate = new Map<string, typeof docs>()
-  for (const d of docs) {
-    const key = (d.meta.date || d.updatedAt).slice(0, 7) // YYYY-MM
-    if (!byDate.has(key)) byDate.set(key, [])
-    byDate.get(key)!.push(d)
-  }
+  // Sort by date descending
+  const sorted = [...docs].sort((a, b) => (b.meta.date || b.updatedAt).localeCompare(a.meta.date || a.updatedAt))
 
   return `<div class="doc-portal">
     ${sectionHeader(section, `Articles, devlog & thoughts · ${docs.length} post${docs.length !== 1 ? 's' : ''}`)}
-    ${[...byDate.entries()].map(([date, posts]) => `
-    <section class="dp-section">
-      <div class="dp-section-header"><h2>${formatDateLabel(date)}</h2><span class="dp-section-count">${posts.length} post${posts.length !== 1 ? 's' : ''}</span></div>
-      <div class="dp-blog-list">
-        ${posts.map(d => `
-        <a href="/${section}/${d.slug}" class="dp-blog-card">
-          <div class="dp-blog-card-body">
-            <h3 class="dp-blog-card-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</h3>
-            ${d.meta.summary ? `<p class="dp-blog-card-summary">${escHtml(typeof d.meta.summary === 'string' ? d.meta.summary : (d.meta.summary?.en || ''))}</p>` : ''}
-            <div class="dp-blog-card-meta">
-              <span><i class="fa-regular fa-calendar"></i> ${d.meta.date || new Date(d.updatedAt).toLocaleDateString()}</span>
-              ${(d.meta.badges || []).length > 0 ? `<span class="dp-doc-card-badges">${(d.meta.badges as string[]).map(b => `<span class="dp-badge">${escHtml(b)}</span>`).join('')}</span>` : ''}
-              <span class="dp-doc-card-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+    <div class="dp-content-shell">
+      <section class="dp-section">
+        <div class="dp-blog-grid">
+          ${sorted.map(d => `
+          <a href="/${section}/${d.slug}" class="dp-blog-card">
+            <div class="dp-blog-card-cover"><i class="${sectionIconFA(section)}" style="opacity:0.3"></i></div>
+            <div class="dp-blog-card-body">
+              <span class="dp-blog-card-date"><i class="fa-regular fa-calendar"></i> ${d.meta.date || new Date(d.updatedAt).toLocaleDateString()}</span>
+              <h3 class="dp-blog-card-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</h3>
+              ${d.meta.summary ? `<p class="dp-blog-card-summary">${escHtml(typeof d.meta.summary === 'string' ? d.meta.summary : (d.meta.summary?.en || ''))}</p>` : ''}
+              <div class="dp-blog-card-footer">
+                ${(d.meta.badges || []).length > 0 ? `<span class="dp-doc-card-badges">${(d.meta.badges as string[]).map(b => `<span class="dp-badge dp-badge--accent">${escHtml(b)}</span>`).join('')}</span>` : ''}
+                <span class="dp-doc-card-arrow"><i class="fa-solid fa-arrow-right"></i> Read</span>
+              </div>
             </div>
-          </div>
-        </a>`).join('')}
-      </div>
-    </section>`).join('')}
-    ${sectionFooter(section)}
+          </a>`).join('')}
+        </div>
+      </section>
+      ${sectionFooter(section)}
+    </div>
   </div>`
 }
 
-// ── Wiki Layout: category grid, relationship-focused ───────────────────
+// ── Wiki Layout: 3-column category cards with bullet links ──────────────
 
 function renderWikiLayout(docs: ReturnType<typeof getAdminDocuments>, folders: DocFolder[], section: string): string {
   if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, 'Lore, worldbuilding & references · 0 entries')}${emptyState(section)}${sectionFooter(section)}</div>`
@@ -163,93 +165,130 @@ function renderWikiLayout(docs: ReturnType<typeof getAdminDocuments>, folders: D
 
   return `<div class="doc-portal">
     ${sectionHeader(section, `Lore, worldbuilding & references · ${docs.length} entr${docs.length !== 1 ? 'ies' : 'y'}`)}
-    <section class="dp-section">
-      <div class="dp-wiki-grid">
-        ${[...byFolder.entries()].map(([cat, items]) => `
-        <div class="dp-wiki-category">
-          <h3 class="dp-wiki-cat-title"><i class="fa-solid fa-folder-open" style="color:var(--color-accent)"></i> ${escHtml(cat)}</h3>
-          <div class="dp-doc-list" style="gap:4px">
-            ${items.map(d => `
-            <a href="/${section}/${d.slug}" class="dp-wiki-link">
-              <span class="dp-wiki-link-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</span>
-              ${d.meta.date ? `<span class="dp-wiki-link-date">${d.meta.date}</span>` : ''}
-              <i class="fa-solid fa-arrow-right dp-doc-card-arrow"></i>
-            </a>`).join('')}
-          </div>
-        </div>`).join('')}
-        ${uncat.length > 0 ? `
-        <div class="dp-wiki-category">
-          <h3 class="dp-wiki-cat-title">Uncategorized</h3>
-          <div class="dp-doc-list" style="gap:4px">${uncat.map(d => `
-            <a href="/${section}/${d.slug}" class="dp-wiki-link">
-              <span class="dp-wiki-link-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</span>
-            </a>`).join('')}</div>
-        </div>` : ''}
-      </div>
-    </section>
-    ${sectionFooter(section)}
+    <div class="dp-content-shell">
+      <section class="dp-section">
+        <div class="dp-wiki-grid">
+          ${[...byFolder.entries()].map(([cat, items]) => `
+          <div class="dp-wiki-category">
+            <div class="dp-wiki-cat-header">
+              <i class="fa-solid fa-folder-open"></i>
+              <h3 class="dp-wiki-cat-title">${escHtml(cat)}</h3>
+              <span class="dp-wiki-cat-count">${items.length}</span>
+            </div>
+            <div class="dp-wiki-links">
+              ${items.map(d => `
+              <a href="/${section}/${d.slug}" class="dp-wiki-link">
+                <span class="dp-wiki-link-bullet"></span>
+                <span class="dp-wiki-link-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</span>
+                ${d.meta.date ? `<span class="dp-wiki-link-date">${d.meta.date}</span>` : ''}
+              </a>`).join('')}
+            </div>
+          </div>`).join('')}
+          ${uncat.length > 0 ? `
+          <div class="dp-wiki-category">
+            <div class="dp-wiki-cat-header">
+              <i class="fa-solid fa-ellipsis"></i>
+              <h3 class="dp-wiki-cat-title">Uncategorized</h3>
+              <span class="dp-wiki-cat-count">${uncat.length}</span>
+            </div>
+            <div class="dp-wiki-links">
+              ${uncat.map(d => `
+              <a href="/${section}/${d.slug}" class="dp-wiki-link">
+                <span class="dp-wiki-link-bullet"></span>
+                <span class="dp-wiki-link-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</span>
+              </a>`).join('')}
+            </div>
+          </div>` : ''}
+        </div>
+      </section>
+      ${sectionFooter(section)}
+    </div>
   </div>`
 }
 
-// ── Lab Layout: experiment cards with visual emphasis ──────────────────
+// ── Lab Layout: 3-column experiment cards with status ───────────────────
 
 function renderLabLayout(docs: ReturnType<typeof getAdminDocuments>, _folders: DocFolder[], section: string): string {
   if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, 'Experiments & playground · 0 projects')}${emptyState(section)}${sectionFooter(section)}</div>`
 
+  // Infer status from badges or meta
+  function getStatus(d: ReturnType<typeof getAdminDocument>): { label: string; cls: string } {
+    const badges = (d?.meta.badges || []) as string[]
+    const lower = badges.map(b => b.toLowerCase())
+    if (lower.some(b => b.includes('done') || b.includes('complete') || b.includes('completed')))
+      return { label: 'Complete', cls: 'dp-lab-card-status--done' }
+    if (lower.some(b => b.includes('wip') || b.includes('progress') || b.includes('active')))
+      return { label: 'WIP', cls: 'dp-lab-card-status--wip' }
+    // Check if has a custom status field in meta
+    const status = (d?.meta as any)?.status as string | undefined
+    if (status === 'done') return { label: 'Complete', cls: 'dp-lab-card-status--done' }
+    if (status === 'wip') return { label: 'WIP', cls: 'dp-lab-card-status--wip' }
+    return { label: '', cls: '' }
+  }
+
   return `<div class="doc-portal">
     ${sectionHeader(section, `Experiments & playground · ${docs.length} project${docs.length !== 1 ? 's' : ''}`)}
-    <section class="dp-section">
-      <div class="dp-lab-grid">
-        ${docs.map(d => `
-        <a href="/${section}/${d.slug}" class="dp-lab-card">
-          <div class="dp-lab-card-icon"><i class="fa-solid fa-flask"></i></div>
-          <div class="dp-lab-card-body">
-            <h3 class="dp-lab-card-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</h3>
-            ${d.meta.summary ? `<p class="dp-lab-card-desc">${escHtml(typeof d.meta.summary === 'string' ? d.meta.summary : (d.meta.summary?.en || ''))}</p>` : ''}
-            <div class="dp-lab-card-meta">
-              ${(d.meta.badges || []).length > 0 ? `<span>${(d.meta.badges as string[]).map(b => `<span class="dp-badge">${escHtml(b)}</span>`).join('')}</span>` : ''}
-              <span class="dp-doc-card-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+    <div class="dp-content-shell">
+      <section class="dp-section">
+        <div class="dp-lab-grid">
+          ${docs.map(d => {
+            const st = getStatus(d)
+            return `
+          <a href="/${section}/${d.slug}" class="dp-lab-card">
+            <div class="dp-lab-card-header">
+              <div class="dp-lab-card-icon"><i class="fa-solid fa-flask"></i></div>
+              ${st.label ? `<span class="dp-lab-card-status ${st.cls}">${st.label}</span>` : ''}
             </div>
-          </div>
-        </a>`).join('')}
-      </div>
-    </section>
-    ${sectionFooter(section)}
+            <div class="dp-lab-card-body">
+              <h3 class="dp-lab-card-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</h3>
+              ${d.meta.summary ? `<p class="dp-lab-card-desc">${escHtml(typeof d.meta.summary === 'string' ? d.meta.summary : (d.meta.summary?.en || ''))}</p>` : ''}
+            </div>
+            <div class="dp-lab-card-footer">
+              ${(d.meta.badges || []).length > 0 ? `<span class="dp-doc-card-badges">${(d.meta.badges as string[]).map(b => `<span class="dp-badge">${escHtml(b)}</span>`).join('')}</span>` : '<span></span>'}
+              <span class="dp-doc-card-arrow"><i class="fa-solid fa-arrow-right"></i> Explore</span>
+            </div>
+          </a>`
+          }).join('')}
+        </div>
+      </section>
+      ${sectionFooter(section)}
+    </div>
   </div>`
 }
 
-// ── Projects Layout: portfolio showcase ────────────────────────────────
+// ── Projects Layout: 2-column portfolio cards ───────────────────────────
 
 function renderProjectsLayout(docs: ReturnType<typeof getAdminDocuments>, _folders: DocFolder[], section: string): string {
   if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, 'Portfolio & project showcases · 0 projects')}${emptyState(section)}${sectionFooter(section)}</div>`
 
+  // Sort by date descending
+  const sorted = [...docs].sort((a, b) => (b.meta.date || b.updatedAt).localeCompare(a.meta.date || a.updatedAt))
+
   return `<div class="doc-portal">
     ${sectionHeader(section, `Portfolio & project showcases · ${docs.length} project${docs.length !== 1 ? 's' : ''}`)}
-    <section class="dp-section">
-      <div class="dp-projects-grid">
-        ${docs.map(d => `
-        <a href="/${section}/${d.slug}" class="dp-project-card">
-          <div class="dp-project-card-icon"><i class="${sectionIconFA(section)}"></i></div>
-          <div class="dp-project-card-body">
-            <h3 class="dp-project-card-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</h3>
-            ${d.meta.summary ? `<p class="dp-project-card-desc">${escHtml(typeof d.meta.summary === 'string' ? d.meta.summary : (d.meta.summary?.en || ''))}</p>` : ''}
-            <div class="dp-project-card-meta">
-              ${d.meta.date ? `<span><i class="fa-regular fa-calendar"></i> ${d.meta.date}</span>` : ''}
-              ${(d.meta.badges || []).length > 0 ? `<span class="dp-doc-card-badges">${(d.meta.badges as string[]).map(b => `<span class="dp-badge">${escHtml(b)}</span>`).join('')}</span>` : ''}
-              <span class="dp-doc-card-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+    <div class="dp-content-shell">
+      <section class="dp-section">
+        <div class="dp-projects-grid">
+          ${sorted.map(d => `
+          <a href="/${section}/${d.slug}" class="dp-project-card">
+            <div class="dp-project-card-cover"><i class="${sectionIconFA(section)}" style="opacity:0.3"></i></div>
+            <div class="dp-project-card-body">
+              <h3 class="dp-project-card-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</h3>
+              ${d.meta.summary ? `<p class="dp-project-card-desc">${escHtml(typeof d.meta.summary === 'string' ? d.meta.summary : (d.meta.summary?.en || ''))}</p>` : ''}
+              <div class="dp-project-card-footer">
+                <span>
+                  ${d.meta.date ? `<i class="fa-regular fa-calendar"></i> ${d.meta.date}` : ''}
+                </span>
+                ${(d.meta.badges || []).length > 0 ? `<span class="dp-doc-card-badges">${(d.meta.badges as string[]).map(b => `<span class="dp-badge dp-badge--accent">${escHtml(b)}</span>`).join('')}</span>` : ''}
+                <span class="dp-doc-card-arrow"><i class="fa-solid fa-arrow-right"></i> View</span>
+              </div>
             </div>
-          </div>
-        </a>`).join('')}
-      </div>
-    </section>
-    ${sectionFooter(section)}
+          </a>`).join('')}
+        </div>
+      </section>
+      ${sectionFooter(section)}
+    </div>
   </div>`
-}
-
-function formatDateLabel(ym: string): string {
-  const [y, m] = ym.split('-')
-  const months = ['January','February','March','April','May','June','July','August','September','October','November','December']
-  return `${months[parseInt(m) - 1] || m} ${y}`
 }
 
 const sectionLayouts: Record<string, SectionLayoutFn> = {
@@ -312,73 +351,77 @@ async function init(): Promise<void> {
     app.innerHTML = `
       <div class="doc-portal">
         <!-- Hero -->
-        <section class="dp-hero">
-          <div class="dp-hero-inner">
-            <h1 class="dp-hero-title">Knowledge Base</h1>
-            <p class="dp-hero-sub">Personal knowledge platform — docs, blog, wiki, lab, projects. A growing network of ideas.</p>
-            <div class="dp-hero-search" id="dp-search-wrap">
-              <i class="fa-solid fa-magnifying-glass"></i>
-              <input class="dp-search-input" id="dp-search" type="text" placeholder="Search across all sections..." />
-              <span class="dp-search-hint">Press <kbd>Enter</kbd> to search</span>
+        <section class="dp-hero-banner">
+          <div class="dp-hero">
+            <div class="dp-hero-inner">
+              <h1 class="dp-hero-title">Knowledge Base</h1>
+              <p class="dp-hero-sub">Personal knowledge platform — docs, blog, wiki, lab, projects. A growing network of ideas.</p>
+              <div class="dp-hero-search" id="dp-search-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input class="dp-search-input" id="dp-search" type="text" placeholder="Search across all sections..." />
+                <span class="dp-search-hint">Press <kbd>Enter</kbd> to search</span>
+              </div>
             </div>
           </div>
         </section>
 
-        <!-- Section portals -->
-        <section class="dp-section">
-          <div class="dp-section-header">
-            <h2>Sections</h2>
-            <span class="dp-section-count">${totalDocs} document${totalDocs !== 1 ? 's' : ''} across ${sections.filter(s => s.count > 0).length} sections</span>
-          </div>
-          <div class="dp-portal-grid">
-            ${sections.map(s => `
-              <a href="/${s.id}" class="dp-portal-card${s.count === 0 ? ' dp-portal-card--empty' : ''}">
-                <div class="dp-portal-card-icon"><i class="${sectionIconFA(s.id)}"></i></div>
-                <div class="dp-portal-card-body">
-                  <div class="dp-portal-card-title">${sectionLabel(s.id)}</div>
-                  <div class="dp-portal-card-desc">${sectionDesc(s.id)}</div>
-                  <div class="dp-portal-card-meta">
-                    <span>${s.count} doc${s.count !== 1 ? 's' : ''}</span>
-                    <span class="dp-portal-card-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+        <div class="dp-content-shell">
+          <!-- Section portals -->
+          <section class="dp-section">
+            <div class="dp-section-header">
+              <h2>Sections</h2>
+              <span class="dp-section-count">${totalDocs} document${totalDocs !== 1 ? 's' : ''} across ${sections.filter(s => s.count > 0).length} sections</span>
+            </div>
+            <div class="dp-portal-grid">
+              ${sections.map(s => `
+                <a href="/${s.id}" class="dp-portal-card${s.count === 0 ? ' dp-portal-card--empty' : ''}">
+                  <div class="dp-portal-card-icon"><i class="${sectionIconFA(s.id)}"></i></div>
+                  <div class="dp-portal-card-body">
+                    <div class="dp-portal-card-title">${sectionLabel(s.id)}</div>
+                    <div class="dp-portal-card-desc">${sectionDesc(s.id)}</div>
+                    <div class="dp-portal-card-meta">
+                      <span>${s.count} doc${s.count !== 1 ? 's' : ''}</span>
+                      <span class="dp-portal-card-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                    </div>
                   </div>
-                </div>
-              </a>
-            `).join('')}
-          </div>
-        </section>
+                </a>
+              `).join('')}
+            </div>
+          </section>
 
-        <!-- Recent updates -->
-        ${recentDocs.length > 0 ? `
-        <section class="dp-section">
-          <div class="dp-section-header">
-            <h2>Recent Updates</h2>
-          </div>
-          <div class="dp-recent-grid">
-            ${recentDocs.map(d => `
-              <a href="/${d.section !== 'docs' ? d.section + '/' : ''}${d.slug}" class="dp-recent-card">
-                <span class="dp-recent-section"><i class="${sectionIconFA(d.section)}"></i> ${sectionLabel(d.section)}</span>
-                <span class="dp-recent-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</span>
-                <span class="dp-recent-date">${d.meta.date || new Date(d.updatedAt).toLocaleDateString()}</span>
-              </a>
-            `).join('')}
-          </div>
-        </section>
-        ` : ''}
+          <!-- Recent updates -->
+          ${recentDocs.length > 0 ? `
+          <section class="dp-section">
+            <div class="dp-section-header">
+              <h2>Recent Updates</h2>
+            </div>
+            <div class="dp-recent-grid">
+              ${recentDocs.map(d => `
+                <a href="/${d.section !== 'docs' ? d.section + '/' : ''}${d.slug}" class="dp-recent-card">
+                  <span class="dp-recent-section"><i class="${sectionIconFA(d.section)}"></i> ${sectionLabel(d.section)}</span>
+                  <span class="dp-recent-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</span>
+                  <span class="dp-recent-date">${d.meta.date || new Date(d.updatedAt).toLocaleDateString()}</span>
+                </a>
+              `).join('')}
+            </div>
+          </section>
+          ` : ''}
 
-        ${totalDocs === 0 ? `
-        <section class="dp-section">
-          <div class="dp-empty">
-            <i class="fa-solid fa-seedling"></i>
-            <h3>A new knowledge space awaits</h3>
-            <p>Documents published with <strong>Public</strong> visibility will appear here.<br>Create content in the <a href="https://admin.menggekkd.me" style="color:var(--color-accent)">Admin Panel</a>.</p>
-          </div>
-        </section>
-        ` : ''}
+          ${totalDocs === 0 ? `
+          <section class="dp-section">
+            <div class="dp-empty">
+              <i class="fa-solid fa-seedling"></i>
+              <h3>A new knowledge space awaits</h3>
+              <p>Documents published with <strong>Public</strong> visibility will appear here.<br>Create content in the <a href="https://admin.menggekkd.me" style="color:var(--color-accent)">Admin Panel</a>.</p>
+            </div>
+          </section>
+          ` : ''}
 
-        <!-- Footer note -->
-        <footer class="dp-footer-note">
-          <p>Powered by <a href="https://menggekkd.me">menggekkd.me</a> · Document Engine</p>
-        </footer>
+          <!-- Footer note -->
+          <footer class="dp-footer-note">
+            <p>Powered by <a href="https://menggekkd.me">menggekkd.me</a> · Document Engine</p>
+          </footer>
+        </div>
       </div>`
 
     // Search handler
@@ -474,14 +517,15 @@ function renderDocCard(d: ReturnType<typeof getAdminDocument>, section: string):
   if (!d) return ''
   return `
     <a href="/${section}/${d.slug}" class="dp-doc-card">
+      <div class="dp-doc-card-icon"><i class="fa-solid fa-file-lines"></i></div>
       <div class="dp-doc-card-body">
         <h3 class="dp-doc-card-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</h3>
         ${d.meta.summary ? `<p class="dp-doc-card-summary">${escHtml(typeof d.meta.summary === 'string' ? d.meta.summary : (d.meta.summary?.en || ''))}</p>` : ''}
-        <div class="dp-doc-card-meta">
-          ${d.meta.date ? `<span><i class="fa-regular fa-calendar"></i> ${d.meta.date}</span>` : ''}
-          ${(d.meta.badges || []).length > 0 ? `<span class="dp-doc-card-badges">${(d.meta.badges as string[]).map((b: string) => `<span class="dp-badge">${escHtml(b)}</span>`).join('')}</span>` : ''}
-          <span class="dp-doc-card-arrow"><i class="fa-solid fa-arrow-right"></i></span>
-        </div>
+      </div>
+      <div class="dp-doc-card-footer">
+        ${d.meta.date ? `<span><i class="fa-regular fa-calendar"></i> ${d.meta.date}</span>` : ''}
+        ${(d.meta.badges || []).length > 0 ? `<span class="dp-doc-card-badges">${(d.meta.badges as string[]).map((b: string) => `<span class="dp-badge">${escHtml(b)}</span>`).join('')}</span>` : ''}
+        <span class="dp-doc-card-arrow"><i class="fa-solid fa-arrow-right"></i></span>
       </div>
     </a>`
 }
