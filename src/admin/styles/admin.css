@@ -528,6 +528,24 @@ textarea.admin-input { resize: vertical; min-height: 60px; line-height: 1.6; }
 .admin-editor-preview img { max-width:100%; border-radius:var(--a-radius); }
 .admin-editor-preview blockquote { box-shadow:inset 3px 0 0 var(--a-accent); padding-left:14px; color:var(--a-text-2); margin:12px 0; }
 .admin-editor-preview a { color:var(--a-accent); }
+.admin-editor-preview del,
+.admin-editor-preview s { text-decoration:line-through; color:var(--a-text-3); }
+.admin-editor-preview input[type="checkbox"] { appearance:checkbox; -webkit-appearance:checkbox; width:14px; height:14px; margin-right:6px; vertical-align:middle; accent-color:var(--a-accent); }
+.admin-editor-preview table { width:100%; border-collapse:collapse; font-size:0.82rem; margin-block:8px; }
+.admin-editor-preview th { background:rgba(255,255,255,0.06); color:var(--a-text); font-weight:600; padding:6px 10px; text-align:left; }
+.admin-editor-preview td { padding:6px 10px; color:var(--a-text-2); }
+.admin-editor-preview tr:nth-child(even) td { background:rgba(255,255,255,0.03); }
+.admin-editor-preview .doc-footnotes { margin-top:24px; }
+.admin-editor-preview .doc-footnotes-title { font-size:1rem; font-weight:700; color:var(--a-text); margin-bottom:8px; }
+.admin-editor-preview .doc-footnote-ref a { color:var(--a-accent); font-weight:600; }
+.admin-editor-preview .doc-def-list dt { font-weight:700; color:var(--a-text); }
+.admin-editor-preview .doc-def-list dd { margin-left:16px; color:var(--a-text-2); }
+.admin-editor-preview .doc-code-block { background:var(--a-surface); border-radius:var(--a-radius); overflow:hidden; margin-block:12px; }
+.admin-editor-preview .doc-code-header { display:flex; justify-content:space-between; align-items:center; padding:6px 12px; background:rgba(255,255,255,0.04); }
+.admin-editor-preview .doc-code-type { font-size:0.7rem; color:var(--a-text-3); font-family:var(--font-mono); }
+.admin-editor-preview .doc-code-copy { font-size:0.7rem; color:var(--a-text-2); cursor:pointer; padding:2px 8px; border-radius:4px; background:rgba(255,255,255,0.06); }
+.admin-editor-preview .doc-code-copy:hover { background:rgba(255,255,255,0.12); }
+.admin-editor-preview hr { height:1px; background:var(--a-divider); margin-block:16px; }
 
 /* ══════════════════════════════════════════════════════════════════════
    Modal / Overlay

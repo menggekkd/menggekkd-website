@@ -431,6 +431,48 @@
   background: #eeeeee07;
 }
 
+/* Strikethrough */
+.markdown-body del,
+.markdown-body s {
+  text-decoration: line-through;
+  color: var(--color-text-disabled);
+}
+
+/* Task list checkboxes */
+.markdown-body input[type="checkbox"] {
+  appearance: checkbox; -webkit-appearance: checkbox;
+  width: 14px; height: 14px; margin-right: 6px;
+  vertical-align: middle; cursor: default; accent-color: var(--color-accent);
+}
+
+/* Footnotes */
+.doc-footnotes { margin-top: var(--space-7); }
+.doc-footnotes-title {
+  font-size: 1.1rem; font-weight: 700; color: var(--color-text-primary);
+  margin-bottom: var(--space-3);
+}
+.doc-footnotes-list { padding-left: var(--space-5); color: var(--color-text-secondary); font-size: 0.88rem; }
+.doc-footnote-item { margin-bottom: var(--space-2); line-height: 1.6; }
+.doc-footnote-item p { margin: 0; display: inline; }
+.doc-footnote-backref { font-size: 0.85rem; text-decoration: none; margin-left: 4px; }
+.doc-footnote-ref { font-size: 0.75rem; line-height: 1; }
+.doc-footnote-ref a {
+  color: var(--color-accent); text-decoration: none; font-weight: 600;
+  padding: 0 2px;
+}
+.doc-footnote-ref a:hover { color: var(--color-accent-hover); text-decoration: underline; }
+
+/* Definition lists */
+.doc-def-list { margin-block: var(--space-4); }
+.doc-def-list dt {
+  font-weight: 700; color: var(--color-text-primary);
+  margin-bottom: var(--space-1);
+}
+.doc-def-list dd {
+  margin-left: var(--space-5); color: var(--color-text-secondary);
+  margin-bottom: var(--space-2); line-height: 1.6;
+}
+
 /* ══════════════════════════════════════════════════════════════════════
    Responsive
    ══════════════════════════════════════════════════════════════════════ */
