@@ -169,13 +169,22 @@ function renderDocsLayout(docs: ReturnType<typeof getAdminDocuments>, folders: D
   </div>`
 }
 
-// ── Blog Layout: folder sidebar + Twitter-style compact cards ──────────
+// ── Blog Layout: folder sidebar + Twitter cards + timeline ──────────────
 
 function renderBlogLayout(docs: ReturnType<typeof getAdminDocuments>, folders: DocFolder[], section: string): string {
   if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, 'Articles, devlog & thoughts · 0 posts')}${emptyState(section)}${sectionFooter(section)}</div>`
 
   // Sort by date descending
   const sorted = [...docs].sort((a, b) => (b.meta.date || b.updatedAt).localeCompare(a.meta.date || a.updatedAt))
+
+  // Group by year
+  const byYear = new Map<string, typeof docs>()
+  const years: string[] = []
+  for (const d of sorted) {
+    const y = (d.meta.date || d.updatedAt).slice(0, 4)
+    if (!byYear.has(y)) { byYear.set(y, []); years.push(y) }
+    byYear.get(y)!.push(d)
+  }
 
   // Build folder tree (same as Docs)
   const folderMap = new Map<string, DocFolder>()
@@ -212,10 +221,18 @@ function renderBlogLayout(docs: ReturnType<typeof getAdminDocuments>, folders: D
     }).join('')
   }
 
+  // Build timeline markers
+  const timelineItems = years.map(y => `
+    <a href="#blog-y-${y}" class="dp-timeline-item" data-year="${y}">
+      <span class="dp-timeline-dot"></span>
+      <span class="dp-timeline-label">${y}</span>
+    </a>`).join('')
+
   return `<div class="doc-portal">
     ${sectionHeader(section, `Articles, devlog & thoughts · ${docs.length} post${docs.length !== 1 ? 's' : ''}`)}
     <div class="dp-content-shell">
-      <div class="dp-docs-layout">
+      <div class="dp-blog-layout">
+        <!-- Left: folder sidebar -->
         <aside class="dp-docs-sidebar">
           <div class="dp-sidebar-header">
             <h3><i class="fa-solid fa-layer-group"></i> Folders</h3>
@@ -242,24 +259,36 @@ function renderBlogLayout(docs: ReturnType<typeof getAdminDocuments>, folders: D
           </div>` : ''}
         </aside>
 
-        <main class="dp-docs-main">
-          <div class="dp-blog-grid" id="dp-doc-grid">
-            ${sorted.map(d => `
-            <a href="/${section}/${d.slug}" class="dp-blog-card"${d.folders ? ` data-folder-ids="${d.folders.join(',')}"` : ''}>
-              <div class="dp-blog-card-thumb"><i class="fa-solid fa-newspaper"></i></div>
-              <div class="dp-blog-card-body">
-                <div class="dp-blog-card-header">
-                  <span><i class="fa-regular fa-calendar"></i> ${d.meta.date || new Date(d.updatedAt).toLocaleDateString()}</span>
+        <!-- Center: blog posts grouped by year -->
+        <main class="dp-blog-main" id="dp-blog-main">
+          ${years.map(y => `
+          <section class="dp-blog-year" id="blog-y-${y}">
+            <h2 class="dp-blog-year-title">${y}</h2>
+            <div class="dp-blog-grid">
+              ${byYear.get(y)!.map(d => `
+              <a href="/${section}/${d.slug}" class="dp-blog-card"${d.folders ? ` data-folder-ids="${d.folders.join(',')}"` : ''}>
+                <div class="dp-blog-card-thumb"><i class="fa-solid fa-newspaper"></i></div>
+                <div class="dp-blog-card-body">
+                  <div class="dp-blog-card-header">
+                    <span><i class="fa-regular fa-calendar"></i> ${d.meta.date || new Date(d.updatedAt).toLocaleDateString()}</span>
+                  </div>
+                  <h3 class="dp-blog-card-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</h3>
+                  ${d.meta.summary ? `<p class="dp-blog-card-summary">${escHtml(typeof d.meta.summary === 'string' ? d.meta.summary : (d.meta.summary?.en || ''))}</p>` : ''}
+                  <div class="dp-blog-card-footer">
+                    ${(d.meta.badges || []).length > 0 ? `<span class="dp-doc-card-badges">${(d.meta.badges as string[]).map(b => `<span class="dp-badge dp-badge--accent">${escHtml(b)}</span>`).join('')}</span>` : ''}
+                  </div>
                 </div>
-                <h3 class="dp-blog-card-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</h3>
-                ${d.meta.summary ? `<p class="dp-blog-card-summary">${escHtml(typeof d.meta.summary === 'string' ? d.meta.summary : (d.meta.summary?.en || ''))}</p>` : ''}
-                <div class="dp-blog-card-footer">
-                  ${(d.meta.badges || []).length > 0 ? `<span class="dp-doc-card-badges">${(d.meta.badges as string[]).map(b => `<span class="dp-badge dp-badge--accent">${escHtml(b)}</span>`).join('')}</span>` : ''}
-                </div>
-              </div>
-            </a>`).join('')}
-          </div>
+              </a>`).join('')}
+            </div>
+          </section>`).join('')}
         </main>
+
+        <!-- Right: timeline -->
+        <nav class="dp-timeline" id="dp-timeline">
+          <div class="dp-timeline-track">
+            ${timelineItems}
+          </div>
+        </nav>
       </div>
       ${sectionFooter(section)}
     </div>
@@ -414,6 +443,44 @@ const sectionLayouts: Record<string, SectionLayoutFn> = {
   wiki: renderWikiLayout,
   lab: renderLabLayout,
   projects: renderProjectsLayout,
+}
+
+function initBlogTimeline(): void {
+  const timeline = document.getElementById('dp-timeline')
+  const main = document.getElementById('dp-blog-main')
+  if (!timeline || !main) return
+
+  const items = timeline.querySelectorAll<HTMLElement>('.dp-timeline-item')
+  const sections = main.querySelectorAll<HTMLElement>('.dp-blog-year')
+
+  // Click to scroll
+  items.forEach(item => {
+    item.addEventListener('click', (e) => {
+      e.preventDefault()
+      const year = item.dataset.year
+      const target = document.getElementById(`blog-y-${year}`)
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+    })
+  })
+
+  // Scroll spy — update active dot
+  function updateActive(): void {
+    let activeYear = ''
+    for (const sec of sections) {
+      const rect = sec.getBoundingClientRect()
+      if (rect.top <= window.innerHeight * 0.4) {
+        activeYear = sec.id.replace('blog-y-', '')
+      }
+    }
+    items.forEach(item => {
+      item.classList.toggle('is-active', item.dataset.year === activeYear)
+    })
+  }
+
+  window.addEventListener('scroll', updateActive, { passive: true })
+  updateActive()
 }
 
 function fixNavLinks(): void {
@@ -589,6 +656,9 @@ async function init(): Promise<void> {
     // Dispatch to section-specific layout
     const layoutFn = sectionLayouts[section] || renderDocsLayout
     app.innerHTML = layoutFn(docs, folders, section)
+
+    // Init timeline for blog section
+    if (section === 'blog') initBlogTimeline()
 
     return
   }
