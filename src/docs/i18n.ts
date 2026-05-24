@@ -110,7 +110,7 @@ const zh: Strings = {
   'desc.projects': '作品集与项目展示',
 
   'home.title': '萌哥的文档库',
-  'home.subtitle': '萌哥的个人文档平台 — 文档、博客、百科、实验室、项目等内容的集合点。',
+  'home.subtitle': '萌哥的个人文档平台 —— 文档、博客、百科、实验室、项目等内容的集合点。',
   'home.search': '搜索所有内容...',
   'home.sections': '分类',
   'home.recent': '最近更新',
