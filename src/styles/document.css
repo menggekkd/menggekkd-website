@@ -603,17 +603,179 @@
 .dp-footer-note p { font-size: 0.76rem; color: var(--color-text-disabled); margin: 0; }
 .dp-footer-note a { color: var(--color-accent); text-decoration: none; }
 
-/* ── Responsive: Tablet ───────────────────────────────────────────────── */
+/* ── Section listing page ────────────────────────────────────────────── */
+
+.dp-back-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.82rem; color: var(--color-text-secondary);
+  text-decoration: none; transition: color .15s;
+}
+.dp-back-link:hover { color: var(--color-accent); }
+
+/* Section hero — full width, optional subtle bg */
+.dp-section-hero {
+  display: flex; align-items: center; gap: 20px;
+  padding: 36px 0 20px;
+}
+.dp-section-hero-icon {
+  width: 60px; height: 60px; border-radius: var(--radius-lg);
+  background: rgba(255,255,255,0.06); display: flex;
+  align-items: center; justify-content: center; flex-shrink: 0;
+  font-size: 1.6rem; color: var(--color-accent);
+}
+
+/* ── Doc cards — 2-column grid on PC ─────────────────────────────────── */
+.dp-doc-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.dp-doc-card {
+  display: block; padding: 18px 20px; background: var(--glass-bg);
+  border-radius: var(--radius-md); text-decoration: none;
+  transition: background var(--transition-fast), transform .15s ease, box-shadow .15s ease;
+  border: 1px solid transparent;
+}
+.dp-doc-card:hover {
+  background: var(--glass-bg-h, rgba(255,255,255,0.06));
+  transform: translateY(-1px);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+.dp-doc-card-body { display: flex; flex-direction: column; gap: 6px; }
+.dp-doc-card-title {
+  font-size: 0.98rem; font-weight: 650; color: var(--color-text-primary);
+  margin: 0; line-height: 1.4; letter-spacing: -0.01em;
+}
+.dp-doc-card-summary {
+  font-size: 0.82rem; color: var(--color-text-secondary);
+  line-height: 1.55; margin: 0;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.dp-doc-card-meta {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  font-size: 0.74rem; color: var(--color-text-disabled); margin-top: 2px;
+}
+.dp-doc-card-meta i { margin-right: 3px; }
+.dp-doc-card-badges { display: flex; gap: 4px; margin-left: auto; }
+.dp-badge {
+  display: inline-flex; padding: 2px 8px; border-radius: 999px;
+  background: rgba(255,255,255,0.06); font-size: 0.68rem;
+  color: var(--color-text-secondary);
+}
+.dp-doc-card-arrow {
+  margin-left: auto; opacity: 0; color: var(--color-accent);
+  transition: opacity .15s; font-size: 0.8rem;
+}
+.dp-doc-card:hover .dp-doc-card-arrow { opacity: 1; }
+
+/* ── Blog layout — generous single-column cards ──────────────────────── */
+.dp-blog-list { display: flex; flex-direction: column; gap: 16px; }
+.dp-blog-card {
+  display: block; padding: 24px 28px; background: var(--glass-bg);
+  border-radius: var(--radius-lg); text-decoration: none;
+  transition: background var(--transition-fast), transform .15s ease, box-shadow .15s ease;
+  border: 1px solid transparent;
+}
+.dp-blog-card:hover {
+  background: var(--glass-bg-h, rgba(255,255,255,0.06));
+  transform: translateY(-2px);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+.dp-blog-card-body { display: flex; flex-direction: column; gap: 10px; }
+.dp-blog-card-title { font-size: 1.2rem; font-weight: 700; color: var(--color-text-primary); margin: 0; letter-spacing: -0.01em; }
+.dp-blog-card-summary { font-size: 0.9rem; color: var(--color-text-secondary); line-height: 1.6; }
+.dp-blog-card-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 0.78rem; color: var(--color-text-disabled); }
+
+/* ── Wiki layout — 3-column category grid ────────────────────────────── */
+.dp-wiki-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.dp-wiki-category {
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 20px; background: var(--glass-bg);
+  border-radius: var(--radius-lg); border: 1px solid transparent;
+  transition: border-color var(--transition-fast);
+}
+.dp-wiki-category:hover { border-color: var(--glass-border); }
+.dp-wiki-cat-title {
+  font-size: 0.95rem; font-weight: 700; color: var(--color-text-primary);
+  margin: 0; display: flex; align-items: center; gap: 8px;
+  padding-bottom: 10px; border-bottom: 1px solid var(--color-divider);
+}
+.dp-wiki-link {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  background: rgba(255,255,255,0.03); border-radius: var(--radius-sm); text-decoration: none;
+  transition: background var(--transition-fast), transform .1s ease;
+}
+.dp-wiki-link:hover { background: var(--glass-bg-h, rgba(255,255,255,0.06)); transform: translateX(3px); }
+.dp-wiki-link-title { flex: 1; font-size: 0.85rem; color: var(--color-text-primary); font-weight: 500; }
+.dp-wiki-link-date { font-size: 0.7rem; color: var(--color-text-disabled); flex-shrink: 0; }
+
+/* ── Lab layout — 3-column experiment cards ──────────────────────────── */
+.dp-lab-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.dp-lab-card {
+  display: flex; flex-direction: column; gap: 14px; padding: 22px;
+  background: var(--glass-bg); border-radius: var(--radius-lg);
+  text-decoration: none; border: 1px solid transparent;
+  transition: background var(--transition-fast), transform .15s ease, border-color .15s ease;
+}
+.dp-lab-card:hover {
+  background: var(--glass-bg-h, rgba(255,255,255,0.06));
+  transform: translateY(-2px); border-color: var(--glass-border);
+}
+.dp-lab-card-icon {
+  width: 46px; height: 46px; border-radius: var(--radius-md);
+  background: rgba(255,255,255,0.06); display: flex; align-items: center;
+  justify-content: center; flex-shrink: 0; font-size: 1.15rem; color: var(--color-accent);
+}
+.dp-lab-card-body { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.dp-lab-card-title { font-size: 1rem; font-weight: 650; color: var(--color-text-primary); margin: 0; }
+.dp-lab-card-desc { font-size: 0.82rem; color: var(--color-text-secondary); line-height: 1.5; }
+.dp-lab-card-meta { display: flex; align-items: center; justify-content: space-between; font-size: 0.72rem; color: var(--color-text-disabled); margin-top: 6px; }
+
+/* ── Projects layout — 2-column showcase cards ───────────────────────── */
+.dp-projects-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.dp-project-card {
+  display: flex; flex-direction: column; gap: 16px; padding: 26px;
+  background: var(--glass-bg); border-radius: var(--radius-lg);
+  text-decoration: none; border: 1px solid transparent;
+  transition: background var(--transition-fast), transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.dp-project-card:hover {
+  background: var(--glass-bg-h, rgba(255,255,255,0.06));
+  transform: translateY(-3px); border-color: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+.dp-project-card-icon {
+  width: 54px; height: 54px; border-radius: var(--radius-md);
+  background: rgba(255,255,255,0.08); display: flex; align-items: center;
+  justify-content: center; flex-shrink: 0; font-size: 1.35rem; color: var(--color-accent);
+}
+.dp-project-card-body { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.dp-project-card-title { font-size: 1.1rem; font-weight: 700; color: var(--color-text-primary); margin: 0; letter-spacing: -0.01em; }
+.dp-project-card-desc { font-size: 0.86rem; color: var(--color-text-secondary); line-height: 1.55; }
+.dp-project-card-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 0.76rem; color: var(--color-text-disabled); margin-top: 6px; }
+
+/* ── Responsive: Tablet (≤ 1024px) ────────────────────────────────────── */
 @media (max-width: 1024px) {
   .doc-portal { max-width: 100%; padding: var(--space-5) var(--space-4); }
   .dp-portal-grid { grid-template-columns: repeat(2, 1fr); }
   .dp-recent-grid { grid-template-columns: repeat(2, 1fr); }
   .dp-hero-title { font-size: 2rem; }
+
+  /* Section listing */
+  .dp-doc-list { grid-template-columns: repeat(2, 1fr); }
+  .dp-wiki-grid { grid-template-columns: repeat(2, 1fr); }
+  .dp-lab-grid { grid-template-columns: repeat(2, 1fr); }
+  .dp-projects-grid { grid-template-columns: repeat(2, 1fr); }
+  .dp-section-hero { padding: 28px 0 16px; }
+  .dp-section-hero-icon { width: 50px; height: 50px; font-size: 1.35rem; }
 }
 
-/* ── Responsive: Mobile ───────────────────────────────────────────────── */
+/* ── Responsive: Mobile (≤ 768px) ──────────────────────────────────────── */
 @media (max-width: 768px) {
-  .doc-portal { padding: var(--space-4) var(--space-3); gap: 36px; }
+  .doc-portal { padding: var(--space-4) var(--space-3); gap: 32px; }
   .dp-hero { padding: 32px 0 20px; }
   .dp-hero-inner { max-width: 100%; }
   .dp-hero-title { font-size: 1.6rem; }
@@ -627,15 +789,26 @@
   .dp-section { gap: 12px; }
   .dp-section-header h2 { font-size: 1rem; }
 
-  /* Section listing mobile */
-  .dp-section-hero { flex-direction: column; align-items: flex-start; gap: 12px; }
-  .dp-doc-card { padding: 14px; }
+  /* Section listing — all single column */
+  .dp-section-hero { flex-direction: column; align-items: flex-start; gap: 12px; padding: 24px 0 14px; }
+  .dp-section-hero-icon { width: 44px; height: 44px; font-size: 1.2rem; }
+  .dp-doc-list { grid-template-columns: 1fr; }
+  .dp-doc-card { padding: 14px 16px; }
   .dp-doc-card-title { font-size: 0.92rem; }
   .dp-doc-card-summary { font-size: 0.78rem; }
+  .dp-blog-card { padding: 16px 18px; }
+  .dp-blog-card-title { font-size: 1.05rem; }
+  .dp-wiki-grid { grid-template-columns: 1fr; gap: 16px; }
+  .dp-wiki-category { padding: 16px; }
+  .dp-lab-grid { grid-template-columns: 1fr; }
+  .dp-lab-card { padding: 16px; }
+  .dp-projects-grid { grid-template-columns: 1fr; }
+  .dp-project-card { padding: 18px; }
 }
 
+/* ── Responsive: Small Mobile (≤ 480px) ────────────────────────────────── */
 @media (max-width: 480px) {
-  .doc-portal { padding: var(--space-3) var(--space-2); gap: 28px; }
+  .doc-portal { padding: var(--space-3) var(--space-2); gap: 24px; }
   .dp-hero { padding: 24px 0 16px; }
   .dp-hero-title { font-size: 1.4rem; }
   .dp-hero-sub { font-size: 0.85rem; }
@@ -648,140 +821,21 @@
   .dp-empty i { font-size: 2rem; }
   .dp-empty h3 { font-size: 1rem; }
   .dp-empty p { font-size: 0.84rem; }
-}
 
-/* ── Section listing page ────────────────────────────────────────────── */
-
-.dp-back-link {
-  display: inline-flex; align-items: center; gap: 6px;
-  font-size: 0.82rem; color: var(--color-text-secondary);
-  text-decoration: none; transition: color .15s;
-}
-.dp-back-link:hover { color: var(--color-accent); }
-
-.dp-section-hero {
-  display: flex; align-items: center; gap: 18px; padding: 16px 0 8px;
-}
-.dp-section-hero-icon {
-  width: 52px; height: 52px; border-radius: var(--radius-lg);
-  background: rgba(255,255,255,0.06); display: flex;
-  align-items: center; justify-content: center; flex-shrink: 0;
-  font-size: 1.4rem; color: var(--color-accent);
-}
-
-/* Document cards */
-.dp-doc-list {
-  display: flex; flex-direction: column; gap: 8px;
-}
-.dp-doc-card {
-  display: block; padding: 16px 18px; background: var(--glass-bg);
-  border-radius: var(--radius-md); text-decoration: none;
-  transition: background var(--transition-fast), transform .1s ease;
-}
-.dp-doc-card:hover { background: var(--glass-bg-h, rgba(255,255,255,0.06)); transform: translateX(2px); }
-.dp-doc-card-body { display: flex; flex-direction: column; gap: 6px; }
-.dp-doc-card-title {
-  font-size: 0.98rem; font-weight: 600; color: var(--color-text-primary);
-  margin: 0; line-height: 1.4;
-}
-.dp-doc-card-summary {
-  font-size: 0.82rem; color: var(--color-text-secondary);
-  line-height: 1.5; margin: 0;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.dp-doc-card-meta {
-  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-  font-size: 0.74rem; color: var(--color-text-disabled);
-}
-.dp-doc-card-meta i { margin-right: 3px; }
-.dp-doc-card-badges { display: flex; gap: 4px; }
-.dp-badge {
-  display: inline-flex; padding: 2px 8px; border-radius: 999px;
-  background: rgba(255,255,255,0.06); font-size: 0.68rem;
-  color: var(--color-text-secondary);
-}
-.dp-doc-card-arrow {
-  margin-left: auto; opacity: 0; color: var(--color-accent);
-  transition: opacity .15s;
-}
-.dp-doc-card:hover .dp-doc-card-arrow { opacity: 1; }
-
-/* ── Blog layout ─────────────────────────────────────────────────────── */
-.dp-blog-list { display: flex; flex-direction: column; gap: 12px; }
-.dp-blog-card {
-  display: block; padding: 20px 22px; background: var(--glass-bg);
-  border-radius: var(--radius-lg); text-decoration: none;
-  transition: background var(--transition-fast), transform .1s ease;
-}
-.dp-blog-card:hover { background: var(--glass-bg-h, rgba(255,255,255,0.06)); transform: translateX(3px); }
-.dp-blog-card-body { display: flex; flex-direction: column; gap: 8px; }
-.dp-blog-card-title { font-size: 1.1rem; font-weight: 650; color: var(--color-text-primary); margin: 0; }
-.dp-blog-card-summary { font-size: 0.88rem; color: var(--color-text-secondary); line-height: 1.55; }
-.dp-blog-card-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 0.76rem; color: var(--color-text-disabled); }
-
-/* ── Wiki layout ─────────────────────────────────────────────────────── */
-.dp-wiki-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
-.dp-wiki-category { display: flex; flex-direction: column; gap: 10px; }
-.dp-wiki-cat-title { font-size: 0.95rem; font-weight: 700; color: var(--color-text-primary); margin: 0; display: flex; align-items: center; gap: 8px; }
-.dp-wiki-link {
-  display: flex; align-items: center; gap: 8px; padding: 8px 12px;
-  background: var(--glass-bg); border-radius: var(--radius-sm); text-decoration: none;
-  transition: background var(--transition-fast);
-}
-.dp-wiki-link:hover { background: var(--glass-bg-h, rgba(255,255,255,0.06)); }
-.dp-wiki-link-title { flex: 1; font-size: 0.85rem; color: var(--color-text-primary); font-weight: 500; }
-.dp-wiki-link-date { font-size: 0.7rem; color: var(--color-text-disabled); flex-shrink: 0; }
-
-/* ── Lab layout ──────────────────────────────────────────────────────── */
-.dp-lab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
-.dp-lab-card {
-  display: flex; gap: 14px; padding: 20px; background: var(--glass-bg);
-  border-radius: var(--radius-lg); text-decoration: none;
-  transition: background var(--transition-fast), transform .1s ease;
-}
-.dp-lab-card:hover { background: var(--glass-bg-h, rgba(255,255,255,0.06)); transform: translateY(-2px); }
-.dp-lab-card-icon {
-  width: 40px; height: 40px; border-radius: var(--radius-md);
-  background: rgba(255,255,255,0.06); display: flex; align-items: center;
-  justify-content: center; flex-shrink: 0; font-size: 1rem; color: var(--color-accent);
-}
-.dp-lab-card-body { flex: 1; display: flex; flex-direction: column; gap: 4px; }
-.dp-lab-card-title { font-size: 0.95rem; font-weight: 650; color: var(--color-text-primary); margin: 0; }
-.dp-lab-card-desc { font-size: 0.8rem; color: var(--color-text-secondary); line-height: 1.45; }
-.dp-lab-card-meta { display: flex; align-items: center; justify-content: space-between; font-size: 0.72rem; color: var(--color-text-disabled); margin-top: 4px; }
-
-/* ── Projects layout ─────────────────────────────────────────────────── */
-.dp-projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
-.dp-project-card {
-  display: flex; gap: 16px; padding: 22px; background: var(--glass-bg);
-  border-radius: var(--radius-lg); text-decoration: none;
-  transition: background var(--transition-fast), transform .1s ease;
-}
-.dp-project-card:hover { background: var(--glass-bg-h, rgba(255,255,255,0.06)); transform: translateY(-2px); }
-.dp-project-card-icon {
-  width: 48px; height: 48px; border-radius: var(--radius-md);
-  background: rgba(255,255,255,0.08); display: flex; align-items: center;
-  justify-content: center; flex-shrink: 0; font-size: 1.2rem; color: var(--color-accent);
-}
-.dp-project-card-body { flex: 1; display: flex; flex-direction: column; gap: 5px; }
-.dp-project-card-title { font-size: 1rem; font-weight: 650; color: var(--color-text-primary); margin: 0; }
-.dp-project-card-desc { font-size: 0.84rem; color: var(--color-text-secondary); line-height: 1.5; }
-.dp-project-card-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 0.74rem; color: var(--color-text-disabled); margin-top: 4px; }
-
-/* ── Responsive for new layouts ──────────────────────────────────────── */
-@media (max-width: 1024px) {
-  .dp-wiki-grid { grid-template-columns: 1fr; }
-  .dp-projects-grid { grid-template-columns: 1fr; }
-}
-@media (max-width: 768px) {
+  /* Section listing */
+  .dp-section-hero { padding: 20px 0 10px; gap: 10px; }
+  .dp-section-hero-icon { width: 38px; height: 38px; font-size: 1.05rem; }
+  .dp-doc-card { padding: 12px 14px; }
+  .dp-doc-card-title { font-size: 0.86rem; }
   .dp-blog-card { padding: 14px 16px; }
-  .dp-blog-card-title { font-size: 0.98rem; }
-  .dp-lab-grid { grid-template-columns: 1fr; }
-  .dp-lab-card { padding: 14px; }
-  .dp-project-card { padding: 16px; }
-}
-@media (max-width: 480px) {
-  .dp-wiki-link { padding: 6px 10px; }
+  .dp-blog-card-title { font-size: 0.95rem; }
+  .dp-blog-card-summary { font-size: 0.82rem; }
+  .dp-wiki-category { padding: 14px; }
+  .dp-wiki-link { padding: 8px 10px; }
   .dp-wiki-link-title { font-size: 0.8rem; }
+  .dp-lab-card { padding: 14px; }
+  .dp-lab-card-title { font-size: 0.9rem; }
+  .dp-project-card { padding: 16px; }
+  .dp-project-card-title { font-size: 0.95rem; }
+  .dp-project-card-desc { font-size: 0.8rem; }
 }
