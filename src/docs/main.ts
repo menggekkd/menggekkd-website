@@ -11,7 +11,7 @@ import '../styles/document.css'
 import { initDataBridge, getAdminDocument } from '../admin/data/bridge.ts'
 import { adminDocToIDocumentData } from '../admin/data/bridge.ts'
 import { getLang, setLang, getLocalized } from '../data/i18n.ts'
-import { setupCodeBlockCopy } from '../components/DocumentPage.ts'
+import { setupCodeBlockCopy } from '../utils/codeCopy.ts'
 import type { LocalizedString } from '../data/i18n.ts'
 
 function opt(s: LocalizedString | string | undefined, lang: string): string {

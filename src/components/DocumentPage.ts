@@ -4,6 +4,7 @@ import { DocumentTOC } from './DocumentTOC.ts'
 import { getLang, getLocalized, type LocalizedString } from '../data/i18n.ts'
 import type { IDocumentData, IDocumentMeta } from '../data/document.ts'
 import { updateSEO } from '../utils/seo.ts'
+import { setupCodeBlockCopy } from '../utils/codeCopy.ts'
 
 export interface DocumentPageOptions {
   canonicalPath?: string
@@ -36,64 +37,6 @@ function appendIfText(parent: HTMLElement, tag: keyof HTMLElementTagNameMap, cla
   element.textContent = text
   parent.appendChild(element)
   return element
-}
-
-async function writeClipboardText(text: string): Promise<void> {
-  if (navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(text)
-      return
-    } catch {
-      // Some embedded/local browser contexts expose Clipboard API but reject it.
-      // Fall back to the older selection-based copy path below.
-    }
-  }
-
-  const textarea = document.createElement('textarea')
-  textarea.value = text
-  textarea.setAttribute('readonly', 'true')
-  textarea.style.position = 'fixed'
-  textarea.style.inset = '0 auto auto 0'
-  textarea.style.opacity = '0'
-  document.body.appendChild(textarea)
-  textarea.select()
-  const copied = document.execCommand('copy')
-  textarea.remove()
-  if (!copied) throw new Error('Copy command rejected')
-}
-
-export function setupCodeBlockCopy(root: HTMLElement): void {
-  const copyText = getLang() === 'zh' ? '复制' : 'Copy'
-  const copiedText = getLang() === 'zh' ? '已复制' : 'Copied'
-  const errorText = getLang() === 'zh' ? '失败' : 'Failed'
-
-  root.querySelectorAll<HTMLButtonElement>('[data-copy-code]').forEach(button => {
-    const label = button.querySelector<HTMLElement>('[data-copy-label]')
-    if (label) label.textContent = copyText
-    button.setAttribute('aria-label', copyText)
-
-    button.addEventListener('click', async () => {
-      const codeBlock = button.closest('.doc-code-block')
-      const code = codeBlock?.querySelector('code')
-      const codeText = code?.textContent ?? ''
-
-      if (!codeText) return
-
-      try {
-        await writeClipboardText(codeText)
-        if (label) label.textContent = copiedText
-        button.classList.add('is-copied')
-      } catch {
-        if (label) label.textContent = errorText
-        button.classList.add('is-error')
-      }
-
-      window.setTimeout(() => {
-        if (label) label.textContent = copyText
-        button.classList.remove('is-copied', 'is-error')
-      }, 1600)
-    })
-  })
 }
 
 export function renderDocumentMeta(meta: IDocumentMeta): HTMLElement {
