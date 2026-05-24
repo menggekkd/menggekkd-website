@@ -98,10 +98,15 @@ export class DocumentTOC {
       entry.link.textContent = entry.text
       entry.link.className   = 'doc-toc-link'
 
-      // Smooth scroll on click (prevent default hash jump)
+      // Precise smooth scroll — avoids ambiguity when headings are close together
       entry.link.addEventListener('click', e => {
         e.preventDefault()
-        document.getElementById(entry.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        const el = document.getElementById(entry.id)
+        if (!el) return
+        const headerH = 72 // --header-height
+        const offset = 28  // breathing room
+        const top = el.getBoundingClientRect().top + window.scrollY - headerH - offset
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
       })
 
       li.appendChild(entry.link)
