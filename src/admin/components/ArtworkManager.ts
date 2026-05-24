@@ -190,7 +190,7 @@ export async function renderArtworkManager(container: HTMLElement): Promise<void
                 ${urls.length === 0 ? `<div class="aw-ext-row" style="display:flex;gap:6px"><input class="admin-input aw-ext-input" value="" placeholder="https://..." style="flex:1" /><button class="admin-btn admin-btn-danger admin-btn-xs aw-ext-remove" type="button"><i class="fa-solid fa-minus"></i></button></div>` : ''}
               </div>
             </div>
-            <div class="admin-checkbox" style="cursor:pointer" id="aw-feat-wrap">
+            <div class="admin-checkbox" style="margin-top:12px;cursor:pointer" id="aw-feat-wrap">
               <div class="admin-table-check${d.featured ? ' checked' : ''}" id="aw-feat"><i class="fa-solid fa-circle-check"></i></div>
               <label style="cursor:pointer">${lang==='zh'?'在首页轮播展示':'Featured in Carousel'}</label>
             </div>
