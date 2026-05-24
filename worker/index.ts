@@ -236,6 +236,7 @@ interface DocRow {
   meta: string
   content_en: string
   content_zh: string
+  section: string
   visibility: string
   seo_enabled: number
   seo_title_en: string
@@ -253,6 +254,7 @@ function docRowToRecord(row: DocRow): Record<string, unknown> {
     slug: row.slug,
     meta,
     rawContent: { en: row.content_en, zh: row.content_zh },
+    section: row.section || 'docs',
     visibility: row.visibility || 'public',
     seo: {
       enabled: row.seo_enabled !== 0,
@@ -280,10 +282,19 @@ addRoute('GET', '/api/documents', async (request, env, _params) => {
 
   // 2. Read from D1
   let query = `SELECT * FROM documents`
+  const conditions: string[] = []
   const params: unknown[] = []
   if (visibility) {
-    query += ` WHERE visibility = ?`
+    conditions.push(`visibility = ?`)
     params.push(visibility)
+  }
+  const section = url.searchParams.get('section')
+  if (section) {
+    conditions.push(`section = ?`)
+    params.push(section)
+  }
+  if (conditions.length > 0) {
+    query += ` WHERE ` + conditions.join(' AND ')
   }
   query += ` ORDER BY updated_at DESC`
 
@@ -308,13 +319,14 @@ addRoute('PUT', '/api/documents', async (request, env, _params) => {
     const rc = d.rawContent as Record<string, string> | undefined
     await env.DB.prepare(
       `INSERT OR REPLACE INTO documents
-       (slug, meta, content_en, content_zh, visibility, seo_enabled, seo_title_en, seo_title_zh, seo_desc_en, seo_desc_zh, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+       (slug, meta, content_en, content_zh, section, visibility, seo_enabled, seo_title_en, seo_title_zh, seo_desc_en, seo_desc_zh, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).bind(
       d.slug || '',
       JSON.stringify(d.meta || {}),
       rc?.en || '',
       rc?.zh || '',
+      d.section || 'docs',
       d.visibility || 'public',
       seo?.enabled !== false ? 1 : 0,
       (seo?.title as Record<string, string>)?.en || '',

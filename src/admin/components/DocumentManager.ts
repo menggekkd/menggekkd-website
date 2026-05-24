@@ -120,6 +120,7 @@ function openEditor(container: HTMLElement, editSlug?: string): void {
   const badges = (meta.badges || []).join(', ')
   const raw = existing?.rawContent || { en: '', zh: '' }
   const visibility: string = existing?.visibility || 'public'
+  const section: string = existing?.section || 'docs'
   const seoData = existing?.seo || { enabled: true, title: { en: '', zh: '' }, description: { en: '', zh: '' } }
 
   let curLang: 'en' | 'zh' = 'en'
@@ -172,6 +173,13 @@ function openEditor(container: HTMLElement, editSlug?: string): void {
               <div class="admin-input-group"><label>Slug *</label><input class="admin-input" id="doc-slug" value="${existing?.slug || ''}" placeholder="my-document" ${existing ? 'readonly' : ''} />
                 <span style="font-size:0.68rem;color:var(--a-text-3)">URL: <b id="doc-slug-prev">docs.menggekkd.me/${existing?.slug || '...'}</b></span></div>
               <div class="admin-input-group"><label>Date</label><input type="date" class="admin-input" id="doc-date" value="${meta.date || now}" /></div>
+              <div class="admin-input-group"><label>Section</label><select class="admin-input" id="doc-section">
+                <option value="docs" ${section === 'docs' ? 'selected' : ''}>📄 Docs — Technical documentation</option>
+                <option value="blog" ${section === 'blog' ? 'selected' : ''}>📝 Blog — Articles & devlog</option>
+                <option value="wiki" ${section === 'wiki' ? 'selected' : ''}>📚 Wiki — Lore & worldbuilding</option>
+                <option value="lab" ${section === 'lab' ? 'selected' : ''}>🧪 Lab — Experiments</option>
+                <option value="projects" ${section === 'projects' ? 'selected' : ''}>📦 Projects — Portfolio pieces</option>
+              </select></div>
               <div class="admin-input-group"><label>Visibility</label><select class="admin-input" id="doc-visibility">
                 <option value="public" ${visibility === 'public' ? 'selected' : ''}>🌐 Public — everyone can see</option>
                 <option value="unlisted" ${visibility === 'unlisted' ? 'selected' : ''}>🔗 Unlisted — link only</option>
@@ -389,12 +397,14 @@ function openEditor(container: HTMLElement, editSlug?: string): void {
     const seoTitleZh = (document.getElementById('doc-seo-title-zh') as HTMLInputElement)?.value || ''
     const seoDescEn = (document.getElementById('doc-seo-desc-en') as HTMLTextAreaElement)?.value || ''
     const seoDescZh = (document.getElementById('doc-seo-desc-zh') as HTMLTextAreaElement)?.value || ''
+    const sectionVal = (document.getElementById('doc-section') as HTMLSelectElement)?.value || 'docs'
     const visibility = (document.getElementById('doc-visibility') as HTMLSelectElement)?.value || 'public'
 
     const doc: AdminDocument = {
       slug,
       meta: metaData,
       rawContent: { en: raw.en, zh: raw.zh },
+      section: sectionVal as AdminDocument['section'],
       visibility: visibility as AdminDocument['visibility'],
       seo: {
         enabled: seoEnabled,

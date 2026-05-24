@@ -231,6 +231,7 @@ export interface AdminDocument {
   slug: string
   meta: IDocumentMeta
   rawContent: { en: string; zh: string }
+  section: 'docs' | 'blog' | 'wiki' | 'lab' | 'projects'
   visibility: 'public' | 'unlisted' | 'private'
   seo: {
     enabled: boolean

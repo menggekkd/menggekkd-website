@@ -45,6 +45,7 @@ CREATE TABLE documents (
   meta TEXT NOT NULL DEFAULT '{}',
   content_en TEXT NOT NULL DEFAULT '',
   content_zh TEXT NOT NULL DEFAULT '',
+  section TEXT NOT NULL DEFAULT 'docs',
   visibility TEXT NOT NULL DEFAULT 'public',
   seo_enabled INTEGER NOT NULL DEFAULT 1,
   seo_title_en TEXT DEFAULT '',
