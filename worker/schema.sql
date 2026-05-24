@@ -37,3 +37,16 @@ CREATE INDEX idx_if_image ON image_folders(image_id);
 CREATE INDEX idx_if_folder ON image_folders(folder_name);
 CREATE INDEX idx_images_uploaded ON images(uploaded_at DESC);
 CREATE INDEX idx_folders_parent ON folders(parent_id);
+
+-- Document Pages: D1-backed with KV as hot cache
+
+CREATE TABLE documents (
+  slug TEXT PRIMARY KEY,
+  meta TEXT NOT NULL DEFAULT '{}',
+  content_en TEXT NOT NULL DEFAULT '',
+  content_zh TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX idx_docs_updated ON documents(updated_at DESC);

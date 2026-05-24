@@ -229,11 +229,49 @@ addRoute('PUT', '/api/work-processes', async (request, env, _params) => {
   return json({ ok: true, count: data.length })
 })
 
-// ── Documents (GET public, PUT protected) ─────────────────────────────────
+// ── Documents (D1 primary, KV cache) ────────────────────────────────────
+
+interface DocRow {
+  slug: string
+  meta: string
+  content_en: string
+  content_zh: string
+  created_at: string
+  updated_at: string
+}
+
+function docRowToRecord(row: DocRow): Record<string, unknown> {
+  let meta: Record<string, unknown> = {}
+  try { meta = JSON.parse(row.meta) } catch { /* keep default */ }
+  return {
+    slug: row.slug,
+    meta,
+    rawContent: { en: row.content_en, zh: row.content_zh },
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  }
+}
+
+const DOCS_CACHE_KEY = 'cache:documents'
 
 addRoute('GET', '/api/documents', async (_request, env, _params) => {
-  const data = await kvGetList(env.DATA_KV, KV_KEYS.documents)
-  return json(data)
+  // 1. Try KV cache first
+  const cached = await env.DATA_KV.get(DOCS_CACHE_KEY)
+  if (cached) {
+    try { return json(JSON.parse(cached)) } catch { /* fall through */ }
+  }
+
+  // 2. Read from D1
+  const { results } = await env.DB.prepare(
+    `SELECT * FROM documents ORDER BY updated_at DESC`
+  ).all<DocRow>()
+
+  const rows = results.map(docRowToRecord)
+
+  // 3. Populate cache
+  await env.DATA_KV.put(DOCS_CACHE_KEY, JSON.stringify(rows), { expirationTtl: 300 })
+
+  return json(rows)
 })
 
 addRoute('PUT', '/api/documents', async (request, env, _params) => {
@@ -241,7 +279,34 @@ addRoute('PUT', '/api/documents', async (request, env, _params) => {
   if (authErr) return authErr
   const data = await request.json().catch(() => null)
   if (!Array.isArray(data)) return json({ error: 'Expected array' }, 400)
-  await kvPutList(env.DATA_KV, KV_KEYS.documents, data)
+
+  // 1. Upsert each document in D1
+  for (const doc of data) {
+    await env.DB.prepare(
+      `INSERT OR REPLACE INTO documents (slug, meta, content_en, content_zh, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?)`
+    ).bind(
+      doc.slug || '',
+      JSON.stringify(doc.meta || {}),
+      (doc.rawContent?.en || ''),
+      (doc.rawContent?.zh || ''),
+      doc.createdAt || new Date().toISOString(),
+      doc.updatedAt || new Date().toISOString(),
+    ).run()
+  }
+
+  // Delete documents not in the incoming list (full sync)
+  const slugs = data.map((d: Record<string, unknown>) => d.slug).filter(Boolean)
+  if (slugs.length > 0) {
+    const placeholders = slugs.map(() => '?').join(',')
+    await env.DB.prepare(
+      `DELETE FROM documents WHERE slug NOT IN (${placeholders})`
+    ).bind(...slugs).run()
+  }
+
+  // 2. Invalidate KV cache
+  await env.DATA_KV.delete(DOCS_CACHE_KEY)
+
   return json({ ok: true, count: data.length })
 })
 
