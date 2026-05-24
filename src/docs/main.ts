@@ -10,7 +10,7 @@ import '../styles/document.css'
 import { initDocumentPage } from '../components/DocumentPage.ts'
 import { mountHeader } from '../components/Header.ts'
 import { mountFooter } from '../components/Footer.ts'
-import { getAdminDocument, getAdminDocuments, adminDocToIDocumentData, initDataBridge } from '../admin/data/bridge.ts'
+import { getAdminDocument, getAdminDocuments, adminDocToIDocumentData, initDataBridge, fetchDocFolders, type DocFolder } from '../admin/data/bridge.ts'
 import { getLang, setLang } from '../data/i18n.ts'
 
 const MAIN_SITE = 'https://menggekkd.me'
@@ -207,7 +207,27 @@ async function init(): Promise<void> {
     setTimeout(fixNavLinks, 0)
 
     const docs = getAdminDocuments().filter(d => d.visibility === 'public' && d.section === section)
+    const folders = await fetchDocFolders(section)
     const hasContent = docs.length > 0
+
+    // Group documents by folder
+    const uncategorized: typeof docs = []
+    const groups: { folder: DocFolder; docs: typeof docs }[] = []
+    for (const f of folders.filter(f => !f.parentId)) {  // root folders only
+      groups.push({ folder: f, docs: [] })
+    }
+    for (const d of docs) {
+      if (!d.folders || d.folders.length === 0) {
+        uncategorized.push(d)
+      } else {
+        for (const fid of d.folders) {
+          const g = groups.find(x => x.folder.id === fid)
+          if (g) g.docs.push(d)
+        }
+      }
+    }
+    // Remove empty groups unless they have subfolders
+    const activeGroups = groups.filter(g => g.docs.length > 0)
 
     app.innerHTML = `
       <div class="doc-portal">
@@ -218,30 +238,36 @@ async function init(): Promise<void> {
             <div class="dp-section-hero-icon"><i class="${sectionIconFA(section)}"></i></div>
             <div>
               <h1 class="dp-hero-title" style="text-align:left">${sectionLabel(section)}</h1>
-              <p class="dp-hero-sub" style="text-align:left;margin-bottom:0">${sectionDesc(section)} · ${docs.length} document${docs.length !== 1 ? 's' : ''}</p>
+              <p class="dp-hero-sub" style="text-align:left;margin-bottom:0">${sectionDesc(section)} · ${docs.length} document${docs.length !== 1 ? 's' : ''}${folders.length > 0 ? ` · ${activeGroups.length} categor${activeGroups.length !== 1 ? 'ies' : 'y'}` : ''}</p>
             </div>
           </div>
         </section>
 
         ${hasContent ? `
-        <!-- Document cards -->
+        <!-- Category groups -->
+        ${activeGroups.map(g => `
         <section class="dp-section">
+          <div class="dp-section-header">
+            <h2><i class="fa-solid fa-folder-open" style="color:var(--color-accent);margin-right:6px"></i> ${escHtml(g.folder.name)}</h2>
+            <span class="dp-section-count">${g.docs.length} document${g.docs.length !== 1 ? 's' : ''}</span>
+          </div>
           <div class="dp-doc-list">
-            ${docs.map(d => `
-              <a href="/${section}/${d.slug}" class="dp-doc-card">
-                <div class="dp-doc-card-body">
-                  <h3 class="dp-doc-card-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</h3>
-                  ${d.meta.summary ? `<p class="dp-doc-card-summary">${escHtml(typeof d.meta.summary === 'string' ? d.meta.summary : (d.meta.summary?.en || ''))}</p>` : ''}
-                  <div class="dp-doc-card-meta">
-                    ${d.meta.date ? `<span><i class="fa-regular fa-calendar"></i> ${d.meta.date}</span>` : ''}
-                    ${(d.meta.badges || []).length > 0 ? `<span class="dp-doc-card-badges">${(d.meta.badges as string[]).map((b: string) => `<span class="dp-badge">${escHtml(b)}</span>`).join('')}</span>` : ''}
-                    <span class="dp-doc-card-arrow"><i class="fa-solid fa-arrow-right"></i></span>
-                  </div>
-                </div>
-              </a>
-            `).join('')}
+            ${g.docs.map(d => renderDocCard(d, section)).join('')}
           </div>
         </section>
+        `).join('')}
+
+        ${uncategorized.length > 0 ? `
+        <section class="dp-section">
+          <div class="dp-section-header">
+            <h2>Uncategorized</h2>
+            <span class="dp-section-count">${uncategorized.length} document${uncategorized.length !== 1 ? 's' : ''}</span>
+          </div>
+          <div class="dp-doc-list">
+            ${uncategorized.map(d => renderDocCard(d, section)).join('')}
+          </div>
+        </section>
+        ` : ''}
         ` : `
         <!-- Empty section -->
         <section class="dp-section">
@@ -295,6 +321,22 @@ async function init(): Promise<void> {
 
 function escHtml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+}
+
+function renderDocCard(d: ReturnType<typeof getAdminDocument>, section: string): string {
+  if (!d) return ''
+  return `
+    <a href="/${section}/${d.slug}" class="dp-doc-card">
+      <div class="dp-doc-card-body">
+        <h3 class="dp-doc-card-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</h3>
+        ${d.meta.summary ? `<p class="dp-doc-card-summary">${escHtml(typeof d.meta.summary === 'string' ? d.meta.summary : (d.meta.summary?.en || ''))}</p>` : ''}
+        <div class="dp-doc-card-meta">
+          ${d.meta.date ? `<span><i class="fa-regular fa-calendar"></i> ${d.meta.date}</span>` : ''}
+          ${(d.meta.badges || []).length > 0 ? `<span class="dp-doc-card-badges">${(d.meta.badges as string[]).map((b: string) => `<span class="dp-badge">${escHtml(b)}</span>`).join('')}</span>` : ''}
+          <span class="dp-doc-card-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+        </div>
+      </div>
+    </a>`
 }
 
 init()
