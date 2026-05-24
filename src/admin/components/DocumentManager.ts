@@ -116,35 +116,74 @@ function sectionLabel(s: string): string {
   return m[s] || s
 }
 
-function buildFolderTree(folders: DocFolder[], parentId: string | null, query: string): DocFolder[] {
-  const children = folders.filter(f => f.parentId === parentId).sort((a, b) => a.name.localeCompare(b.name))
-  if (!query) return children
-  const matches = folders.filter(f => f.name.toLowerCase().includes(query.toLowerCase()))
-  return matches.filter(f => !children.some(c => c.id === f.id) || children.includes(f))
-}
-
 function renderFolderTree(folders: DocFolder[]): void {
   const tree = document.getElementById('dm-folder-tree')!
   const query = folderSearchQuery.toLowerCase()
-  const visible = buildFolderTree(folders, null, query)
 
-  const renderNode = (f: DocFolder, depth: number): string => {
-    const children = folders.filter(c => c.parentId === f.id)
-    const hasChildren = children.length > 0
-    return `
-      <li class="admin-im-folder-item${f.id === currentFolderId ? ' active' : ''}" data-folder-id="${f.id}" style="padding-left:${12 + depth * 16}px">
-        <i class="fa-solid fa-folder${f.id === currentFolderId ? '-open' : ''}"></i>
-        <span>${escHtml(f.name)}</span>
-        ${hasChildren ? `<span class="admin-im-folder-count">${children.length}</span>` : ''}
-        ${hasChildren ? renderChildren(f.id, depth + 1) : ''}
-      </li>`
+  // Build tree: root nodes (no parent), each with children array
+  interface TreeNode { folder: DocFolder; children: TreeNode[]; depth: number }
+  const buildTree = (parentId: string | null, depth: number): TreeNode[] => {
+    return folders
+      .filter(f => f.parentId === parentId)
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map(f => ({ folder: f, children: buildTree(f.id, depth + 1), depth }))
   }
-  const renderChildren = (pid: string, depth: number): string =>
-    folders.filter(f => f.parentId === pid).sort((a, b) => a.name.localeCompare(b.name))
-      .map(f => renderNode(f, depth)).join('')
 
-  tree.innerHTML = visible.map(f => renderNode(f, 0)).join('') ||
-    '<li style="padding:8px;color:var(--a-text-3);font-size:0.78rem">No folders</li>'
+  // Check if a node or any descendant matches the search query
+  const nodeMatchesQuery = (node: TreeNode): boolean => {
+    if (!query) return true
+    if (node.folder.name.toLowerCase().includes(query)) return true
+    return node.children.some(nodeMatchesQuery)
+  }
+
+  const roots = buildTree(null, 0).filter(nodeMatchesQuery)
+
+  // Flatten visible tree (only expanded nodes' children are shown)
+  // For now, show all levels expanded
+  const flattenTree = (nodes: TreeNode[]): TreeNode[] => {
+    const result: TreeNode[] = []
+    for (const node of nodes) {
+      result.push(node)
+      if (node.children.length > 0) {
+        result.push(...flattenTree(node.children))
+      }
+    }
+    return result
+  }
+
+  const flatNodes = flattenTree(roots)
+
+  tree.innerHTML = (flatNodes.length > 0
+    ? `<li class="admin-im-folder-item${!currentFolderId ? ' active' : ''}" data-folder-id="" style="padding-left:12px;cursor:pointer">
+        <span style="width:14px;flex-shrink:0"></span>
+        <i class="fa-solid fa-layer-group" style="font-size:0.85rem;color:var(--a-accent);flex-shrink:0"></i>
+        <span style="flex:1;font-weight:600">All Documents</span>
+      </li>` + flatNodes.map(n => {
+        const f = n.folder
+        const indent = 12 + n.depth * 20
+        const hasChildren = n.children.length > 0
+        const isActive = f.id === currentFolderId
+        return `
+          <li class="admin-im-folder-item${isActive ? ' active' : ''}" data-folder-id="${f.id}" style="padding-left:${indent}px;cursor:pointer">
+            ${hasChildren
+              ? `<i class="fa-solid fa-chevron-down dm-folder-chevron" style="font-size:0.6rem;width:14px;flex-shrink:0;transition:transform .15s;color:var(--a-text-3)"></i>`
+              : `<span style="width:14px;flex-shrink:0"></span>`}
+            <i class="fa-solid fa-folder${isActive ? '-open' : ''}" style="font-size:0.85rem;color:var(--a-accent);flex-shrink:0"></i>
+            <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(f.name)}</span>
+            ${hasChildren ? `<span class="admin-im-folder-count">${n.children.length}</span>` : ''}
+          </li>`
+      }).join('')
+    : '<li style="padding:8px;color:var(--a-text-3);font-size:0.78rem">No folders</li>')
+
+  // Click handler: select folder (filter documents)
+  tree.querySelectorAll('.admin-im-folder-item').forEach(item => {
+    item.addEventListener('click', () => {
+      // Don't trigger if clicking chevron (future expand/collapse)
+      currentFolderId = (item as HTMLElement).dataset.folderId || ''
+      renderDocList(getAdminDocuments(), folders)
+      renderFolderTree(folders)  // re-render to update active state
+    })
+  })
 }
 
 function renderDocList(docs: AdminDocument[], folders: DocFolder[]): void {
@@ -245,20 +284,14 @@ function bindEvents(_container: HTMLElement, folders: DocFolder[]): void {
     })
   })
 
-  // Folder click
-  document.getElementById('dm-folder-tree')?.addEventListener('click', (e) => {
-    const item = (e.target as HTMLElement).closest('.admin-im-folder-item') as HTMLElement | null
-    if (!item) return
-    currentFolderId = item.dataset.folderId || ''
-    renderDocList(getAdminDocuments(), folders)
-  })
-
   // Breadcrumb click
   document.getElementById('dm-list-container')?.addEventListener('click', (e) => {
     const link = (e.target as HTMLElement).closest('.dm-breadcrumb-link') as HTMLElement | null
     if (link) {
       currentFolderId = link.dataset.folder || ''
-      renderDocList(getAdminDocuments(), folders)
+      const docs = getAdminDocuments()
+      renderDocList(docs, folders)
+      renderFolderTree(folders)
     }
   })
 
