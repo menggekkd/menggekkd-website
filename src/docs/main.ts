@@ -10,11 +10,13 @@ import '../styles/document.css'
 import { initDocumentPage } from '../components/DocumentPage.ts'
 import { getAdminDocument, adminDocToIDocumentData, initDataBridge } from '../admin/data/bridge.ts'
 import { getLang, setLang } from '../data/i18n.ts'
-import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
 
 const MAIN_SITE = 'https://menggekkd.me'
 
-setupExternalLinkInterceptor()
+// NOTE: Do NOT use setupExternalLinkInterceptor on the docs site.
+// It would intercept main-site nav links and redirect to /redirect.html
+// which doesn't exist on this subdomain. Instead, fixNavLinks() directly
+// rewrites relative URLs to absolute main-site URLs.
 
 /** Rewrite relative nav links in header/footer/nav-overlay to point to main site */
 function fixNavLinks(): void {
