@@ -2,6 +2,7 @@ import { mountHeader } from './Header.ts'
 import { mountFooter } from './Footer.ts'
 import { DocumentTOC } from './DocumentTOC.ts'
 import { getLang, getLocalized, type LocalizedString } from '../data/i18n.ts'
+import { t, sectionLabel } from '../docs/i18n.ts'
 import type { IDocumentData, IDocumentMeta } from '../data/document.ts'
 import { updateSEO } from '../utils/seo.ts'
 import { setupCodeBlockCopy } from '../utils/codeCopy.ts'
@@ -9,16 +10,12 @@ import { setupCodeBlockCopy } from '../utils/codeCopy.ts'
 export interface DocumentPageOptions {
   canonicalPath?: string
   metaRenderer?: (meta: IDocumentMeta, data: IDocumentData) => HTMLElement
-  /** Section slug for back-navigation (docs/blog/wiki/lab/projects) */
   section?: string
 }
 
 const SECTION_ICONS: Record<string, string> = {
   docs: 'fa-solid fa-file-lines', blog: 'fa-solid fa-pen-to-square',
   wiki: 'fa-solid fa-book', lab: 'fa-solid fa-flask', projects: 'fa-solid fa-cubes',
-}
-const SECTION_LABELS: Record<string, string> = {
-  docs: 'Docs', blog: 'Blog', wiki: 'Wiki', lab: 'Lab', projects: 'Projects',
 }
 
 function localText(value?: LocalizedString): string {
@@ -131,11 +128,11 @@ export function initDocumentPage(data: IDocumentData, options: DocumentPageOptio
     const nav = document.createElement('nav')
     nav.className = 'doc-back-nav'
     const icon = SECTION_ICONS[section] || 'fa-solid fa-file-lines'
-    const label = SECTION_LABELS[section] || section
+    const label = sectionLabel(section)
     nav.innerHTML = `
-      <a href="/" class="doc-back-link"><i class="fa-solid fa-house"></i> Knowledge Base</a>
-      <span class="doc-back-sep">/</span>
-      <a href="/${section}" class="doc-back-link"><i class="${icon}"></i> ${label}</a>
+      <a href="/" class="doc-back-btn"><i class="fa-solid fa-house"></i> <span>${t('nav.home')}</span></a>
+      <i class="fa-solid fa-chevron-right doc-back-arrow"></i>
+      <a href="/${section}" class="doc-back-btn"><i class="${icon}"></i> <span>${label}</span></a>
     `
     shell.appendChild(nav)
   }

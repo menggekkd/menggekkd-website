@@ -25,11 +25,18 @@
 /* ── Back navigation (document pages) ───────────────────────────────── */
 .doc-back-nav {
   display: flex; align-items: center; gap: 8px;
-  padding-bottom: var(--space-3);
-  font-size: 0.82rem;
+  padding-bottom: var(--space-4);
 }
-.doc-back-nav .doc-back-link { margin-bottom: 0; }
-.doc-back-sep { color: var(--color-text-disabled); font-size: 0.7rem; }
+.doc-back-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 14px; border-radius: var(--radius-full);
+  font-size: 0.8rem; font-weight: 500; color: var(--color-text-secondary);
+  background: var(--glass-bg); text-decoration: none;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+.doc-back-btn:hover { background: var(--glass-bg-h, rgba(255,255,255,0.08)); color: var(--color-text-primary); }
+.doc-back-btn i { font-size: 0.75rem; color: var(--color-accent); }
+.doc-back-arrow { font-size: 0.6rem; color: var(--color-text-disabled); }
 
 /* ══════════════════════════════════════════════════════════════════════
    SECTION 1 — IDocumentMeta (full-width, no background)
