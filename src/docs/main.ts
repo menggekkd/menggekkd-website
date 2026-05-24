@@ -511,13 +511,16 @@ async function init(): Promise<void> {
     slug = segments.slice(1).join('/')
   }
 
-  // ── Homepage ──────────────────────────────────────────────────────────
-  if (!slug && !section) {
-    mountHeader()
-    mountFooter()
-    setTimeout(fixNavLinks, 0)
+  // Mount header/footer once
+  let headerFooterMounted = false
 
-    const publicDocs = getAdminDocuments().filter(d => d.visibility === 'public')
+  /** Core render logic — called initially and on language change */
+  async function renderContent(): Promise<void> {
+    // ── Homepage ────────────────────────────────────────────────────────
+    if (!slug && !section) {
+      if (!headerFooterMounted) { mountHeader(); mountFooter(); headerFooterMounted = true }
+      setTimeout(fixNavLinks, 0)
+      const publicDocs = getAdminDocuments().filter(d => d.visibility === 'public')
     const sections = (KNOWN_SECTIONS as readonly string[]).map(s => ({
       id: s,
       count: publicDocs.filter(d => d.section === s).length,
@@ -738,8 +741,7 @@ async function init(): Promise<void> {
 
   // ── Section listing ───────────────────────────────────────────────────
   if (!slug && section) {
-    mountHeader()
-    mountFooter()
+    if (!headerFooterMounted) { mountHeader(); mountFooter(); headerFooterMounted = true }
     setTimeout(fixNavLinks, 0)
 
     const docs = getAdminDocuments().filter(d => d.visibility === 'public' && d.section === section)
@@ -757,8 +759,22 @@ async function init(): Promise<void> {
 
     return
   }
+  } // end renderContent
 
   // ── Document page ─────────────────────────────────────────────────────
+  const isDocPage = slug && !(segments[0] === 'search')
+
+  // Only call renderContent for listing/search pages, not document pages
+  if (!isDocPage) {
+    await renderContent()
+
+    // Re-render on language change for listing/search pages
+    window.addEventListener('language-changed', async () => {
+      await renderContent()
+    })
+    return
+  }
+
   let doc = getAdminDocument(slug)
   if (!doc && section) {
     doc = getAdminDocuments().find(d => d.section === section && d.slug === slug)
