@@ -169,33 +169,98 @@ function renderDocsLayout(docs: ReturnType<typeof getAdminDocuments>, folders: D
   </div>`
 }
 
-// ── Blog Layout: 2-column magazine cards ────────────────────────────────
+// ── Blog Layout: folder sidebar + Twitter-style compact cards ──────────
 
-function renderBlogLayout(docs: ReturnType<typeof getAdminDocuments>, _folders: DocFolder[], section: string): string {
+function renderBlogLayout(docs: ReturnType<typeof getAdminDocuments>, folders: DocFolder[], section: string): string {
   if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, 'Articles, devlog & thoughts · 0 posts')}${emptyState(section)}${sectionFooter(section)}</div>`
 
   // Sort by date descending
   const sorted = [...docs].sort((a, b) => (b.meta.date || b.updatedAt).localeCompare(a.meta.date || a.updatedAt))
 
+  // Build folder tree (same as Docs)
+  const folderMap = new Map<string, DocFolder>()
+  for (const f of folders) folderMap.set(f.id, f)
+  const rootFolders = folders.filter(f => !f.parentId)
+  const uncategorized: typeof docs = []
+  const byFolder = new Map<string, typeof docs>()
+  for (const f of rootFolders) byFolder.set(f.id, [])
+  for (const d of sorted) {
+    if (!d.folders || d.folders.length === 0) { uncategorized.push(d); continue }
+    let assigned = false
+    for (const fid of d.folders) {
+      const f = folderMap.get(fid)
+      if (!f) continue
+      const rootId = f.parentId || f.id
+      if (byFolder.has(rootId)) { byFolder.get(rootId)!.push(d); assigned = true; break }
+    }
+    if (!assigned) uncategorized.push(d)
+  }
+
+  function renderFolderTree(list: DocFolder[], depth: number): string {
+    return list.map(f => {
+      const count = (byFolder.get(f.id) || []).length
+      const children = folders.filter(cf => cf.parentId === f.id)
+      return `
+        <li class="dp-sidebar-folder${count > 0 ? ' has-docs' : ''}">
+          <span class="dp-sidebar-folder-link" data-folder-id="${f.id}">
+            <i class="fa-solid fa-folder${count > 0 ? '-open' : ''}" style="color:var(--color-accent);font-size:0.7rem"></i>
+            <span>${escHtml(f.name)}</span>
+            ${count > 0 ? `<span class="dp-sidebar-count">${count}</span>` : ''}
+          </span>
+          ${children.length > 0 ? `<ul class="dp-sidebar-sub">${renderFolderTree(children, depth + 1)}</ul>` : ''}
+        </li>`
+    }).join('')
+  }
+
   return `<div class="doc-portal">
     ${sectionHeader(section, `Articles, devlog & thoughts · ${docs.length} post${docs.length !== 1 ? 's' : ''}`)}
     <div class="dp-content-shell">
-      <section class="dp-section">
-        <div class="dp-blog-grid">
-          ${sorted.map(d => `
-          <a href="/${section}/${d.slug}" class="dp-blog-card">
-            <div class="dp-blog-card-cover"><i class="${sectionIconFA(section)}" style="opacity:0.3"></i></div>
-            <div class="dp-blog-card-body">
-              <span class="dp-blog-card-date"><i class="fa-regular fa-calendar"></i> ${d.meta.date || new Date(d.updatedAt).toLocaleDateString()}</span>
-              <h3 class="dp-blog-card-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</h3>
-              ${d.meta.summary ? `<p class="dp-blog-card-summary">${escHtml(typeof d.meta.summary === 'string' ? d.meta.summary : (d.meta.summary?.en || ''))}</p>` : ''}
-              <div class="dp-blog-card-footer">
-                ${(d.meta.badges || []).length > 0 ? `<span class="dp-doc-card-badges">${(d.meta.badges as string[]).map(b => `<span class="dp-badge dp-badge--accent">${escHtml(b)}</span>`).join('')}</span>` : ''}
+      <div class="dp-docs-layout">
+        <aside class="dp-docs-sidebar">
+          <div class="dp-sidebar-header">
+            <h3><i class="fa-solid fa-layer-group"></i> Folders</h3>
+            <span class="dp-sidebar-header-count">${rootFolders.length}</span>
+          </div>
+          <ul class="dp-sidebar-tree">
+            ${renderFolderTree(rootFolders, 0)}
+            ${uncategorized.length > 0 ? `
+            <li class="dp-sidebar-folder has-docs">
+              <span class="dp-sidebar-folder-link" data-folder-id="__uncat__">
+                <i class="fa-solid fa-ellipsis" style="color:var(--color-text-disabled);font-size:0.7rem"></i>
+                <span>Uncategorized</span>
+                <span class="dp-sidebar-count">${uncategorized.length}</span>
+              </span>
+            </li>` : ''}
+          </ul>
+          ${docs.length > 0 ? `
+          <div class="dp-sidebar-all">
+            <span class="dp-sidebar-folder-link is-active" data-folder-id="__all__">
+              <i class="fa-solid fa-grid-2" style="font-size:0.7rem"></i>
+              <span>All Posts</span>
+              <span class="dp-sidebar-count">${docs.length}</span>
+            </span>
+          </div>` : ''}
+        </aside>
+
+        <main class="dp-docs-main">
+          <div class="dp-blog-grid" id="dp-doc-grid">
+            ${sorted.map(d => `
+            <a href="/${section}/${d.slug}" class="dp-blog-card"${d.folders ? ` data-folder-ids="${d.folders.join(',')}"` : ''}>
+              <div class="dp-blog-card-thumb"><i class="fa-solid fa-newspaper"></i></div>
+              <div class="dp-blog-card-body">
+                <div class="dp-blog-card-header">
+                  <span><i class="fa-regular fa-calendar"></i> ${d.meta.date || new Date(d.updatedAt).toLocaleDateString()}</span>
+                </div>
+                <h3 class="dp-blog-card-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</h3>
+                ${d.meta.summary ? `<p class="dp-blog-card-summary">${escHtml(typeof d.meta.summary === 'string' ? d.meta.summary : (d.meta.summary?.en || ''))}</p>` : ''}
+                <div class="dp-blog-card-footer">
+                  ${(d.meta.badges || []).length > 0 ? `<span class="dp-doc-card-badges">${(d.meta.badges as string[]).map(b => `<span class="dp-badge dp-badge--accent">${escHtml(b)}</span>`).join('')}</span>` : ''}
+                </div>
               </div>
-            </div>
-          </a>`).join('')}
-        </div>
-      </section>
+            </a>`).join('')}
+          </div>
+        </main>
+      </div>
       ${sectionFooter(section)}
     </div>
   </div>`
