@@ -89,10 +89,10 @@ async function init(): Promise<void> {
     return
   }
 
-  // Check visibility
+  // Check visibility (cookie-based: works across subdomains)
   if (doc.visibility === 'private') {
-    const hasToken = !!localStorage.getItem('admin_auth_token')
-    if (!hasToken) {
+    const hasAuth = document.cookie.split(';').some(c => c.trim().startsWith('admin_auth='))
+    if (!hasAuth) {
       app.innerHTML = `<div class="docs-state"><i class="fa-solid fa-lock"></i><h2>Access Denied</h2><p>This document is private. <a href="https://admin.menggekkd.me" style="color:var(--color-accent)">Log in</a> to view it.</p><a href="https://menggekkd.me" style="color:var(--color-accent)">← Back to menggekkd.me</a></div>`
       return
     }

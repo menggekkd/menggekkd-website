@@ -74,6 +74,7 @@ const API_BASE = import.meta.env.PROD
   : 'http://localhost:8787'       // Dev: local wrangler
 
 const AUTH_TOKEN_KEY = 'admin_auth_token'
+const AUTH_COOKIE_KEY = 'admin_auth'
 
 function getToken(): string | null {
   return localStorage.getItem(AUTH_TOKEN_KEY)
@@ -81,10 +82,14 @@ function getToken(): string | null {
 
 function setToken(token: string): void {
   localStorage.setItem(AUTH_TOKEN_KEY, token)
+  // Also set a cross-subdomain cookie for docs.menggekkd.me access
+  document.cookie = `${AUTH_COOKIE_KEY}=1; domain=.menggekkd.me; path=/; max-age=86400; SameSite=Lax; Secure`
 }
 
 function clearToken(): void {
   localStorage.removeItem(AUTH_TOKEN_KEY)
+  // Clear the cross-subdomain cookie
+  document.cookie = `${AUTH_COOKIE_KEY}=; domain=.menggekkd.me; path=/; max-age=0; SameSite=Lax; Secure`
 }
 
 // ══════════════════════════════════════════════════════════════════════════════

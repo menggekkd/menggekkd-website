@@ -64,6 +64,7 @@ async function apiPut<T>(path: string, data: T[]): Promise<boolean> {
       // Token expired or invalid — clear it and signal re-auth
       if (res.status === 401) {
         localStorage.removeItem(AUTH_TOKEN_KEY)
+        document.cookie = 'admin_auth=; domain=.menggekkd.me; path=/; max-age=0; SameSite=Lax; Secure'
         window.dispatchEvent(new CustomEvent('admin-auth-expired'))
       }
       return false
