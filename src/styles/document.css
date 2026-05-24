@@ -1132,7 +1132,7 @@
    Responsive — Tablet (≤ 1024px)
    ══════════════════════════════════════════════════════════════════════════ */
 @media (max-width: 1024px) {
-  .dp-hero-banner { padding: 48px var(--space-4) 36px; }
+  .dp-hero-banner { padding: calc(var(--header-height) + 36px) var(--space-4) 36px; }
   .dp-content-shell { max-width: 100%; padding: var(--space-5) var(--space-4); }
   .dp-portal-grid { grid-template-columns: repeat(2, 1fr); }
   .dp-recent-grid { grid-template-columns: repeat(2, 1fr); }
@@ -1155,7 +1155,7 @@
    Responsive — Mobile (≤ 768px)
    ══════════════════════════════════════════════════════════════════════════ */
 @media (max-width: 768px) {
-  .dp-hero-banner { padding: 36px var(--space-3) 28px; }
+  .dp-hero-banner { padding: calc(var(--header-height) + 24px) var(--space-3) 28px; }
   .dp-content-shell { padding: var(--space-4) var(--space-3); gap: 32px; }
   .dp-hero { padding: 32px 0 20px; }
   .dp-hero-inner { max-width: 100%; }
@@ -1202,7 +1202,7 @@
    Responsive — Small Mobile (≤ 480px)
    ══════════════════════════════════════════════════════════════════════════ */
 @media (max-width: 480px) {
-  .dp-hero-banner { padding: 28px var(--space-2) 22px; }
+  .dp-hero-banner { padding: calc(var(--header-height) + 16px) var(--space-2) 22px; }
   .dp-content-shell { padding: var(--space-3) var(--space-2); gap: 24px; }
   .dp-hero { padding: 24px 0 16px; }
   .dp-hero-title { font-size: 1.4rem; }
