@@ -496,7 +496,7 @@
 /* ── Full-width Hero Banner ──────────────────────────────────────────── */
 .dp-hero-banner {
   width: 100%;
-  padding: 60px var(--space-5) 44px;
+  padding: calc(var(--header-height) + 48px) var(--space-5) 44px;
 }
 .dp-hero-banner-inner {
   max-width: 1200px; margin: 0 auto;
@@ -532,12 +532,12 @@
 /* ── Content shell (constrained width, centered) ─────────────────────── */
 .dp-content-shell {
   max-width: 1200px; width: 100%; margin: 0 auto;
-  padding: var(--space-5) var(--space-5) var(--space-9);
-  display: flex; flex-direction: column; gap: 40px;
+  padding: var(--space-6) var(--space-5) var(--space-9);
+  display: flex; flex-direction: column; gap: 44px;
 }
 
 /* Sections */
-.dp-section { display: flex; flex-direction: column; gap: 16px; }
+.dp-section { display: flex; flex-direction: column; gap: 18px; }
 .dp-section-header {
   display: flex; align-items: baseline; justify-content: space-between;
   flex-wrap: wrap; gap: 10px;
@@ -551,7 +551,7 @@
 /* Portal cards — 3 columns on PC, 2 on tablet, 1 on mobile */
 .dp-portal-grid {
   display: grid; grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
+  gap: 16px;
 }
 .dp-portal-card {
   display: flex; align-items: flex-start; gap: 16px;
@@ -581,7 +581,7 @@
 /* Recent cards — 3 columns on PC */
 .dp-recent-grid {
   display: grid; grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  gap: 12px;
 }
 .dp-recent-card {
   display: flex; flex-direction: column; gap: 4px;
@@ -699,6 +699,7 @@
 
 /* ── Main content grid ───────────────────────────────────────────────── */
 .dp-docs-main { min-width: 0; }
+.dp-doc-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .dp-doc-card.is-hidden { display: none; }
 .dp-doc-card {
   display: flex; flex-direction: column; gap: 8px;
