@@ -1,0 +1,2 @@
+# SPA fallback: route all paths to index.html
+/* /index.html 200

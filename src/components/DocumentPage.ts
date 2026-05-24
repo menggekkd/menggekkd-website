@@ -62,7 +62,7 @@ async function writeClipboardText(text: string): Promise<void> {
   if (!copied) throw new Error('Copy command rejected')
 }
 
-function setupCodeBlockCopy(root: HTMLElement): void {
+export function setupCodeBlockCopy(root: HTMLElement): void {
   const copyText = getLang() === 'zh' ? '复制' : 'Copy'
   const copiedText = getLang() === 'zh' ? '已复制' : 'Copied'
   const errorText = getLang() === 'zh' ? '失败' : 'Failed'

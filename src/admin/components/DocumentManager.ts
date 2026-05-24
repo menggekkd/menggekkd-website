@@ -1,19 +1,24 @@
 /**
- * DocumentManager — Create & manage documents with full document engine support
- * Supports: badges, meta items, SEO fields, dateDisplay, eyebrow
+ * DocumentManager — Create & manage documents with bilingual editing
+ * ─────────────────────────────────────────────────────────────────────────────
+ * Features:
+ *   • EN / 中文 tabs with proper active highlighting
+ *   • 双语对照 (bilingual side-by-side) toggle
+ *   • Markdown editor + live preview
+ *   • Slug → docs.menggekkd.me/xxx URL generation
  */
-import { getAdminDocuments, saveAdminDocument, deleteAdminDocument, downloadDocAsMarkdown, adminDocToIDocumentData } from '../data/bridge.ts'
+import { getAdminDocuments, saveAdminDocument, deleteAdminDocument, downloadDocAsMarkdown } from '../data/bridge.ts'
 import type { AdminDocument } from '../data/bridge.ts'
 import type { IDocumentMeta } from '../../data/document.ts'
 import { showToast } from './Toast.ts'
 
-function renderMD(md:string):string {
-  return md.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-    .replace(/^### (.+)$/gm,'<h3>$1</h3>').replace(/^## (.+)$/gm,'<h2>$1</h2>').replace(/^# (.+)$/gm,'<h1>$1</h1>')
-    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>')
-    .replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2" target="_blank">$1</a>')
-    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g,'<img src="$2" alt="$1">')
-    .replace(/^&gt; (.+)$/gm,'<blockquote>$1</blockquote>').replace(/\n\n/g,'</p><p>').replace(/\n/g,'<br>')
+function renderMD(md: string): string {
+  return md.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>').replace(/^## (.+)$/gm, '<h2>$1</h2>').replace(/^# (.+)$/gm, '<h1>$1</h1>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>')
+    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1">')
+    .replace(/^&gt; (.+)$/gm, '<blockquote>$1</blockquote>').replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>')
 }
 
 export async function renderDocumentManager(container: HTMLElement): Promise<void> {
@@ -27,168 +32,314 @@ export async function renderDocumentManager(container: HTMLElement): Promise<voi
           <button class="admin-btn admin-btn-primary admin-btn-sm" id="doc-new-btn"><i class="fa-solid fa-file-circle-plus"></i> Create</button>
         </div>
       </div>
-      ${docs.length===0 ? `
+      ${docs.length === 0 ? `
         <div class="admin-empty-state">
           <i class="fa-solid fa-file-circle-plus"></i>
           <h3>No documents yet</h3>
-          <p>Create your first document and it will automatically generate a public page using the Markdown document engine.</p>
+          <p>Create your first document — it will be published at <code>docs.menggekkd.me/your-slug</code></p>
           <button class="admin-btn admin-btn-primary" id="doc-empty-btn">
             <i class="fa-solid fa-plus"></i> Create First Document
           </button>
         </div>` : `
         <div class="admin-table-wrap"><table class="admin-table">
           <thead><tr><th>Slug</th><th>Title</th><th>Created</th><th>Updated</th><th></th></tr></thead>
-          <tbody>${docs.map(d=>`
+          <tbody>${docs.map(d => `
             <tr>
               <td><code>${d.slug}</code></td>
-              <td>${esc(typeof d.meta.title==='string'?d.meta.title:d.meta.title.en)}</td>
+              <td>${esc(typeof d.meta.title === 'string' ? d.meta.title : d.meta.title.en)}</td>
               <td class="col-mono">${new Date(d.createdAt).toLocaleDateString()}</td>
               <td class="col-mono">${new Date(d.updatedAt).toLocaleDateString()}</td>
               <td>
-                <button class="admin-btn admin-btn-secondary admin-btn-xs doc-edit-btn" data-slug="${d.slug}"><i class="fa-solid fa-pen"></i></button>
-                <button class="admin-btn admin-btn-secondary admin-btn-xs doc-preview-btn" data-slug="${d.slug}"><i class="fa-solid fa-eye"></i></button>
-                <button class="admin-btn admin-btn-secondary admin-btn-xs doc-export-btn" data-slug="${d.slug}"><i class="fa-solid fa-download"></i></button>
-                <button class="admin-btn admin-btn-danger admin-btn-xs doc-del-btn" data-slug="${d.slug}"><i class="fa-solid fa-trash"></i></button>
+                <button class="admin-btn admin-btn-secondary admin-btn-xs doc-edit-btn" data-slug="${d.slug}" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                <button class="admin-btn admin-btn-secondary admin-btn-xs doc-view-btn" data-slug="${d.slug}" title="View on docs site"><i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+                <button class="admin-btn admin-btn-secondary admin-btn-xs doc-export-btn" data-slug="${d.slug}" title="Export .md"><i class="fa-solid fa-download"></i></button>
+                <button class="admin-btn admin-btn-danger admin-btn-xs doc-del-btn" data-slug="${d.slug}" title="Delete"><i class="fa-solid fa-trash"></i></button>
               </td>
             </tr>`).join('')}
           </tbody>
         </table></div>`}
     </div>
-    <div id="doc-editor-container"></div>
-    <div id="doc-preview-container"></div>`
+    <div id="doc-editor-container"></div>`
 
-  const bindBtns = (): void => {
-    document.querySelectorAll('.doc-edit-btn').forEach(b=>b.addEventListener('click',()=>openEditor(b.getAttribute('data-slug')!)))
-    document.querySelectorAll('.doc-preview-btn').forEach(b=>b.addEventListener('click',()=>openPreview(b.getAttribute('data-slug')!)))
-    document.querySelectorAll('.doc-export-btn').forEach(b=>b.addEventListener('click',()=>{
-      const slug=b.getAttribute('data-slug')!; const doc=getAdminDocuments().find(d=>d.slug===slug)
-      if(doc){downloadDocAsMarkdown(doc);showToast(`Exported ${slug}.md`,'success')}
-    }))
-    document.querySelectorAll('.doc-del-btn').forEach(b=>b.addEventListener('click',async()=>{
-      const slug=b.getAttribute('data-slug')!; if(!confirm(`Delete "${slug}"?`))return
-      await deleteAdminDocument(slug);showToast('Deleted','success');renderDocumentManager(container)
-    }))
+  bindDocListButtons(container)
+}
+
+function bindDocListButtons(container: HTMLElement): void {
+  document.querySelectorAll('.doc-edit-btn').forEach(b => b.addEventListener('click', () => openEditor(container, b.getAttribute('data-slug')!)))
+  document.querySelectorAll('.doc-view-btn').forEach(b => b.addEventListener('click', () => {
+    const slug = b.getAttribute('data-slug')!
+    window.open(`https://docs.menggekkd.me/${slug}`, '_blank')
+  }))
+  document.querySelectorAll('.doc-export-btn').forEach(b => b.addEventListener('click', () => {
+    const slug = b.getAttribute('data-slug')!
+    const doc = getAdminDocuments().find(d => d.slug === slug)
+    if (doc) { downloadDocAsMarkdown(doc); showToast(`Exported ${slug}.md`, 'success') }
+  }))
+  document.querySelectorAll('.doc-del-btn').forEach(b => b.addEventListener('click', async () => {
+    const slug = b.getAttribute('data-slug')!
+    if (!confirm(`Delete "${slug}"? This cannot be undone.`)) return
+    await deleteAdminDocument(slug)
+    showToast('Deleted', 'success')
+    renderDocumentManager(container)
+  }))
+  document.getElementById('doc-new-btn')?.addEventListener('click', () => openEditor(container))
+  document.getElementById('doc-empty-btn')?.addEventListener('click', () => openEditor(container))
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Editor Modal
+// ══════════════════════════════════════════════════════════════════════════════
+
+function openEditor(container: HTMLElement, editSlug?: string): void {
+  const ec = document.getElementById('doc-editor-container')!
+  const existing = editSlug ? getAdminDocuments().find(d => d.slug === editSlug) : null
+  const now = new Date().toISOString().slice(0, 10)
+
+  const meta = existing?.meta || {
+    title: { en: '', zh: '' },
+    summary: { en: '', zh: '' },
+    date: now,
+    dateLabel: { en: 'Last updated', zh: '最后更新' },
+    dateDisplay: {
+      en: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
+      zh: new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' }),
+    },
+    badges: [], items: [],
   }
-  bindBtns()
-  document.getElementById('doc-new-btn')?.addEventListener('click',()=>openEditor())
-  document.getElementById('doc-empty-btn')?.addEventListener('click',()=>openEditor())
 
-  function openEditor(editSlug?:string): void {
-    const ec = document.getElementById('doc-editor-container')!
-    const existing = editSlug ? getAdminDocuments().find(d=>d.slug===editSlug) : null
-    const now = new Date().toISOString().slice(0,10)
-    const meta = existing?.meta || {
-      title:{en:'',zh:''}, summary:{en:'',zh:''}, date:now,
-      dateLabel:{en:'Last updated',zh:'最后更新'},
-      dateDisplay:{en:new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}),zh:new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'})},
-      badges:[], items:[]
-    }
-    const tEn = typeof meta.title==='string'?meta.title:(meta.title?.en??'')
-    const tZh = typeof meta.title==='string'?meta.title:(meta.title?.zh??'')
-    const sEn = meta.summary?(typeof meta.summary==='string'?meta.summary:meta.summary.en):''
-    const sZh = meta.summary?(typeof meta.summary==='string'?meta.summary:meta.summary.zh):''
-    const ebEn = meta.eyebrow?(typeof meta.eyebrow==='string'?meta.eyebrow:meta.eyebrow.en):''
-    const dlEn = meta.dateLabel?(typeof meta.dateLabel==='string'?meta.dateLabel:meta.dateLabel.en):'Last updated'
-    const dlZh = meta.dateLabel?(typeof meta.dateLabel==='string'?meta.dateLabel:meta.dateLabel.zh):'最后更新'
-    const ddEn = meta.dateDisplay?(typeof meta.dateDisplay==='string'?meta.dateDisplay:meta.dateDisplay.en):''
-    const ddZh = meta.dateDisplay?(typeof meta.dateDisplay==='string'?meta.dateDisplay:meta.dateDisplay.zh):''
-    const badges = (meta.badges||[]).join(', ')
-    const raw = existing?.rawContent || {en:'',zh:''}
-    let curLang:'en'|'zh' = 'en'
+  const tEn = typeof meta.title === 'string' ? meta.title : (meta.title?.en ?? '')
+  const tZh = typeof meta.title === 'string' ? meta.title : (meta.title?.zh ?? '')
+  const sEn = meta.summary ? (typeof meta.summary === 'string' ? meta.summary : meta.summary.en) : ''
+  const sZh = meta.summary ? (typeof meta.summary === 'string' ? meta.summary : meta.summary.zh) : ''
+  const ebEn = meta.eyebrow ? (typeof meta.eyebrow === 'string' ? meta.eyebrow : meta.eyebrow.en) : ''
+  const ebZh = meta.eyebrow ? (typeof meta.eyebrow === 'string' ? meta.eyebrow : meta.eyebrow.zh) : ''
+  const dlEn = meta.dateLabel ? (typeof meta.dateLabel === 'string' ? meta.dateLabel : meta.dateLabel.en) : 'Last updated'
+  const dlZh = meta.dateLabel ? (typeof meta.dateLabel === 'string' ? meta.dateLabel : meta.dateLabel.zh) : '最后更新'
+  const ddEn = meta.dateDisplay ? (typeof meta.dateDisplay === 'string' ? meta.dateDisplay : meta.dateDisplay.en) : ''
+  const ddZh = meta.dateDisplay ? (typeof meta.dateDisplay === 'string' ? meta.dateDisplay : meta.dateDisplay.zh) : ''
+  const badges = (meta.badges || []).join(', ')
+  const raw = existing?.rawContent || { en: '', zh: '' }
+  const seoImg = (meta as any).seoImage || ''
+  const seoType = (meta as any).seoType || 'article'
 
-    ec.innerHTML = `
-      <div class="admin-modal-overlay" id="doc-overlay">
-        <div class="admin-modal admin-modal-wide">
-          <div class="admin-modal-header"><h3>${existing?'Edit Document':'Create Document'}</h3><button class="admin-modal-close" id="doc-close"><i class="fa-solid fa-xmark"></i></button></div>
-          <div class="admin-modal-body">
-            <div class="admin-modal-grid">
-              <div class="admin-input-group"><label>Slug *</label><input class="admin-input" id="doc-slug" value="${existing?.slug||''}" placeholder="my-document" ${existing?'readonly':''} />
-                <span style="font-size:0.68rem;color:var(--a-text-3)">URL: /document?slug=<b id="doc-slug-prev">${existing?.slug||'...'}</b></span></div>
-              <div class="admin-input-group"><label>Date</label><input type="date" class="admin-input" id="doc-date" value="${meta.date||now}" /></div>
-              <div class="admin-input-group"><label>Title (EN)</label><input class="admin-input" id="doc-tEn" value="${esc(tEn)}" /></div>
-              <div class="admin-input-group"><label>Title (ZH)</label><input class="admin-input" id="doc-tZh" value="${esc(tZh)}" /></div>
-              <div class="admin-input-group"><label>Eyebrow (EN)</label><input class="admin-input" id="doc-ebEn" value="${esc(ebEn)}" placeholder="Optional pre-title" /></div>
+  let curLang: 'en' | 'zh' = 'en'
+  let sideBySide = false
+
+  ec.innerHTML = `
+    <div class="admin-modal-overlay" id="doc-overlay">
+      <div class="admin-modal admin-modal-wide" style="max-width:1050px">
+        <div class="admin-modal-header">
+          <h3>${existing ? 'Edit Document' : 'Create Document'}</h3>
+          <button class="admin-modal-close" id="doc-close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="admin-modal-body" style="display:flex;gap:20px">
+          <!-- Left: form -->
+          <div style="flex:1;min-width:0">
+            <!-- Language tabs -->
+            <div style="display:flex;gap:4px;margin-bottom:8px;align-items:center">
+              <button class="admin-btn admin-btn-sm admin-btn-secondary doc-lang-tab active" data-lang="en">EN</button>
+              <button class="admin-btn admin-btn-sm admin-btn-secondary doc-lang-tab" data-lang="zh">中文</button>
+              <div style="flex:1"></div>
+              <button class="admin-btn admin-btn-sm admin-btn-secondary" id="doc-bilingual-btn" title="Toggle bilingual side-by-side">
+                <i class="fa-solid fa-columns"></i> 双语对照
+              </button>
+            </div>
+
+            <!-- EN panel -->
+            <div class="doc-lang-panel" data-lang="en">
+              <div class="admin-modal-grid">
+                <div class="admin-input-group"><label>Title (EN)</label><input class="admin-input" id="doc-tEn" value="${esc(tEn)}" /></div>
+                <div class="admin-input-group"><label>Eyebrow (EN)</label><input class="admin-input" id="doc-ebEn" value="${esc(ebEn)}" placeholder="Optional pre-title" /></div>
+              </div>
               <div class="admin-input-group"><label>Summary (EN)</label><textarea class="admin-input" id="doc-sEn" rows="1">${esc(sEn)}</textarea></div>
-              <div class="admin-input-group"><label>Summary (ZH)</label><textarea class="admin-input" id="doc-sZh" rows="1">${esc(sZh)}</textarea></div>
               <div class="admin-input-group"><label>Date Label (EN)</label><input class="admin-input" id="doc-dlEn" value="${esc(dlEn)}" /></div>
-              <div class="admin-input-group"><label>Date Label (ZH)</label><input class="admin-input" id="doc-dlZh" value="${esc(dlZh)}" /></div>
               <div class="admin-input-group"><label>Date Display (EN)</label><input class="admin-input" id="doc-ddEn" value="${esc(ddEn)}" placeholder="e.g. May 21, 2026" /></div>
-              <div class="admin-input-group"><label>Date Display (ZH)</label><input class="admin-input" id="doc-ddZh" value="${esc(ddZh)}" placeholder="e.g. 2026年5月21日" /></div>
-              <div class="admin-input-group"><label>Badges (comma-separated)</label><input class="admin-input" id="doc-badges" value="${esc(badges)}" placeholder="e.g. Internal, Draft" /></div>
-              <div class="admin-input-group"><label>SEO Type</label><select class="admin-input" id="doc-seo-type"><option>article</option><option>website</option><option>profile</option></select></div>
-              <div class="admin-input-group"><label>SEO Image URL</label><input class="admin-input" id="doc-seo-img" value="" placeholder="https://..." /></div>
             </div>
-            <div style="display:flex;gap:8px;margin-top:8px">
-              <button class="admin-btn admin-btn-sm" id="doc-lang-en" style="background:var(--a-accent);color:#fff">English</button>
-              <button class="admin-btn admin-btn-sm admin-btn-secondary" id="doc-lang-zh">中文</button>
+
+            <!-- ZH panel -->
+            <div class="doc-lang-panel" data-lang="zh" style="display:none">
+              <div class="admin-modal-grid">
+                <div class="admin-input-group"><label>标题 (中文)</label><input class="admin-input" id="doc-tZh" value="${esc(tZh)}" /></div>
+                <div class="admin-input-group"><label>眉题 (中文)</label><input class="admin-input" id="doc-ebZh" value="${esc(ebZh)}" placeholder="可选前置标题" /></div>
+              </div>
+              <div class="admin-input-group"><label>摘要 (中文)</label><textarea class="admin-input" id="doc-sZh" rows="1">${esc(sZh)}</textarea></div>
+              <div class="admin-input-group"><label>日期标签 (中文)</label><input class="admin-input" id="doc-dlZh" value="${esc(dlZh)}" /></div>
+              <div class="admin-input-group"><label>日期显示 (中文)</label><input class="admin-input" id="doc-ddZh" value="${esc(ddZh)}" placeholder="如：2026年5月21日" /></div>
             </div>
-            <div class="admin-editor-wrap" style="min-height:350px">
-              <div class="admin-editor-pane"><div class="admin-editor-pane-header">Editor</div><textarea class="admin-editor-textarea" id="doc-md"></textarea></div>
-              <div class="admin-editor-pane"><div class="admin-editor-pane-header">Preview</div><div class="admin-editor-preview" id="doc-prev"></div></div>
+
+            <!-- Shared fields -->
+            <div class="admin-modal-grid" style="margin-top:12px">
+              <div class="admin-input-group"><label>Slug *</label><input class="admin-input" id="doc-slug" value="${existing?.slug || ''}" placeholder="my-document" ${existing ? 'readonly' : ''} />
+                <span style="font-size:0.68rem;color:var(--a-text-3)">URL: <b id="doc-slug-prev">docs.menggekkd.me/${existing?.slug || '...'}</b></span></div>
+              <div class="admin-input-group"><label>Date</label><input type="date" class="admin-input" id="doc-date" value="${meta.date || now}" /></div>
+              <div class="admin-input-group"><label>Badges (comma)</label><input class="admin-input" id="doc-badges" value="${esc(badges)}" placeholder="e.g. Internal, Draft" /></div>
+              <div class="admin-input-group"><label>SEO Type</label><select class="admin-input" id="doc-seo-type">${['article', 'website', 'profile'].map(t => `<option ${seoType === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
             </div>
-          </div>
-          <div class="admin-modal-actions">
-            <button class="admin-btn admin-btn-secondary" id="doc-cancel">Cancel</button>
-            <button class="admin-btn admin-btn-primary" id="doc-save"><i class="fa-solid fa-floppy-disk"></i> Save & Generate Page</button>
+            <div class="admin-input-group" style="margin-top:4px"><label>SEO Image URL</label><input class="admin-input" id="doc-seo-img" value="${esc(seoImg)}" placeholder="https://..." /></div>
+
+            <!-- Markdown Editor + Preview -->
+            <div class="admin-editor-wrap" id="doc-editor-wrap" style="min-height:350px;margin-top:12px">
+              <div class="admin-editor-pane" id="doc-editor-pane-en">
+                <div class="admin-editor-pane-header">Editor (EN)</div>
+                <textarea class="admin-editor-textarea" id="doc-md-en"></textarea>
+              </div>
+              <div class="admin-editor-pane" id="doc-editor-pane-zh" style="display:none">
+                <div class="admin-editor-pane-header">Editor (中文)</div>
+                <textarea class="admin-editor-textarea" id="doc-md-zh"></textarea>
+              </div>
+              <div class="admin-editor-pane" id="doc-preview-pane-en">
+                <div class="admin-editor-pane-header">Preview (EN)</div>
+                <div class="admin-editor-preview" id="doc-prev-en"></div>
+              </div>
+              <div class="admin-editor-pane" id="doc-preview-pane-zh" style="display:none">
+                <div class="admin-editor-pane-header">Preview (中文)</div>
+                <div class="admin-editor-preview" id="doc-prev-zh"></div>
+              </div>
+            </div>
           </div>
         </div>
-      </div>`
+        <div class="admin-modal-actions">
+          <button class="admin-btn admin-btn-secondary" id="doc-cancel">Cancel</button>
+          <button class="admin-btn admin-btn-primary" id="doc-save"><i class="fa-solid fa-floppy-disk"></i> Save & Publish</button>
+        </div>
+      </div>
+    </div>`
 
-    const edEl = document.getElementById('doc-md') as HTMLTextAreaElement
-    const prevEl = document.getElementById('doc-prev')!
-    edEl.value = raw[curLang]; prevEl.innerHTML = '<p>'+renderMD(raw[curLang])+'</p>'
-    edEl.addEventListener('input',()=>{raw[curLang]=edEl.value;prevEl.innerHTML='<p>'+renderMD(edEl.value)+'</p>'})
+  // ── Editor references ──────────────────────────────────────────────────
+  const edEn = document.getElementById('doc-md-en') as HTMLTextAreaElement
+  const edZh = document.getElementById('doc-md-zh') as HTMLTextAreaElement
+  const prevEn = document.getElementById('doc-prev-en')!
+  const prevZh = document.getElementById('doc-prev-zh')!
+  edEn.value = raw.en; prevEn.innerHTML = '<p>' + renderMD(raw.en) + '</p>'
+  edZh.value = raw.zh; prevZh.innerHTML = '<p>' + renderMD(raw.zh) + '</p>'
 
-    const enB=document.getElementById('doc-lang-en')!, zhB=document.getElementById('doc-lang-zh')!
-    enB.addEventListener('click',()=>{raw[curLang]=edEl.value;curLang='en';edEl.value=raw.en;prevEl.innerHTML='<p>'+renderMD(raw.en)+'</p>';enB.style.background='var(--a-accent)';enB.style.color='#fff';zhB.style.background='';zhB.style.color=''})
-    zhB.addEventListener('click',()=>{raw[curLang]=edEl.value;curLang='zh';edEl.value=raw.zh;prevEl.innerHTML='<p>'+renderMD(raw.zh)+'</p>';zhB.style.background='var(--a-accent)';zhB.style.color='#fff';enB.style.background='';enB.style.color=''})
+  edEn.addEventListener('input', () => { raw.en = edEn.value; prevEn.innerHTML = '<p>' + renderMD(edEn.value) + '</p>' })
+  edZh.addEventListener('input', () => { raw.zh = edZh.value; prevZh.innerHTML = '<p>' + renderMD(edZh.value) + '</p>' })
 
-    if(!existing){document.getElementById('doc-slug')?.addEventListener('input',e=>{const sp=document.getElementById('doc-slug-prev');if(sp)sp.textContent=(e.target as HTMLInputElement).value||'...'})}
+  // ── Language tab switching ─────────────────────────────────────────────
+  const langTabs = ec.querySelectorAll('.doc-lang-tab')
+  const langPanels = ec.querySelectorAll('.doc-lang-panel')
+  const editorPaneEn = document.getElementById('doc-editor-pane-en')!
+  const editorPaneZh = document.getElementById('doc-editor-pane-zh')!
+  const previewPaneEn = document.getElementById('doc-preview-pane-en')!
+  const previewPaneZh = document.getElementById('doc-preview-pane-zh')!
 
-    const close=()=>{ec.innerHTML=''}
-    document.getElementById('doc-close')?.addEventListener('click',close)
-    document.getElementById('doc-cancel')?.addEventListener('click',close)
-    document.getElementById('doc-overlay')?.addEventListener('click',e=>{if(e.target===e.currentTarget)close()})
+  function applyLangView(): void {
+    langTabs.forEach(b => {
+      const isActive = b.getAttribute('data-lang') === curLang
+      b.classList.toggle('active', isActive)
+    })
+    langPanels.forEach(p => {
+      (p as HTMLElement).style.display = p.getAttribute('data-lang') === curLang ? '' : 'none'
+    })
 
-    document.getElementById('doc-save')?.addEventListener('click',async()=>{
-      raw[curLang]=edEl.value
-      const slug=(document.getElementById('doc-slug') as HTMLInputElement).value.trim()
-      if(!slug){showToast('Slug required','error');return}
-      const metaData: IDocumentMeta = {
-        title:{en:(document.getElementById('doc-tEn') as HTMLInputElement).value||slug,zh:(document.getElementById('doc-tZh') as HTMLInputElement).value||slug},
-        summary:{en:(document.getElementById('doc-sEn') as HTMLTextAreaElement).value,zh:(document.getElementById('doc-sZh') as HTMLTextAreaElement).value},
-        date:(document.getElementById('doc-date') as HTMLInputElement).value,
-        dateLabel:{en:(document.getElementById('doc-dlEn') as HTMLInputElement).value,zh:(document.getElementById('doc-dlZh') as HTMLInputElement).value},
-        dateDisplay:{en:(document.getElementById('doc-ddEn') as HTMLInputElement).value,zh:(document.getElementById('doc-ddZh') as HTMLInputElement).value},
-        eyebrow:{en:(document.getElementById('doc-ebEn') as HTMLInputElement).value,zh:''},
-        badges:(document.getElementById('doc-badges') as HTMLInputElement).value.split(',').map(s=>s.trim()).filter(Boolean),
-      }
-      const doc:AdminDocument={slug,meta:metaData,rawContent:{...raw},createdAt:existing?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()}
-      await saveAdminDocument(doc);showToast(`Document "${slug}" saved!`,'success');close();renderDocumentManager(container)
+    if (sideBySide) {
+      // Show all 4 panes (2 editors + 2 previews)
+      editorPaneEn.style.display = ''
+      editorPaneZh.style.display = ''
+      previewPaneEn.style.display = ''
+      previewPaneZh.style.display = ''
+      const wrap = document.getElementById('doc-editor-wrap')!
+      wrap.style.gridTemplateColumns = '1fr 1fr'
+      wrap.style.gridTemplateRows = '1fr 1fr'
+    } else {
+      // Show only current language
+      editorPaneEn.style.display = curLang === 'en' ? '' : 'none'
+      editorPaneZh.style.display = curLang === 'zh' ? '' : 'none'
+      previewPaneEn.style.display = curLang === 'en' ? '' : 'none'
+      previewPaneZh.style.display = curLang === 'zh' ? '' : 'none'
+      const wrap = document.getElementById('doc-editor-wrap')!
+      wrap.style.gridTemplateColumns = '1fr 1fr'
+      wrap.style.gridTemplateRows = '1fr'
+    }
+  }
+
+  langTabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      curLang = (btn.getAttribute('data-lang') as 'en' | 'zh') || 'en'
+      applyLangView()
+    })
+  })
+
+  // ── Bilingual toggle ───────────────────────────────────────────────────
+  const bilingualBtn = document.getElementById('doc-bilingual-btn')!
+  bilingualBtn.addEventListener('click', () => {
+    sideBySide = !sideBySide
+    bilingualBtn.classList.toggle('active', sideBySide)
+    applyLangView()
+  })
+
+  applyLangView()
+
+  // ── Slug live preview ──────────────────────────────────────────────────
+  if (!existing) {
+    document.getElementById('doc-slug')?.addEventListener('input', e => {
+      const sp = document.getElementById('doc-slug-prev')
+      if (sp) sp.textContent = 'docs.menggekkd.me/' + ((e.target as HTMLInputElement).value || '...')
     })
   }
 
-  function openPreview(slug:string): void {
-    const doc=getAdminDocuments().find(d=>d.slug===slug);if(!doc)return
-    const pc=document.getElementById('doc-preview-container')!
-    const data=adminDocToIDocumentData(doc,'en')
-    pc.innerHTML=`
-      <div class="admin-modal-overlay" id="doc-prev-overlay">
-        <div class="admin-modal admin-modal-wide">
-          <div class="admin-modal-header"><h3>${esc(typeof data.meta.title==='string'?data.meta.title:data.meta.title.en)}</h3>
-            <div style="display:flex;gap:8px">
-              <button class="admin-btn admin-btn-secondary admin-btn-sm" onclick="window.open('/document?slug=${slug}','_blank')"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open</button>
-              <button class="admin-modal-close" id="doc-prev-close"><i class="fa-solid fa-xmark"></i></button>
-            </div></div>
-          <div style="padding:20px;background:var(--a-bg);border-radius:var(--a-radius-lg);overflow-y:auto;max-height:60vh;font-size:0.88rem;line-height:1.75;box-shadow:inset 0 0 0 1px var(--a-divider)">
-            ${data.meta.date?`<p style="color:var(--a-text-3);font-size:0.78rem">${typeof data.meta.dateLabel==='string'?data.meta.dateLabel:data.meta.dateLabel?.en||'Last updated'}: ${data.meta.date}</p>`:''}
-            <div style="margin-top:16px">${typeof data.content==='string'?data.content:data.content.en}</div>
-          </div>
-        </div>
-      </div>`
-    const close=()=>{pc.innerHTML=''}
-    document.getElementById('doc-prev-close')?.addEventListener('click',close)
-    document.getElementById('doc-prev-overlay')?.addEventListener('click',e=>{if(e.target===e.currentTarget)close()})
-  }
+  // ── Close handlers ─────────────────────────────────────────────────────
+  const close = () => { ec.innerHTML = '' }
+  document.getElementById('doc-close')?.addEventListener('click', close)
+  document.getElementById('doc-cancel')?.addEventListener('click', close)
+  document.getElementById('doc-overlay')?.addEventListener('click', e => { if (e.target === e.currentTarget) close() })
+
+  // ── Save ───────────────────────────────────────────────────────────────
+  document.getElementById('doc-save')?.addEventListener('click', async () => {
+    const slug = (document.getElementById('doc-slug') as HTMLInputElement).value.trim()
+    if (!slug) { showToast('Slug is required', 'error'); return }
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+      showToast('Slug: lowercase letters, digits, hyphens only (e.g. my-document)', 'error')
+      return
+    }
+
+    const metaData: IDocumentMeta = {
+      title: {
+        en: (document.getElementById('doc-tEn') as HTMLInputElement).value || slug,
+        zh: (document.getElementById('doc-tZh') as HTMLInputElement).value || slug,
+      },
+      summary: {
+        en: (document.getElementById('doc-sEn') as HTMLTextAreaElement).value,
+        zh: (document.getElementById('doc-sZh') as HTMLTextAreaElement).value,
+      },
+      date: (document.getElementById('doc-date') as HTMLInputElement).value,
+      dateLabel: {
+        en: (document.getElementById('doc-dlEn') as HTMLInputElement).value,
+        zh: (document.getElementById('doc-dlZh') as HTMLInputElement).value,
+      },
+      dateDisplay: {
+        en: (document.getElementById('doc-ddEn') as HTMLInputElement).value,
+        zh: (document.getElementById('doc-ddZh') as HTMLInputElement).value,
+      },
+      eyebrow: {
+        en: (document.getElementById('doc-ebEn') as HTMLInputElement).value,
+        zh: (document.getElementById('doc-ebZh') as HTMLInputElement).value,
+      },
+      badges: (document.getElementById('doc-badges') as HTMLInputElement).value.split(',').map(s => s.trim()).filter(Boolean),
+      items: meta.items || [],
+    }
+
+    const seoImgEl = document.getElementById('doc-seo-img') as HTMLInputElement
+    const seoTypeEl = document.getElementById('doc-seo-type') as HTMLSelectElement
+    if (seoImgEl.value) (metaData as any).seoImage = seoImgEl.value
+    if (seoTypeEl.value) (metaData as any).seoType = seoTypeEl.value
+
+    const doc: AdminDocument = {
+      slug,
+      meta: metaData,
+      rawContent: { en: raw.en, zh: raw.zh },
+      createdAt: existing?.createdAt || new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    }
+
+    await saveAdminDocument(doc)
+    showToast(`Document "${slug}" saved! Published at docs.menggekkd.me/${slug}`, 'success')
+    close()
+    renderDocumentManager(container)
+  })
 }
-function esc(s:string):string{return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+function esc(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+}

@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "build:admin": "tsc && vite build --config vite.admin.config.ts && mv dist-admin/admin.html dist-admin/index.html",
+    "build:docs": "tsc && vite build --config vite.docs.config.ts && cp dist-docs/docs/index.html dist-docs/index.html",
     "preview": "vite preview",
     "worker:dev": "cd worker && npx wrangler dev",
     "worker:deploy": "cd worker && npx wrangler deploy"
