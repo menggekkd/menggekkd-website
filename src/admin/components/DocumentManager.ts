@@ -237,7 +237,7 @@ function renderDocList(docs: AdminDocument[], folders: DocFolder[]): void {
   el.innerHTML = `
     ${breadcrumb}
     <div class="admin-table-wrap"><table class="admin-table">
-      <thead><tr><th style="width:40px"></th><th>Slug</th><th>Title</th><th>Folders</th><th>Visibility</th><th>Updated</th><th style="width:120px"></th></tr></thead>
+      <thead><tr><th style="width:40px"><div class="admin-table-check dm-sel-all" id="dm-sel-all"><i class="fa-solid fa-circle-check"></i></div></th><th>Slug</th><th>Title</th><th>Folders</th><th>Visibility</th><th>Updated</th><th style="width:120px"></th></tr></thead>
       <tbody>${filtered.map(d => {
         const folderNames = (d.folders || []).map(fid => folders.find(f => f.id === fid)?.name || fid).filter(Boolean)
         return `
@@ -259,6 +259,7 @@ function renderDocList(docs: AdminDocument[], folders: DocFolder[]): void {
     </table></div>`
 
   bindDocRowEvents(getContainer(), folders)
+  bindSelectAll()
 }
 
 function visibilityBadge(v: string): string {
@@ -342,13 +343,19 @@ function bindEvents(_container: HTMLElement, folders: DocFolder[]): void {
 }
 
 function bindDocRowEvents(_container: HTMLElement, folders: DocFolder[]): void {
-  // Selection checkboxes
+  // Selection checkboxes — toggle .checked class for visual highlight
   document.querySelectorAll('.dm-sel-check').forEach(el => {
     el.addEventListener('click', () => {
       const slug = (el as HTMLElement).dataset.slug!
-      if (selectedSlugs.has(slug)) selectedSlugs.delete(slug)
-      else selectedSlugs.add(slug)
+      if (selectedSlugs.has(slug)) {
+        selectedSlugs.delete(slug)
+        el.classList.remove('checked')
+      } else {
+        selectedSlugs.add(slug)
+        el.classList.add('checked')
+      }
       updateBatchBar()
+      updateSelectAllState()
     })
   })
 
@@ -410,6 +417,34 @@ function updateBatchBar(): void {
   } else {
     bar.style.display = 'none'
   }
+}
+
+function updateSelectAllState(): void {
+  const selAll = document.getElementById('dm-sel-all')
+  if (!selAll) return
+  const checks = document.querySelectorAll<HTMLElement>('.dm-sel-check')
+  if (checks.length === 0) { selAll.classList.remove('checked'); return }
+  const allChecked = [...checks].every(c => c.classList.contains('checked'))
+  selAll.classList.toggle('checked', allChecked)
+}
+
+function bindSelectAll(): void {
+  const selAll = document.getElementById('dm-sel-all')
+  if (!selAll) return
+  selAll.addEventListener('click', () => {
+    const checks = document.querySelectorAll<HTMLElement>('.dm-sel-check')
+    const allChecked = [...checks].every(c => c.classList.contains('checked'))
+    if (allChecked) {
+      // Deselect all
+      checks.forEach(c => { c.classList.remove('checked'); selectedSlugs.delete(c.dataset.slug!) })
+      selAll.classList.remove('checked')
+    } else {
+      // Select all
+      checks.forEach(c => { c.classList.add('checked'); selectedSlugs.add(c.dataset.slug!) })
+      selAll.classList.add('checked')
+    }
+    updateBatchBar()
+  })
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
