@@ -57,3 +57,24 @@ CREATE TABLE documents (
 );
 
 CREATE INDEX idx_docs_updated ON documents(updated_at DESC);
+
+-- Document file system: nested folders like Image Hosting
+
+CREATE TABLE doc_folders (
+  id TEXT PRIMARY KEY,
+  section TEXT NOT NULL,
+  name TEXT NOT NULL,
+  parent_id TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE document_folders (
+  doc_slug TEXT NOT NULL,
+  folder_id TEXT NOT NULL,
+  PRIMARY KEY (doc_slug, folder_id),
+  FOREIGN KEY (folder_id) REFERENCES doc_folders(id) ON DELETE CASCADE
+);
+
+CREATE INDEX idx_df_folder ON document_folders(folder_id);
+CREATE INDEX idx_df_parent ON doc_folders(parent_id);
+CREATE INDEX idx_df_section ON doc_folders(section);

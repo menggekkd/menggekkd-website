@@ -233,6 +233,7 @@ export interface AdminDocument {
   rawContent: { en: string; zh: string }
   section: 'docs' | 'blog' | 'wiki' | 'lab' | 'projects'
   visibility: 'public' | 'unlisted' | 'private'
+  folders: string[]  // folder IDs this document belongs to
   seo: {
     enabled: boolean
     title: { en: string; zh: string }
@@ -264,6 +265,53 @@ export async function saveAdminDocument(doc: AdminDocument): Promise<void> {
 export async function deleteAdminDocument(slug: string): Promise<void> {
   const filtered = cache.documents.filter(d => d.slug !== slug)
   await saveAdminDocuments(filtered)
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// Document Folders API
+// ══════════════════════════════════════════════════════════════════════════════
+
+export interface DocFolder {
+  id: string
+  section: string
+  name: string
+  parentId: string | null
+  createdAt: string
+}
+
+export async function fetchDocFolders(section: string): Promise<DocFolder[]> {
+  try {
+    const res = await fetch(`${API_BASE}/api/doc-folders?section=${encodeURIComponent(section)}`)
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    return res.json()
+  } catch { return [] }
+}
+
+export async function saveDocFolders(section: string, folders: DocFolder[]): Promise<boolean> {
+  return apiPut(`/api/doc-folders?section=${encodeURIComponent(section)}`, folders as any)
+}
+
+export async function renameDocFolder(id: string, name: string): Promise<boolean> {
+  try {
+    const token = getToken()
+    const res = await fetch(`${API_BASE}/api/doc-folders/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify({ name }),
+    })
+    return res.ok
+  } catch { return false }
+}
+
+export async function deleteDocFolder(id: string): Promise<boolean> {
+  try {
+    const token = getToken()
+    const res = await fetch(`${API_BASE}/api/doc-folders/${id}`, {
+      method: 'DELETE',
+      headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    })
+    return res.ok
+  } catch { return false }
 }
 
 /** Convert AdminDocument to IDocumentData for the document page renderer */

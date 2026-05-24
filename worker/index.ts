@@ -256,6 +256,7 @@ function docRowToRecord(row: DocRow): Record<string, unknown> {
     rawContent: { en: row.content_en, zh: row.content_zh },
     section: row.section || 'docs',
     visibility: row.visibility || 'public',
+    folders: [] as string[],  // populated below
     seo: {
       enabled: row.seo_enabled !== 0,
       title: { en: row.seo_title_en || '', zh: row.seo_title_zh || '' },
@@ -263,6 +264,18 @@ function docRowToRecord(row: DocRow): Record<string, unknown> {
     },
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+  }
+}
+
+async function populateDocFolders(db: D1Database, docs: Record<string, unknown>[]): Promise<void> {
+  const { results } = await db.prepare(`SELECT doc_slug, folder_id FROM document_folders`).all<{ doc_slug: string; folder_id: string }>()
+  const map = new Map<string, string[]>()
+  for (const r of results) {
+    if (!map.has(r.doc_slug)) map.set(r.doc_slug, [])
+    map.get(r.doc_slug)!.push(r.folder_id)
+  }
+  for (const doc of docs) {
+    (doc as any).folders = map.get(doc.slug as string) || []
   }
 }
 
@@ -300,6 +313,7 @@ addRoute('GET', '/api/documents', async (request, env, _params) => {
 
   const { results } = await env.DB.prepare(query).bind(...params).all<DocRow>()
   const rows = results.map(docRowToRecord)
+  await populateDocFolders(env.DB, rows)
 
   // 3. Populate cache
   await env.DATA_KV.put(cacheKey, JSON.stringify(rows), { expirationTtl: 300 })
@@ -336,6 +350,15 @@ addRoute('PUT', '/api/documents', async (request, env, _params) => {
       d.createdAt || new Date().toISOString(),
       d.updatedAt || new Date().toISOString(),
     ).run()
+
+    // Sync folder associations
+    const docFolders: string[] = Array.isArray(d.folders) ? d.folders as string[] : []
+    await env.DB.prepare(`DELETE FROM document_folders WHERE doc_slug = ?`).bind(d.slug).run()
+    for (const fid of docFolders) {
+      if (fid) await env.DB.prepare(
+        `INSERT OR IGNORE INTO document_folders (doc_slug, folder_id) VALUES (?, ?)`
+      ).bind(d.slug, fid).run()
+    }
   }
 
   const slugs = data.map((d: Record<string, unknown>) => d.slug).filter(Boolean)
@@ -353,6 +376,101 @@ addRoute('PUT', '/api/documents', async (request, env, _params) => {
   await env.DATA_KV.delete(DOCS_PUBLIC_CACHE_KEY)
 
   return json({ ok: true, count: data.length })
+})
+
+// ── Document Folders (D1: nested tree like Image Hosting) ──────────────
+
+interface DocFolder {
+  id: string
+  section: string
+  name: string
+  parent_id: string | null
+  created_at: string
+}
+
+addRoute('GET', '/api/doc-folders', async (request, env, _params) => {
+  const url = new URL(request.url)
+  const section = url.searchParams.get('section')
+  let query = `SELECT * FROM doc_folders`
+  const params: unknown[] = []
+  if (section) { query += ` WHERE section = ?`; params.push(section) }
+  query += ` ORDER BY name`
+
+  const { results } = await env.DB.prepare(query).bind(...params).all<DocFolder>()
+  return json(results.map(r => ({
+    id: r.id, section: r.section, name: r.name,
+    parentId: r.parent_id, createdAt: r.created_at,
+  })))
+})
+
+addRoute('PUT', '/api/doc-folders', async (request, env, _params) => {
+  const authErr = await requireAuth(request, env)
+  if (authErr) return authErr
+  const data = await request.json().catch(() => null)
+  if (!Array.isArray(data)) return json({ error: 'Expected array' }, 400)
+
+  const section = new URL(request.url).searchParams.get('section') || 'docs'
+  // Delete all folders in this section, re-insert
+  await env.DB.prepare(`DELETE FROM doc_folders WHERE section = ?`).bind(section).run()
+
+  for (const f of data) {
+    if (!f.id || !f.name) continue
+    await env.DB.prepare(
+      `INSERT INTO doc_folders (id, section, name, parent_id, created_at) VALUES (?, ?, ?, ?, ?)`
+    ).bind(f.id, section, f.name, f.parentId || null, f.createdAt || new Date().toISOString()).run()
+  }
+  return json({ ok: true, count: data.length })
+})
+
+addRoute('PATCH', '/api/doc-folders/:id', async (request, env, params) => {
+  const authErr = await requireAuth(request, env)
+  if (authErr) return authErr
+  const patch = await request.json().catch(() => null)
+  if (!patch) return json({ error: 'Invalid body' }, 400)
+
+  if (patch.name) {
+    await env.DB.prepare(`UPDATE doc_folders SET name = ? WHERE id = ?`).bind(patch.name, params.id).run()
+  }
+  if (patch.parentId !== undefined) {
+    await env.DB.prepare(`UPDATE doc_folders SET parent_id = ? WHERE id = ?`).bind(patch.parentId || null, params.id).run()
+  }
+  return json({ ok: true })
+})
+
+addRoute('DELETE', '/api/doc-folders/:id', async (request, env, params) => {
+  const authErr = await requireAuth(request, env)
+  if (authErr) return authErr
+  await env.DB.prepare(`DELETE FROM doc_folders WHERE id = ?`).bind(params.id).run()
+  return json({ ok: true })
+})
+
+// ── Document-Folder associations ────────────────────────────────────────
+
+addRoute('POST', '/api/documents/:slug/folders', async (request, env, params) => {
+  const authErr = await requireAuth(request, env)
+  if (authErr) return authErr
+  const { folderId } = await request.json().catch(() => ({}))
+  if (!folderId) return json({ error: 'folderId required' }, 400)
+
+  await env.DB.prepare(
+    `INSERT OR IGNORE INTO document_folders (doc_slug, folder_id) VALUES (?, ?)`
+  ).bind(params.slug, folderId).run()
+
+  const { results } = await env.DB.prepare(
+    `SELECT folder_id FROM document_folders WHERE doc_slug = ?`
+  ).bind(params.slug).all<{ folder_id: string }>()
+  return json({ ok: true, folders: results.map(r => r.folder_id) })
+})
+
+addRoute('DELETE', '/api/documents/:slug/folders/:folderId', async (request, env, params) => {
+  const authErr = await requireAuth(request, env)
+  if (authErr) return authErr
+
+  await env.DB.prepare(
+    `DELETE FROM document_folders WHERE doc_slug = ? AND folder_id = ?`
+  ).bind(params.slug, params.folderId).run()
+
+  return json({ ok: true })
 })
 
 // ══════════════════════════════════════════════════════════════════════════════

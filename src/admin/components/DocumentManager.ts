@@ -406,6 +406,7 @@ function openEditor(container: HTMLElement, editSlug?: string): void {
       rawContent: { en: raw.en, zh: raw.zh },
       section: sectionVal as AdminDocument['section'],
       visibility: visibility as AdminDocument['visibility'],
+      folders: existing?.folders || [],
       seo: {
         enabled: seoEnabled,
         title: { en: seoTitleEn, zh: seoTitleZh },
