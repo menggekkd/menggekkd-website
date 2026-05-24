@@ -45,6 +45,12 @@ CREATE TABLE documents (
   meta TEXT NOT NULL DEFAULT '{}',
   content_en TEXT NOT NULL DEFAULT '',
   content_zh TEXT NOT NULL DEFAULT '',
+  visibility TEXT NOT NULL DEFAULT 'public',
+  seo_enabled INTEGER NOT NULL DEFAULT 1,
+  seo_title_en TEXT DEFAULT '',
+  seo_title_zh TEXT DEFAULT '',
+  seo_desc_en TEXT DEFAULT '',
+  seo_desc_zh TEXT DEFAULT '',
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );

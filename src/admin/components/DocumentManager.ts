@@ -119,8 +119,8 @@ function openEditor(container: HTMLElement, editSlug?: string): void {
   const ddZh = meta.dateDisplay ? (typeof meta.dateDisplay === 'string' ? meta.dateDisplay : meta.dateDisplay.zh) : ''
   const badges = (meta.badges || []).join(', ')
   const raw = existing?.rawContent || { en: '', zh: '' }
-  const seoImg = (meta as any).seoImage || ''
-  const seoType = (meta as any).seoType || 'article'
+  const visibility: string = existing?.visibility || 'public'
+  const seoData = existing?.seo || { enabled: true, title: { en: '', zh: '' }, description: { en: '', zh: '' } }
 
   let curLang: 'en' | 'zh' = 'en'
   let sideBySide = false
@@ -172,10 +172,39 @@ function openEditor(container: HTMLElement, editSlug?: string): void {
               <div class="admin-input-group"><label>Slug *</label><input class="admin-input" id="doc-slug" value="${existing?.slug || ''}" placeholder="my-document" ${existing ? 'readonly' : ''} />
                 <span style="font-size:0.68rem;color:var(--a-text-3)">URL: <b id="doc-slug-prev">docs.menggekkd.me/${existing?.slug || '...'}</b></span></div>
               <div class="admin-input-group"><label>Date</label><input type="date" class="admin-input" id="doc-date" value="${meta.date || now}" /></div>
+              <div class="admin-input-group"><label>Visibility</label><select class="admin-input" id="doc-visibility">
+                <option value="public" ${visibility === 'public' ? 'selected' : ''}>🌐 Public — everyone can see</option>
+                <option value="unlisted" ${visibility === 'unlisted' ? 'selected' : ''}>🔗 Unlisted — link only</option>
+                <option value="private" ${visibility === 'private' ? 'selected' : ''}>🔒 Private — login required</option>
+              </select></div>
               <div class="admin-input-group"><label>Badges (comma)</label><input class="admin-input" id="doc-badges" value="${esc(badges)}" placeholder="e.g. Internal, Draft" /></div>
-              <div class="admin-input-group"><label>SEO Type</label><select class="admin-input" id="doc-seo-type">${['article', 'website', 'profile'].map(t => `<option ${seoType === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
             </div>
-            <div class="admin-input-group" style="margin-top:4px"><label>SEO Image URL</label><input class="admin-input" id="doc-seo-img" value="${esc(seoImg)}" placeholder="https://..." /></div>
+
+            <!-- SEO Section -->
+            <div style="margin-top:12px;padding:12px;background:var(--a-glass);border-radius:var(--a-radius)">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                <span style="font-size:0.72rem;font-weight:700;color:var(--a-text-3);text-transform:uppercase;letter-spacing:0.06em">SEO Settings</span>
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.78rem;color:var(--a-text-2)">
+                  <input type="checkbox" id="doc-seo-enabled" ${seoData.enabled !== false ? 'checked' : ''} style="accent-color:var(--a-accent)" />
+                  Enable SEO indexing
+                </label>
+              </div>
+              <div id="doc-seo-fields" style="${seoData.enabled === false ? 'display:none' : ''}">
+                <div class="admin-modal-grid">
+                  <div class="admin-input-group"><label>SEO Title (EN)</label><input class="admin-input" id="doc-seo-title-en" value="${esc(seoData.title?.en || '')}" placeholder="Custom &lt;title&gt; for search engines" /></div>
+                  <div class="admin-input-group"><label>SEO Title (ZH)</label><input class="admin-input" id="doc-seo-title-zh" value="${esc(seoData.title?.zh || '')}" placeholder="搜索引擎标题" /></div>
+                </div>
+                <div class="admin-input-group"><label>SEO Description (EN)</label><textarea class="admin-input" id="doc-seo-desc-en" rows="1" placeholder="Meta description for search results">${esc(seoData.description?.en || '')}</textarea></div>
+                <div class="admin-input-group"><label>SEO Description (ZH)</label><textarea class="admin-input" id="doc-seo-desc-zh" rows="1" placeholder="搜索引擎摘要描述">${esc(seoData.description?.zh || '')}</textarea></div>
+                <!-- SEO Preview -->
+                <div id="doc-seo-preview" style="margin-top:8px;padding:10px;background:var(--a-bg);border-radius:6px;font-family:Arial,sans-serif">
+                  <div style="font-size:0.68rem;color:var(--a-text-3);margin-bottom:4px">🔍 SEO Preview</div>
+                  <div style="font-size:0.88rem;color:#1a0dab;font-weight:600;margin-bottom:2px" id="doc-seo-preview-title">${esc(seoData.title?.en || tEn || existing?.slug || 'Document Title')}</div>
+                  <div style="font-size:0.76rem;color:#006621" id="doc-seo-preview-url">docs.menggekkd.me/${existing?.slug || 'your-slug'}</div>
+                  <div style="font-size:0.74rem;color:#545454;line-height:1.4" id="doc-seo-preview-desc">${esc(seoData.description?.en || sEn || '')}</div>
+                </div>
+              </div>
+            </div>
 
             <!-- Markdown Editor + Preview -->
             <div class="admin-editor-wrap" id="doc-editor-wrap" style="min-height:350px;margin-top:12px">
@@ -285,6 +314,33 @@ function openEditor(container: HTMLElement, editSlug?: string): void {
   document.getElementById('doc-cancel')?.addEventListener('click', close)
   document.getElementById('doc-overlay')?.addEventListener('click', e => { if (e.target === e.currentTarget) close() })
 
+  // ── SEO toggle ─────────────────────────────────────────────────────────
+  const seoEnabledCb = document.getElementById('doc-seo-enabled') as HTMLInputElement
+  const seoFields = document.getElementById('doc-seo-fields')!
+  seoEnabledCb?.addEventListener('change', () => {
+    seoFields.style.display = seoEnabledCb.checked ? '' : 'none'
+  })
+
+  // ── SEO live preview ───────────────────────────────────────────────────
+  function updateSeoPreview(): void {
+    const tEn = (document.getElementById('doc-tEn') as HTMLInputElement)?.value
+    const sEn = (document.getElementById('doc-sEn') as HTMLTextAreaElement)?.value
+    const seoTen = (document.getElementById('doc-seo-title-en') as HTMLInputElement)?.value
+    const seoDen = (document.getElementById('doc-seo-desc-en') as HTMLTextAreaElement)?.value
+    const slugEl = document.getElementById('doc-slug') as HTMLInputElement
+    const slug = slugEl?.value || 'your-slug'
+
+    const titleEl = document.getElementById('doc-seo-preview-title')
+    const descEl = document.getElementById('doc-seo-preview-desc')
+    const urlEl = document.getElementById('doc-seo-preview-url')
+    if (titleEl) titleEl.textContent = seoTen || tEn || 'Document Title'
+    if (descEl) descEl.textContent = seoDen || sEn || ''
+    if (urlEl) urlEl.textContent = `docs.menggekkd.me/${slug}`
+  }
+  ;['doc-tEn', 'doc-sEn', 'doc-seo-title-en', 'doc-seo-desc-en', 'doc-slug'].forEach(id => {
+    document.getElementById(id)?.addEventListener('input', updateSeoPreview)
+  })
+
   // ── Save ───────────────────────────────────────────────────────────────
   document.getElementById('doc-save')?.addEventListener('click', async () => {
     try {
@@ -325,15 +381,23 @@ function openEditor(container: HTMLElement, editSlug?: string): void {
       items: meta.items || [],
     }
 
-    const seoImgEl = document.getElementById('doc-seo-img') as HTMLInputElement
-    const seoTypeEl = document.getElementById('doc-seo-type') as HTMLSelectElement
-    if (seoImgEl.value) (metaData as any).seoImage = seoImgEl.value
-    if (seoTypeEl.value) (metaData as any).seoType = seoTypeEl.value
+    const seoEnabled = (document.getElementById('doc-seo-enabled') as HTMLInputElement)?.checked !== false
+    const seoTitleEn = (document.getElementById('doc-seo-title-en') as HTMLInputElement)?.value || ''
+    const seoTitleZh = (document.getElementById('doc-seo-title-zh') as HTMLInputElement)?.value || ''
+    const seoDescEn = (document.getElementById('doc-seo-desc-en') as HTMLTextAreaElement)?.value || ''
+    const seoDescZh = (document.getElementById('doc-seo-desc-zh') as HTMLTextAreaElement)?.value || ''
+    const visibility = (document.getElementById('doc-visibility') as HTMLSelectElement)?.value || 'public'
 
     const doc: AdminDocument = {
       slug,
       meta: metaData,
       rawContent: { en: raw.en, zh: raw.zh },
+      visibility: visibility as AdminDocument['visibility'],
+      seo: {
+        enabled: seoEnabled,
+        title: { en: seoTitleEn, zh: seoTitleZh },
+        description: { en: seoDescEn, zh: seoDescZh },
+      },
       createdAt: existing?.createdAt || new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     }

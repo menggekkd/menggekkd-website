@@ -8,7 +8,7 @@ import '../style.css'
 import '../styles/document.css'
 
 import { initDocumentPage } from '../components/DocumentPage.ts'
-import { getAdminDocument, adminDocToIDocumentData, initDataBridge } from '../admin/data/bridge.ts'
+import { getAdminDocument, getAdminDocuments, adminDocToIDocumentData, initDataBridge } from '../admin/data/bridge.ts'
 import { getLang, setLang } from '../data/i18n.ts'
 
 const MAIN_SITE = 'https://menggekkd.me'
@@ -49,13 +49,49 @@ async function init(): Promise<void> {
   const slug = path.split('/').pop() || ''
 
   if (!slug) {
-    app.innerHTML = `<div class="docs-state"><i class="fa-solid fa-file-circle-question"></i><h2>No document specified</h2><p>Visit <code>docs.menggekkd.me/your-slug</code></p></div>`
+    // Docs homepage: show public documents list
+    const publicDocs = getAdminDocuments().filter(d => d.visibility === 'public')
+    if (publicDocs.length === 0) {
+      app.innerHTML = `<div class="docs-state"><i class="fa-solid fa-book-open"></i><h2>No public documents yet</h2><p>Documents set to "Public" visibility will appear here.</p></div>`
+    } else {
+      app.innerHTML = `
+        <div class="doc-page">
+          <div class="doc-shell">
+            <div class="doc-meta-section">
+              <h1 class="doc-title">Documents</h1>
+            </div>
+            <div class="doc-section-divider" aria-hidden="true"></div>
+            <div class="doc-content-row">
+              <main class="doc-main">
+                <div class="markdown-body">
+                  <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:8px">
+                    ${publicDocs.map(d => `
+                      <li>
+                        <a href="/${d.slug}" style="font-size:1.1rem;font-weight:600;color:var(--color-accent);text-decoration:none">
+                          ${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}
+                        </a>
+                        ${d.meta.summary ? `<p style="margin:4px 0 0;font-size:0.84rem;color:var(--color-text-secondary)">${escHtml(typeof d.meta.summary === 'string' ? d.meta.summary : (d.meta.summary?.en || ''))}</p>` : ''}
+                      </li>
+                    `).join('')}
+                  </ul>
+                </div>
+              </main>
+            </div>
+          </div>
+        </div>`
+    }
     return
   }
 
   const doc = getAdminDocument(slug)
   if (!doc) {
     app.innerHTML = `<div class="docs-state"><i class="fa-solid fa-file-circle-xmark"></i><h2>Not found</h2><p>"${slug}" does not exist.</p><a href="https://menggekkd.me" style="color:var(--color-accent)">← Back to menggekkd.me</a></div>`
+    return
+  }
+
+  // Check visibility
+  if (doc.visibility === 'private') {
+    app.innerHTML = `<div class="docs-state"><i class="fa-solid fa-lock"></i><h2>Access Denied</h2><p>This document is private and requires authentication to view.</p><a href="https://menggekkd.me" style="color:var(--color-accent)">← Back to menggekkd.me</a></div>`
     return
   }
 
@@ -80,6 +116,10 @@ async function init(): Promise<void> {
       renderWithLang(lang)
     }
   }) as EventListener)
+}
+
+function escHtml(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
 init()

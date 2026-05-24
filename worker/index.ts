@@ -236,6 +236,12 @@ interface DocRow {
   meta: string
   content_en: string
   content_zh: string
+  visibility: string
+  seo_enabled: number
+  seo_title_en: string
+  seo_title_zh: string
+  seo_desc_en: string
+  seo_desc_zh: string
   created_at: string
   updated_at: string
 }
@@ -247,29 +253,45 @@ function docRowToRecord(row: DocRow): Record<string, unknown> {
     slug: row.slug,
     meta,
     rawContent: { en: row.content_en, zh: row.content_zh },
+    visibility: row.visibility || 'public',
+    seo: {
+      enabled: row.seo_enabled !== 0,
+      title: { en: row.seo_title_en || '', zh: row.seo_title_zh || '' },
+      description: { en: row.seo_desc_en || '', zh: row.seo_desc_zh || '' },
+    },
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   }
 }
 
 const DOCS_CACHE_KEY = 'cache:documents'
+const DOCS_PUBLIC_CACHE_KEY = 'cache:documents:public'
 
-addRoute('GET', '/api/documents', async (_request, env, _params) => {
-  // 1. Try KV cache first
-  const cached = await env.DATA_KV.get(DOCS_CACHE_KEY)
+addRoute('GET', '/api/documents', async (request, env, _params) => {
+  const url = new URL(request.url)
+  const visibility = url.searchParams.get('visibility')
+
+  // 1. Try KV cache
+  const cacheKey = visibility === 'public' ? DOCS_PUBLIC_CACHE_KEY : DOCS_CACHE_KEY
+  const cached = await env.DATA_KV.get(cacheKey)
   if (cached) {
     try { return json(JSON.parse(cached)) } catch { /* fall through */ }
   }
 
   // 2. Read from D1
-  const { results } = await env.DB.prepare(
-    `SELECT * FROM documents ORDER BY updated_at DESC`
-  ).all<DocRow>()
+  let query = `SELECT * FROM documents`
+  const params: unknown[] = []
+  if (visibility) {
+    query += ` WHERE visibility = ?`
+    params.push(visibility)
+  }
+  query += ` ORDER BY updated_at DESC`
 
+  const { results } = await env.DB.prepare(query).bind(...params).all<DocRow>()
   const rows = results.map(docRowToRecord)
 
   // 3. Populate cache
-  await env.DATA_KV.put(DOCS_CACHE_KEY, JSON.stringify(rows), { expirationTtl: 300 })
+  await env.DATA_KV.put(cacheKey, JSON.stringify(rows), { expirationTtl: 300 })
 
   return json(rows)
 })
@@ -280,22 +302,30 @@ addRoute('PUT', '/api/documents', async (request, env, _params) => {
   const data = await request.json().catch(() => null)
   if (!Array.isArray(data)) return json({ error: 'Expected array' }, 400)
 
-  // 1. Upsert each document in D1
   for (const doc of data) {
+    const d = doc as Record<string, unknown>
+    const seo = d.seo as Record<string, unknown> | undefined
+    const rc = d.rawContent as Record<string, string> | undefined
     await env.DB.prepare(
-      `INSERT OR REPLACE INTO documents (slug, meta, content_en, content_zh, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?)`
+      `INSERT OR REPLACE INTO documents
+       (slug, meta, content_en, content_zh, visibility, seo_enabled, seo_title_en, seo_title_zh, seo_desc_en, seo_desc_zh, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).bind(
-      doc.slug || '',
-      JSON.stringify(doc.meta || {}),
-      (doc.rawContent?.en || ''),
-      (doc.rawContent?.zh || ''),
-      doc.createdAt || new Date().toISOString(),
-      doc.updatedAt || new Date().toISOString(),
+      d.slug || '',
+      JSON.stringify(d.meta || {}),
+      rc?.en || '',
+      rc?.zh || '',
+      d.visibility || 'public',
+      seo?.enabled !== false ? 1 : 0,
+      (seo?.title as Record<string, string>)?.en || '',
+      (seo?.title as Record<string, string>)?.zh || '',
+      (seo?.description as Record<string, string>)?.en || '',
+      (seo?.description as Record<string, string>)?.zh || '',
+      d.createdAt || new Date().toISOString(),
+      d.updatedAt || new Date().toISOString(),
     ).run()
   }
 
-  // Delete documents not in the incoming list (full sync)
   const slugs = data.map((d: Record<string, unknown>) => d.slug).filter(Boolean)
   if (slugs.length > 0) {
     const placeholders = slugs.map(() => '?').join(',')
@@ -303,12 +333,12 @@ addRoute('PUT', '/api/documents', async (request, env, _params) => {
       `DELETE FROM documents WHERE slug NOT IN (${placeholders})`
     ).bind(...slugs).run()
   } else {
-    // Empty list = delete everything
     await env.DB.prepare(`DELETE FROM documents`).run()
   }
 
-  // 2. Invalidate KV cache
+  // Invalidate all doc caches
   await env.DATA_KV.delete(DOCS_CACHE_KEY)
+  await env.DATA_KV.delete(DOCS_PUBLIC_CACHE_KEY)
 
   return json({ ok: true, count: data.length })
 })

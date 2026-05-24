@@ -230,6 +230,12 @@ export interface AdminDocument {
   slug: string
   meta: IDocumentMeta
   rawContent: { en: string; zh: string }
+  visibility: 'public' | 'unlisted' | 'private'
+  seo: {
+    enabled: boolean
+    title: { en: string; zh: string }
+    description: { en: string; zh: string }
+  }
   createdAt: string
   updatedAt: string
 }
