@@ -8,8 +8,8 @@ type Strings = Record<string, string>
 
 const en: Strings = {
   // ── Navigation ───────────────────────────────────────────────────
-  'nav.back': 'Back to Knowledge Base',
-  'nav.home': 'Knowledge Base',
+  'nav.back': 'Back to MengGe\'s Docs',
+  'nav.home': 'MengGe\'s Docs',
 
   // ── Sections ──────────────────────────────────────────────────────
   'section.docs': 'Docs',
@@ -25,8 +25,8 @@ const en: Strings = {
   'desc.projects': 'Portfolio & project showcases',
 
   // ── Homepage ──────────────────────────────────────────────────────
-  'home.title': 'Knowledge Base',
-  'home.subtitle': 'Personal knowledge platform — docs, blog, wiki, lab, projects. A growing network of ideas.',
+  'home.title': 'MengGe\'s Docs',
+  'home.subtitle': 'MengGe\'s personal documentation platform — docs, blog, wiki, lab, projects.',
   'home.search': 'Search across all sections...',
   'home.sections': 'Sections',
   'home.recent': 'Recent Updates',
@@ -94,8 +94,8 @@ const en: Strings = {
 }
 
 const zh: Strings = {
-  'nav.back': '返回知识库',
-  'nav.home': '知识库',
+  'nav.back': '返回萌哥的文档库',
+  'nav.home': '萌哥的文档库',
 
   'section.docs': '文档',
   'section.blog': '博客',
@@ -109,14 +109,14 @@ const zh: Strings = {
   'desc.lab': '实验与游乐场',
   'desc.projects': '作品集与项目展示',
 
-  'home.title': '知识库',
-  'home.subtitle': '个人知识平台 — 文档、博客、百科、实验室、项目。一个不断生长的思想网络。',
+  'home.title': '萌哥的文档库',
+  'home.subtitle': '萌哥的个人文档平台 — 文档、博客、百科、实验室、项目等内容的集合点。',
   'home.search': '搜索所有内容...',
   'home.sections': '分类',
   'home.recent': '最近更新',
   'home.emptyTitle': '一个新的知识空间等待着你',
   'home.emptyDesc': '以<strong>公开</strong>可见性发布的文档将显示在此处。<br>在<a href="https://admin.menggekkd.me" style="color:var(--color-accent)">管理面板</a>中创建内容。',
-  'home.footer': '由 <a href="https://menggekkd.me">menggekkd.me</a> 提供支持 · 文档引擎',
+  'home.footer': '由 <a href="https://menggekkd.me">menggekkd.me</a> 提供内核 · 文档引擎',
   'home.docsAcross': '共',
   'home.docsAcrossSuffix': '个分类',
 
