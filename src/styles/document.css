@@ -497,7 +497,6 @@
 .dp-hero-banner {
   width: 100%;
   padding: 64px var(--space-5) 48px;
-  background: linear-gradient(180deg, rgba(38,105,128,0.08) 0%, transparent 100%);
   border-bottom: 1px solid var(--color-divider);
 }
 .dp-hero-banner-inner {
@@ -658,6 +657,21 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
+}
+.dp-doc-folder-heading {
+  grid-column: 1 / -1;
+  display: flex; align-items: baseline; justify-content: space-between;
+  flex-wrap: wrap; gap: 10px;
+  padding-top: 20px;
+  margin-top: 8px;
+  border-top: 1px solid var(--color-divider);
+}
+.dp-doc-folder-heading:first-child {
+  border-top: none; margin-top: 0; padding-top: 0;
+}
+.dp-doc-folder-heading h2 {
+  font-size: 1.15rem; font-weight: 700; color: var(--color-text-primary);
+  letter-spacing: -0.01em; margin: 0; display: flex; align-items: center; gap: 6px;
 }
 .dp-doc-card {
   display: flex; flex-direction: column; gap: 10px;

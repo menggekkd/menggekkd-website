@@ -82,33 +82,67 @@ function emptyState(section: string): string {
     </div>`
 }
 
-// ── Docs Layout: folder tree + 3-column doc cards ──────────────────────
+// ── Docs Layout: unified 3-column grid with folder dividers ───────────
 
 function renderDocsLayout(docs: ReturnType<typeof getAdminDocuments>, folders: DocFolder[], section: string): string {
   if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, sectionDesc(section) + ' · 0 documents')}${emptyState(section)}${sectionFooter(section)}</div>`
 
+  // Build folder lookup
+  const folderMap = new Map<string, DocFolder>()
+  for (const f of folders) folderMap.set(f.id, f)
+
+  // Group docs by their root folder
+  const rootFolders = folders.filter(f => !f.parentId)
   const uncategorized: typeof docs = []
-  const groups: { folder: DocFolder; docs: typeof docs }[] = []
-  for (const f of folders.filter(f => !f.parentId)) groups.push({ folder: f, docs: [] })
+  const byFolder = new Map<string, typeof docs>()
+  for (const f of rootFolders) byFolder.set(f.id, [])
+
   for (const d of docs) {
-    if (!d.folders || d.folders.length === 0) { uncategorized.push(d) }
-    else { for (const fid of d.folders) { const g = groups.find(x => x.folder.id === fid); if (g) g.docs.push(d) } }
+    if (!d.folders || d.folders.length === 0) { uncategorized.push(d); continue }
+    let assigned = false
+    for (const fid of d.folders) {
+      // Check if fid is a root folder or find its root
+      const f = folderMap.get(fid)
+      if (!f) continue
+      const rootId = f.parentId || f.id
+      const root = rootFolders.find(rf => rf.id === rootId)
+      if (root) {
+        byFolder.get(root.id)!.push(d)
+        assigned = true
+        break
+      }
+    }
+    if (!assigned) uncategorized.push(d)
   }
-  const activeGroups = groups.filter(g => g.docs.length > 0)
+
+  // Render: each folder gets a heading row that spans full width, then its docs in the grid
+  function folderSection(folder: DocFolder, folderDocs: typeof docs): string {
+    if (folderDocs.length === 0) return ''
+    return `
+      <div class="dp-doc-folder-heading">
+        <h2><i class="fa-solid fa-folder-open" style="color:var(--color-accent)"></i> ${escHtml(folder.name)}</h2>
+        <span class="dp-section-count">${folderDocs.length}</span>
+      </div>
+      ${folderDocs.map(d => renderDocCard(d, section)).join('')}`
+  }
 
   return `<div class="doc-portal">
-    ${sectionHeader(section, sectionDesc(section) + ` · ${docs.length} document${docs.length !== 1 ? 's' : ''}${folders.length > 0 ? ` · ${activeGroups.length} categor${activeGroups.length !== 1 ? 'ies' : 'y'}` : ''}`)}
+    ${sectionHeader(section, sectionDesc(section) + ` · ${docs.length} document${docs.length !== 1 ? 's' : ''}${rootFolders.length > 0 ? ` · ${rootFolders.length} categor${rootFolders.length !== 1 ? 'ies' : 'y'}` : ''}`)}
     <div class="dp-content-shell">
-      ${activeGroups.map(g => `
       <section class="dp-section">
-        <div class="dp-section-header"><h2><i class="fa-solid fa-folder-open" style="color:var(--color-accent);margin-right:6px"></i> ${escHtml(g.folder.name)}</h2><span class="dp-section-count">${g.docs.length}</span></div>
-        <div class="dp-doc-list">${g.docs.map(d => renderDocCard(d, section)).join('')}</div>
-      </section>`).join('')}
-      ${uncategorized.length > 0 ? `
-      <section class="dp-section">
-        <div class="dp-section-header"><h2>Uncategorized</h2><span class="dp-section-count">${uncategorized.length}</span></div>
-        <div class="dp-doc-list">${uncategorized.map(d => renderDocCard(d, section)).join('')}</div>
-      </section>` : ''}
+        <div class="dp-doc-list">
+          ${[...byFolder.entries()].map(([fid, folderDocs]) => {
+            const f = folderMap.get(fid)!
+            return folderSection(f, folderDocs)
+          }).join('')}
+          ${uncategorized.length > 0 ? `
+          <div class="dp-doc-folder-heading">
+            <h2>Uncategorized</h2>
+            <span class="dp-section-count">${uncategorized.length}</span>
+          </div>
+          ${uncategorized.map(d => renderDocCard(d, section)).join('')}` : ''}
+        </div>
+      </section>
       ${sectionFooter(section)}
     </div>
   </div>`
