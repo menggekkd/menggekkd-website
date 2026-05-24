@@ -11,6 +11,7 @@ import {
 } from '../data/bridge.ts'
 import type { IDocumentMeta } from '../../data/document.ts'
 import { showToast } from './Toast.ts'
+import { markdownToHtml } from '../../utils/markdown.ts'
 
 function getContainer(): HTMLElement { return document.getElementById('doc-editor-container')!.parentElement! }
 
@@ -26,15 +27,6 @@ let currentSection: Section = 'docs'
 let currentFolderId = ''
 let folderSearchQuery = ''
 let docSearchQuery = ''
-
-function renderMD(md: string): string {
-  return md.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/^### (.+)$/gm, '<h3>$1</h3>').replace(/^## (.+)$/gm, '<h2>$1</h2>').replace(/^# (.+)$/gm, '<h1>$1</h1>')
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>')
-    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1">')
-    .replace(/^&gt; (.+)$/gm, '<blockquote>$1</blockquote>').replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>')
-}
 
 // ══════════════════════════════════════════════════════════════════════════════
 // Entry
@@ -660,10 +652,10 @@ async function handleFolderAction(action: string, fid: string, folders: DocFolde
   const edZh = document.getElementById('doc-md-zh') as HTMLTextAreaElement
   const prevEn = document.getElementById('doc-prev-en')!
   const prevZh = document.getElementById('doc-prev-zh')!
-  edEn.value = raw.en; prevEn.innerHTML = '<p>' + renderMD(raw.en) + '</p>'
-  edZh.value = raw.zh; prevZh.innerHTML = '<p>' + renderMD(raw.zh) + '</p>'
-  edEn.addEventListener('input', () => { raw.en = edEn.value; prevEn.innerHTML = '<p>' + renderMD(edEn.value) + '</p>' })
-  edZh.addEventListener('input', () => { raw.zh = edZh.value; prevZh.innerHTML = '<p>' + renderMD(edZh.value) + '</p>' })
+  edEn.value = raw.en; prevEn.innerHTML = markdownToHtml(raw.en)
+  edZh.value = raw.zh; prevZh.innerHTML = markdownToHtml(raw.zh)
+  edEn.addEventListener('input', () => { raw.en = edEn.value; prevEn.innerHTML = markdownToHtml(edEn.value) })
+  edZh.addEventListener('input', () => { raw.zh = edZh.value; prevZh.innerHTML = markdownToHtml(edZh.value) })
 
   // Language tabs
   const langTabs = ec.querySelectorAll('.doc-lang-tab')

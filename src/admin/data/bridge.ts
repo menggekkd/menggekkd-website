@@ -315,12 +315,14 @@ export async function deleteDocFolder(id: string): Promise<boolean> {
 }
 
 /** Convert AdminDocument to IDocumentData for the document page renderer */
+import { markdownToHtml } from '../../utils/markdown.ts'
+
 export function adminDocToIDocumentData(doc: AdminDocument, _lang: 'en' | 'zh'): IDocumentData {
   return {
     meta: doc.meta,
     content: {
-      en: simpleMarkdownToHtml(doc.rawContent.en),
-      zh: simpleMarkdownToHtml(doc.rawContent.zh),
+      en: markdownToHtml(doc.rawContent.en),
+      zh: markdownToHtml(doc.rawContent.zh),
     },
     rawContent: doc.rawContent,
     seo: {
@@ -328,22 +330,6 @@ export function adminDocToIDocumentData(doc: AdminDocument, _lang: 'en' | 'zh'):
       type: 'article',
     },
   }
-}
-
-/** Very basic Markdown → HTML converter */
-function simpleMarkdownToHtml(md: string): string {
-  return md
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
-    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
-    .replace(/^# (.+)$/gm, '<h1>$1</h1>')
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
-    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1">')
-    .replace(/\n\n/g, '</p><p>')
-    .replace(/\n/g, '<br>')
 }
 
 // ══════════════════════════════════════════════════════════════════════════════

@@ -37,8 +37,8 @@ const en: Strings = {
   'home.docsAcrossSuffix': 'sections',  // "across 5 sections"
 
   // ── Section listing ───────────────────────────────────────────────
-  'list.emptyTitle': 'Nothing here yet',
-  'list.emptyDesc': 'Documents in <strong>{section}</strong> with <strong>Public</strong> visibility will appear here.<br>Create content in the <a href="https://admin.menggekkd.me" style="color:var(--color-accent)">Admin Panel</a>.',
+  'list.emptyTitle': 'Nothing~ (´･ω･`)',
+  'list.emptyDesc': 'Documents in <strong>{section}</strong> with <strong>Public</strong> visibility will appear here.<br>but there is nothing here. sorry~',
   'list.search': 'Search in {section}...',
 
   // ── Folders sidebar ───────────────────────────────────────────────
@@ -120,8 +120,8 @@ const zh: Strings = {
   'home.docsAcross': '共',
   'home.docsAcrossSuffix': '个分类',
 
-  'list.emptyTitle': '这里还没有内容',
-  'list.emptyDesc': '<strong>{section}</strong> 中以<strong>公开</strong>可见性发布的文档将显示在此处。<br>在<a href="https://admin.menggekkd.me" style="color:var(--color-accent)">管理面板</a>中创建内容。',
+  'list.emptyTitle': '啥都木有～ (´･ω･`)',
+  'list.emptyDesc': '<strong>{section}</strong> 中以<strong>公开</strong>可见性发布的文档将显示在此处。<br>但这里啥都木有，抱歉咯～',
   'list.search': '在 {section} 中搜索...',
 
   'folder.title': '文件夹',
