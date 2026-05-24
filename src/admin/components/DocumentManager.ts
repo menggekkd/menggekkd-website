@@ -60,7 +60,10 @@ export async function renderDocumentManager(container: HTMLElement): Promise<voi
         </div>
         <div class="admin-im-sidebar-header">
           <h4><i class="fa-solid fa-folder-tree"></i> Folders</h4>
-          <button class="admin-btn-icon" id="dm-folder-add" title="New Folder"><i class="fa-solid fa-plus"></i></button>
+          <div style="display:flex;gap:4px">
+            <button class="admin-btn-icon" id="dm-folder-add" title="New Folder"><i class="fa-solid fa-plus"></i></button>
+            <button class="admin-btn-icon" id="dm-folder-clear" title="Clear All Folders" style="color:var(--a-danger)"><i class="fa-solid fa-trash-can"></i></button>
+          </div>
         </div>
         <div class="admin-im-sidebar-search">
           <i class="fa-solid fa-magnifying-glass"></i>
@@ -306,6 +309,14 @@ function bindEvents(_container: HTMLElement, folders: DocFolder[]): void {
     await renderDocumentManager(getContainer())
   })
 
+  // Clear all folders
+  document.getElementById('dm-folder-clear')?.addEventListener('click', async () => {
+    if (!confirm(`Delete ALL folders in ${sectionLabel(currentSection)}? This cannot be undone.`)) return
+    await saveDocFolders(currentSection, [])
+    showToast('All folders cleared', 'success')
+    await renderDocumentManager(getContainer())
+  })
+
   // New document
   document.getElementById('dm-new-btn')?.addEventListener('click', () => openEditor(undefined, folders))
   document.getElementById('dm-empty-btn')?.addEventListener('click', () => openEditor(undefined, folders))
@@ -402,61 +413,78 @@ function updateBatchBar(): void {
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
-// Folder context menu
+// Folder context menu (event delegation on parent — survives tree re-renders)
 // ══════════════════════════════════════════════════════════════════════════════
 
+let _ctxMenuCleanup: (() => void) | null = null
+
 function setupFolderContextMenu(folders: DocFolder[]): void {
-  document.querySelectorAll('#dm-folder-tree .admin-im-folder-item').forEach(item => {
-    item.addEventListener('contextmenu', async (e) => {
-      e.preventDefault()
-      const evt = e as MouseEvent
-      const fid = (item as HTMLElement).dataset.folderId
-      if (!fid) return
+  // Remove previous listener to avoid duplicates
+  if (_ctxMenuCleanup) { _ctxMenuCleanup(); _ctxMenuCleanup = null }
 
-      const menu = document.createElement('div')
-      menu.className = 'admin-context-menu'
-      menu.style.cssText = `position:fixed;left:${evt.clientX}px;top:${evt.clientY}px;z-index:9999`
-      menu.innerHTML = `
-        <div class="admin-context-item" data-action="rename"><i class="fa-solid fa-pen"></i> Rename</div>
-        <div class="admin-context-item" data-action="subfolder"><i class="fa-solid fa-folder-plus"></i> New Sub-folder</div>
-        <div class="admin-context-item admin-context-item--danger" data-action="delete"><i class="fa-solid fa-trash"></i> Delete</div>
-      `
+  const tree = document.getElementById('dm-folder-tree')
+  if (!tree) return
 
-      document.body.appendChild(menu)
+  const handler = async (e: Event) => {
+    const evt = e as MouseEvent
+    const item = (evt.target as HTMLElement).closest('.admin-im-folder-item') as HTMLElement | null
+    if (!item) return
+    const fid = item.dataset.folderId
+    if (!fid) return  // "All Documents" has no folderId
 
-      const close = () => { menu.remove(); document.removeEventListener('click', close) }
-      setTimeout(() => document.addEventListener('click', close), 0)
+    e.preventDefault()
+    e.stopPropagation()
 
-      menu.addEventListener('click', async (ev) => {
-        const action = (ev.target as HTMLElement).closest('.admin-context-item')?.getAttribute('data-action')
-        close()
-        if (action === 'rename') {
-          const f = folders.find(x => x.id === fid)
-          const newName = prompt('New name:', f?.name)
-          if (newName && newName !== f?.name) {
-            await renameDocFolder(fid, newName)
-            showToast('Renamed', 'success')
-            await renderDocumentManager(document.getElementById('doc-editor-container')!.parentElement!)
-          }
-        } else if (action === 'subfolder') {
-          const name = prompt('Sub-folder name:')
-          if (name) {
-            const id = crypto.randomUUID()
-            const newFolders = [...folders, { id, section: currentSection, name, parentId: fid, createdAt: new Date().toISOString() }]
-            await saveDocFolders(currentSection, newFolders)
-            showToast(`Folder "${name}" created`, 'success')
-            await renderDocumentManager(document.getElementById('doc-editor-container')!.parentElement!)
-          }
-        } else if (action === 'delete') {
-          if (confirm('Delete this folder?')) {
-            await deleteDocFolder(fid)
-            showToast('Folder deleted', 'success')
-            await renderDocumentManager(document.getElementById('doc-editor-container')!.parentElement!)
-          }
-        }
-      })
+    const menu = document.createElement('div')
+    menu.className = 'admin-context-menu'
+    menu.style.cssText = `position:fixed;left:${evt.clientX}px;top:${evt.clientY}px;z-index:9999`
+    menu.innerHTML = `
+      <div class="admin-context-item" data-action="rename"><i class="fa-solid fa-pen"></i> Rename</div>
+      <div class="admin-context-item" data-action="subfolder"><i class="fa-solid fa-folder-plus"></i> New Sub-folder</div>
+      <div class="admin-context-item admin-context-item--danger" data-action="delete"><i class="fa-solid fa-trash"></i> Delete</div>
+    `
+    document.body.appendChild(menu)
+
+    const close = () => { menu.remove(); document.removeEventListener('click', close, true) }
+    setTimeout(() => document.addEventListener('click', close, true), 0)
+
+    menu.addEventListener('click', (ev) => {
+      const action = (ev.target as HTMLElement).closest('.admin-context-item')?.getAttribute('data-action')
+      close()
+      if (!action) return
+      handleFolderAction(action, fid, folders)
     })
-  })
+  }
+
+  tree.addEventListener('contextmenu', handler)
+  _ctxMenuCleanup = () => tree.removeEventListener('contextmenu', handler)
+}
+
+async function handleFolderAction(action: string, fid: string, folders: DocFolder[]): Promise<void> {
+  if (action === 'rename') {
+    const f = folders.find(x => x.id === fid)
+    const newName = prompt('New name:', f?.name)
+    if (newName && newName !== f?.name) {
+      await renameDocFolder(fid, newName)
+      showToast('Renamed', 'success')
+      await renderDocumentManager(getContainer())
+    }
+  } else if (action === 'subfolder') {
+    const name = prompt('Sub-folder name:')
+    if (name) {
+      const id = crypto.randomUUID()
+      const newFolders = [...folders, { id, section: currentSection, name, parentId: fid, createdAt: new Date().toISOString() }]
+      await saveDocFolders(currentSection, newFolders)
+      showToast(`Folder "${name}" created`, 'success')
+      await renderDocumentManager(getContainer())
+    }
+  } else if (action === 'delete') {
+    if (confirm('Delete this folder and its sub-folders?')) {
+      await deleteDocFolder(fid)
+      showToast('Folder deleted', 'success')
+      await renderDocumentManager(getContainer())
+    }
+  }
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
