@@ -9,6 +9,16 @@ import { setupCodeBlockCopy } from '../utils/codeCopy.ts'
 export interface DocumentPageOptions {
   canonicalPath?: string
   metaRenderer?: (meta: IDocumentMeta, data: IDocumentData) => HTMLElement
+  /** Section slug for back-navigation (docs/blog/wiki/lab/projects) */
+  section?: string
+}
+
+const SECTION_ICONS: Record<string, string> = {
+  docs: 'fa-solid fa-file-lines', blog: 'fa-solid fa-pen-to-square',
+  wiki: 'fa-solid fa-book', lab: 'fa-solid fa-flask', projects: 'fa-solid fa-cubes',
+}
+const SECTION_LABELS: Record<string, string> = {
+  docs: 'Docs', blog: 'Blog', wiki: 'Wiki', lab: 'Lab', projects: 'Projects',
 }
 
 function localText(value?: LocalizedString): string {
@@ -114,6 +124,21 @@ export function initDocumentPage(data: IDocumentData, options: DocumentPageOptio
 
   const shell = document.createElement('div')
   shell.className = 'doc-shell'
+
+  // ── Back navigation ──────────────────────────────────────────────────
+  const section = options.section
+  if (section) {
+    const nav = document.createElement('nav')
+    nav.className = 'doc-back-nav'
+    const icon = SECTION_ICONS[section] || 'fa-solid fa-file-lines'
+    const label = SECTION_LABELS[section] || section
+    nav.innerHTML = `
+      <a href="/" class="doc-back-link"><i class="fa-solid fa-house"></i> Knowledge Base</a>
+      <span class="doc-back-sep">/</span>
+      <a href="/${section}" class="doc-back-link"><i class="${icon}"></i> ${label}</a>
+    `
+    shell.appendChild(nav)
+  }
 
   const metaSection = options.metaRenderer
     ? options.metaRenderer(data.meta, data)

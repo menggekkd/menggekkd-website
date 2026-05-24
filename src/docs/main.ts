@@ -795,7 +795,7 @@ async function init(): Promise<void> {
   function renderWithLang(lang: 'en' | 'zh'): void {
     const data = adminDocToIDocumentData(doc!, lang)
     if (data.seo) data.seo.canonicalPath = `https://docs.menggekkd.me/${slug}`
-    initDocumentPage(data)
+    initDocumentPage(data, { section: section || doc?.section || '' })
     setTimeout(fixNavLinks, 0)
   }
 
