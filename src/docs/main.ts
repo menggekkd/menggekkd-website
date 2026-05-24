@@ -8,6 +8,8 @@ import '../style.css'
 import '../styles/document.css'
 
 import { initDocumentPage } from '../components/DocumentPage.ts'
+import { mountHeader } from '../components/Header.ts'
+import { mountFooter } from '../components/Footer.ts'
 import { getAdminDocument, getAdminDocuments, adminDocToIDocumentData, initDataBridge } from '../admin/data/bridge.ts'
 import { getLang, setLang } from '../data/i18n.ts'
 
@@ -19,9 +21,30 @@ function sectionIcon(s: string): string {
   const icons: Record<string, string> = { docs: 'fa-solid fa-file-lines', blog: 'fa-solid fa-pen-to-square', wiki: 'fa-solid fa-book', lab: 'fa-solid fa-flask', projects: 'fa-solid fa-cubes' }
   return `<i class="${icons[s] || 'fa-solid fa-file-lines'}"></i>`
 }
+function sectionIconFA(s: string): string {
+  const icons: Record<string, string> = { docs: 'fa-solid fa-file-lines', blog: 'fa-solid fa-pen-to-square', wiki: 'fa-solid fa-book', lab: 'fa-solid fa-flask', projects: 'fa-solid fa-cubes' }
+  return icons[s] || 'fa-solid fa-file-lines'
+}
 function sectionLabel(s: string): string {
   const labels: Record<string, string> = { docs: 'Docs', blog: 'Blog', wiki: 'Wiki', lab: 'Lab', projects: 'Projects' }
   return labels[s] || s
+}
+function sectionDesc(s: string): string {
+  const descs: Record<string, string> = {
+    docs: 'Technical documentation & guides',
+    blog: 'Articles, devlog & thoughts',
+    wiki: 'Lore, worldbuilding & references',
+    lab: 'Experiments & playground',
+    projects: 'Portfolio & project showcases',
+  }
+  return descs[s] || ''
+}
+function showToast(msg: string, _type: string): void {
+  const el = document.createElement('div')
+  el.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--a-accent);color:#fff;padding:10px 20px;border-radius:8px;font-size:0.84rem;z-index:9999;animation:a-slide-up .3s ease'
+  el.textContent = msg
+  document.body.appendChild(el)
+  setTimeout(() => { el.remove() }, 3000)
 }
 
 function fixNavLinks(): void {
@@ -59,36 +82,125 @@ async function init(): Promise<void> {
 
   // ── Homepage ──────────────────────────────────────────────────────────
   if (!slug && !section) {
+    mountHeader()
+    mountFooter()
+    setTimeout(fixNavLinks, 0)
+
     const publicDocs = getAdminDocuments().filter(d => d.visibility === 'public')
     const sections = (KNOWN_SECTIONS as readonly string[]).map(s => ({
       id: s,
       count: publicDocs.filter(d => d.section === s).length,
-    })).filter(s => s.count > 0)
-    const recentDocs = publicDocs.slice(0, 5)
+      docs: publicDocs.filter(d => d.section === s).slice(0, 3),
+    }))
 
-    app.innerHTML = `<div class="doc-page"><div class="doc-shell">
-      <div class="doc-meta-section">
-        <h1 class="doc-title">Knowledge Base</h1>
-        <p class="doc-summary">Personal knowledge platform — documentation, blog, wiki, experiments.</p>
-      </div>
-      <div class="doc-section-divider" aria-hidden="true"></div>
-      <div class="doc-content-row"><main class="doc-main"><div class="markdown-body">
-        ${sections.length > 0 ? `<h2>Sections</h2>
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:24px">
-            ${sections.map(s => `<a href="/${s.id}" style="display:block;padding:16px;background:var(--glass-bg);border-radius:var(--radius-md);text-decoration:none;color:var(--color-text-primary)">
-              <div style="font-size:1.5rem;margin-bottom:4px">${sectionIcon(s.id)}</div>
-              <div style="font-weight:600;font-size:0.95rem">${sectionLabel(s.id)}</div>
-              <div style="font-size:0.78rem;color:var(--color-text-disabled)">${s.count} doc${s.count !== 1 ? 's' : ''}</div>
-            </a>`).join('')}
-          </div>` : ''}
-        ${recentDocs.length > 0 ? `<h2>Recent</h2>
-          <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:6px">
-            ${recentDocs.map(d => `<li><a href="/${d.section !== 'docs' ? d.section + '/' : ''}${d.slug}" style="color:var(--color-accent);text-decoration:none;font-weight:500">
-              ${sectionIcon(d.section)} ${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}
-            </a></li>`).join('')}
-          </ul>` : (sections.length === 0 ? `<p style="color:var(--color-text-disabled)">No public content yet. Create documents in the <a href="https://admin.menggekkd.me" style="color:var(--color-accent)">Admin Panel</a>.</p>` : '')}
-      </div></main></div>
-    </div></div>`
+    const totalDocs = publicDocs.length
+    const recentDocs = publicDocs.slice(0, 6)
+
+    app.innerHTML = `
+      <div class="doc-portal">
+        <!-- Hero -->
+        <section class="dp-hero">
+          <div class="dp-hero-inner">
+            <h1 class="dp-hero-title">Knowledge Base</h1>
+            <p class="dp-hero-sub">Personal knowledge platform — docs, blog, wiki, lab, projects. A growing network of ideas.</p>
+            <div class="dp-hero-search" id="dp-search-wrap">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input class="dp-search-input" id="dp-search" type="text" placeholder="Search across all sections..." />
+              <span class="dp-search-hint">Press <kbd>Enter</kbd> to search</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section portals -->
+        <section class="dp-section">
+          <div class="dp-section-header">
+            <h2>Sections</h2>
+            <span class="dp-section-count">${totalDocs} document${totalDocs !== 1 ? 's' : ''} across ${sections.filter(s => s.count > 0).length} sections</span>
+          </div>
+          <div class="dp-portal-grid">
+            ${sections.map(s => `
+              <a href="/${s.id}" class="dp-portal-card${s.count === 0 ? ' dp-portal-card--empty' : ''}">
+                <div class="dp-portal-card-icon"><i class="${sectionIconFA(s.id)}"></i></div>
+                <div class="dp-portal-card-body">
+                  <div class="dp-portal-card-title">${sectionLabel(s.id)}</div>
+                  <div class="dp-portal-card-desc">${sectionDesc(s.id)}</div>
+                  <div class="dp-portal-card-meta">
+                    <span>${s.count} doc${s.count !== 1 ? 's' : ''}</span>
+                    <span class="dp-portal-card-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                  </div>
+                </div>
+              </a>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- Recent updates -->
+        ${recentDocs.length > 0 ? `
+        <section class="dp-section">
+          <div class="dp-section-header">
+            <h2>Recent Updates</h2>
+          </div>
+          <div class="dp-recent-grid">
+            ${recentDocs.map(d => `
+              <a href="/${d.section !== 'docs' ? d.section + '/' : ''}${d.slug}" class="dp-recent-card">
+                <span class="dp-recent-section"><i class="${sectionIconFA(d.section)}"></i> ${sectionLabel(d.section)}</span>
+                <span class="dp-recent-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</span>
+                <span class="dp-recent-date">${d.meta.date || new Date(d.updatedAt).toLocaleDateString()}</span>
+              </a>
+            `).join('')}
+          </div>
+        </section>
+        ` : ''}
+
+        ${totalDocs === 0 ? `
+        <section class="dp-section">
+          <div class="dp-empty">
+            <i class="fa-solid fa-seedling"></i>
+            <h3>A new knowledge space awaits</h3>
+            <p>Documents published with <strong>Public</strong> visibility will appear here.<br>Create content in the <a href="https://admin.menggekkd.me" style="color:var(--color-accent)">Admin Panel</a>.</p>
+          </div>
+        </section>
+        ` : ''}
+
+        <!-- Footer note -->
+        <footer class="dp-footer-note">
+          <p>Powered by <a href="https://menggekkd.me">menggekkd.me</a> · Document Engine</p>
+        </footer>
+      </div>`
+
+    // Search handler
+    document.getElementById('dp-search')?.addEventListener('keydown', (e) => {
+      if ((e as KeyboardEvent).key === 'Enter') {
+        const q = (e.target as HTMLInputElement).value.trim()
+        if (q) {
+          // Simple search: find matching documents
+          const results = publicDocs.filter(d => {
+            const title = typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || '')
+            return title.toLowerCase().includes(q.toLowerCase()) || d.slug.toLowerCase().includes(q.toLowerCase())
+          })
+          if (results.length === 1) {
+            const d = results[0]
+            window.location.href = `/${d.section !== 'docs' ? d.section + '/' : ''}${d.slug}`
+          } else if (results.length > 1) {
+            // Show inline results
+            app.innerHTML = `<div class="doc-page"><div class="doc-shell">
+              <div class="doc-meta-section"><h1 class="doc-title">Search: ${escHtml(q)}</h1><p class="doc-summary">${results.length} result${results.length !== 1 ? 's' : ''}</p></div>
+              <div class="doc-section-divider"></div>
+              <div class="doc-content-row"><main class="doc-main"><div class="markdown-body">
+                <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:8px">
+                  ${results.map(d => `<li><a href="/${d.section !== 'docs' ? d.section + '/' : ''}${d.slug}" style="color:var(--color-accent);text-decoration:none;font-weight:600">
+                    <i class="${sectionIconFA(d.section)}"></i> ${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}
+                  </a><span style="font-size:0.78rem;color:var(--color-text-disabled);margin-left:8px">${d.section}</span></li>`).join('')}
+                </ul>
+              </div></main></div>
+            </div></div>`
+          } else {
+            showToast('No results found', 'info')
+          }
+        }
+      }
+    })
+
     return
   }
 
