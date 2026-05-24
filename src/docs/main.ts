@@ -191,7 +191,6 @@ function renderBlogLayout(docs: ReturnType<typeof getAdminDocuments>, _folders: 
               ${d.meta.summary ? `<p class="dp-blog-card-summary">${escHtml(typeof d.meta.summary === 'string' ? d.meta.summary : (d.meta.summary?.en || ''))}</p>` : ''}
               <div class="dp-blog-card-footer">
                 ${(d.meta.badges || []).length > 0 ? `<span class="dp-doc-card-badges">${(d.meta.badges as string[]).map(b => `<span class="dp-badge dp-badge--accent">${escHtml(b)}</span>`).join('')}</span>` : ''}
-                <span class="dp-doc-card-arrow"><i class="fa-solid fa-arrow-right"></i> Read</span>
               </div>
             </div>
           </a>`).join('')}
@@ -300,7 +299,6 @@ function renderLabLayout(docs: ReturnType<typeof getAdminDocuments>, _folders: D
             </div>
             <div class="dp-lab-card-footer">
               ${(d.meta.badges || []).length > 0 ? `<span class="dp-doc-card-badges">${(d.meta.badges as string[]).map(b => `<span class="dp-badge">${escHtml(b)}</span>`).join('')}</span>` : '<span></span>'}
-              <span class="dp-doc-card-arrow"><i class="fa-solid fa-arrow-right"></i> Explore</span>
             </div>
           </a>`
           }).join('')}
@@ -335,7 +333,6 @@ function renderProjectsLayout(docs: ReturnType<typeof getAdminDocuments>, _folde
                   ${d.meta.date ? `<i class="fa-regular fa-calendar"></i> ${d.meta.date}` : ''}
                 </span>
                 ${(d.meta.badges || []).length > 0 ? `<span class="dp-doc-card-badges">${(d.meta.badges as string[]).map(b => `<span class="dp-badge dp-badge--accent">${escHtml(b)}</span>`).join('')}</span>` : ''}
-                <span class="dp-doc-card-arrow"><i class="fa-solid fa-arrow-right"></i> View</span>
               </div>
             </div>
           </a>`).join('')}
@@ -436,7 +433,7 @@ async function init(): Promise<void> {
                     <div class="dp-portal-card-desc">${sectionDesc(s.id)}</div>
                     <div class="dp-portal-card-meta">
                       <span>${s.count} doc${s.count !== 1 ? 's' : ''}</span>
-                      <span class="dp-portal-card-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+
                     </div>
                   </div>
                 </a>
@@ -581,7 +578,7 @@ function renderDocCard(d: ReturnType<typeof getAdminDocument>, section: string, 
       <div class="dp-doc-card-footer">
         ${d.meta.date ? `<span><i class="fa-regular fa-calendar"></i> ${d.meta.date}</span>` : ''}
         ${(d.meta.badges || []).length > 0 ? `<span class="dp-doc-card-badges">${(d.meta.badges as string[]).map((b: string) => `<span class="dp-badge">${escHtml(b)}</span>`).join('')}</span>` : ''}
-        <span class="dp-doc-card-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+
       </div>
     </a>`
 }
