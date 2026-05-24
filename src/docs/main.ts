@@ -206,20 +206,61 @@ async function init(): Promise<void> {
 
   // ── Section listing ───────────────────────────────────────────────────
   if (!slug && section) {
+    mountHeader()
+    mountFooter()
+    setTimeout(fixNavLinks, 0)
+
     const docs = getAdminDocuments().filter(d => d.visibility === 'public' && d.section === section)
-    app.innerHTML = `<div class="doc-page"><div class="doc-shell">
-      <div class="doc-meta-section">
-        <h1 class="doc-title">${sectionIcon(section)} ${sectionLabel(section)}</h1>
-      </div>
-      <div class="doc-section-divider" aria-hidden="true"></div>
-      <div class="doc-content-row"><main class="doc-main"><div class="markdown-body">
-        ${docs.length > 0 ? `<ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:8px">
-          ${docs.map(d => `<li><a href="/${section}/${d.slug}" style="font-size:1.05rem;font-weight:600;color:var(--color-accent);text-decoration:none">
-            ${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}
-          </a>${d.meta.date ? `<span style="font-size:0.78rem;color:var(--color-text-disabled);margin-left:8px">${d.meta.date}</span>` : ''}</li>`).join('')}
-        </ul>` : `<p style="color:var(--color-text-disabled)"><a href="/" style="color:var(--color-accent)">← Back to home</a></p>`}
-      </div></main></div>
-    </div></div>`
+    const hasContent = docs.length > 0
+
+    app.innerHTML = `
+      <div class="doc-portal">
+        <!-- Section header -->
+        <section class="dp-section">
+          <a href="/" class="dp-back-link"><i class="fa-solid fa-arrow-left"></i> Back to Knowledge Base</a>
+          <div class="dp-section-hero">
+            <div class="dp-section-hero-icon"><i class="${sectionIconFA(section)}"></i></div>
+            <div>
+              <h1 class="dp-hero-title" style="text-align:left">${sectionLabel(section)}</h1>
+              <p class="dp-hero-sub" style="text-align:left;margin-bottom:0">${sectionDesc(section)} · ${docs.length} document${docs.length !== 1 ? 's' : ''}</p>
+            </div>
+          </div>
+        </section>
+
+        ${hasContent ? `
+        <!-- Document cards -->
+        <section class="dp-section">
+          <div class="dp-doc-list">
+            ${docs.map(d => `
+              <a href="/${section}/${d.slug}" class="dp-doc-card">
+                <div class="dp-doc-card-body">
+                  <h3 class="dp-doc-card-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</h3>
+                  ${d.meta.summary ? `<p class="dp-doc-card-summary">${escHtml(typeof d.meta.summary === 'string' ? d.meta.summary : (d.meta.summary?.en || ''))}</p>` : ''}
+                  <div class="dp-doc-card-meta">
+                    ${d.meta.date ? `<span><i class="fa-regular fa-calendar"></i> ${d.meta.date}</span>` : ''}
+                    ${(d.meta.badges || []).length > 0 ? `<span class="dp-doc-card-badges">${(d.meta.badges as string[]).map((b: string) => `<span class="dp-badge">${escHtml(b)}</span>`).join('')}</span>` : ''}
+                    <span class="dp-doc-card-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                  </div>
+                </div>
+              </a>
+            `).join('')}
+          </div>
+        </section>
+        ` : `
+        <!-- Empty section -->
+        <section class="dp-section">
+          <div class="dp-empty">
+            <i class="${sectionIconFA(section)}"></i>
+            <h3>Nothing here yet</h3>
+            <p>Documents in <strong>${sectionLabel(section)}</strong> with <strong>Public</strong> visibility will appear here.<br>Create content in the <a href="https://admin.menggekkd.me" style="color:var(--color-accent)">Admin Panel</a>.</p>
+          </div>
+        </section>
+        `}
+
+        <footer class="dp-footer-note">
+          <p><a href="/"><i class="fa-solid fa-house"></i> Knowledge Base</a> · ${sectionLabel(section)}</p>
+        </footer>
+      </div>`
     return
   }
 
