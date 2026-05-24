@@ -30,8 +30,8 @@ const en: Strings = {
   'home.search': 'Search across all sections...',
   'home.sections': 'Sections',
   'home.recent': 'Recent Updates',
-  'home.emptyTitle': 'A new knowledge space awaits',
-  'home.emptyDesc': 'Documents published with <strong>Public</strong> visibility will appear here.<br>Create content in the <a href="https://admin.menggekkd.me" style="color:var(--color-accent)">Admin Panel</a>.',
+  'home.emptyTitle': 'Nothing~ (´･ω･`)',
+  'home.emptyDesc': 'There is nothing here. sorry~',
   'home.footer': 'Powered by <a href="https://menggekkd.me">menggekkd.me</a> · Document Engine',
   'home.docsAcross': 'across',  // "X documents across Y sections"
   'home.docsAcrossSuffix': 'sections',  // "across 5 sections"
@@ -114,8 +114,8 @@ const zh: Strings = {
   'home.search': '搜索所有内容...',
   'home.sections': '分类',
   'home.recent': '最近更新',
-  'home.emptyTitle': '一个新的知识空间等待着你',
-  'home.emptyDesc': '以<strong>公开</strong>可见性发布的文档将显示在此处。<br>在<a href="https://admin.menggekkd.me" style="color:var(--color-accent)">管理面板</a>中创建内容。',
+  'home.emptyTitle': '啥都木有～ (´･ω･`)',
+  'home.emptyDesc': '这里啥都木有，抱歉咯～',
   'home.footer': '由 <a href="https://menggekkd.me">menggekkd.me</a> 提供内核 · 文档引擎',
   'home.docsAcross': '共',
   'home.docsAcrossSuffix': '个分类',
