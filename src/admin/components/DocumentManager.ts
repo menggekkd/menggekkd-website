@@ -54,7 +54,7 @@ export async function renderDocumentManager(container: HTMLElement): Promise<voi
         <div style="display:flex;flex-direction:column;gap:2px;margin-bottom:12px" id="dm-section-list">
           ${SECTIONS.map(s => `
             <button class="admin-im-folder-item${s === currentSection ? ' active' : ''}" data-section="${s}" style="justify-content:flex-start;gap:8px;padding:6px 10px">
-              <span>${sectionIcon(s)}</span><span>${sectionLabel(s)}</span>
+              <span><i class="${sectionIcon(s)}"></i></span><span>${sectionLabel(s)}</span>
             </button>
           `).join('')}
         </div>
@@ -72,7 +72,7 @@ export async function renderDocumentManager(container: HTMLElement): Promise<voi
       <main class="admin-im-main">
         <div class="admin-card" style="flex:1;display:flex;flex-direction:column">
           <div class="admin-card-header">
-            <h3 style="flex-shrink:0"><i class="fa-solid fa-file-lines"></i> ${sectionIcon(currentSection)} ${sectionLabel(currentSection)}</h3>
+            <h3 style="flex-shrink:0"><i class="fa-solid fa-file-lines"></i> <i class="${sectionIcon(currentSection)}"></i> ${sectionLabel(currentSection)}</h3>
             <div class="admin-toolbar" style="flex:1;justify-content:flex-end;gap:12px">
               <div class="admin-search-wrap">
                 <i class="fa-solid fa-magnifying-glass"></i>
@@ -108,8 +108,8 @@ export async function renderDocumentManager(container: HTMLElement): Promise<voi
 // ══════════════════════════════════════════════════════════════════════════════
 
 function sectionIcon(s: string): string {
-  const m: Record<string, string> = { docs: '📄', blog: '📝', wiki: '📚', lab: '🧪', projects: '📦' }
-  return m[s] || '📄'
+  const m: Record<string, string> = { docs: 'fa-solid fa-file-lines', blog: 'fa-solid fa-pen-to-square', wiki: 'fa-solid fa-book', lab: 'fa-solid fa-flask', projects: 'fa-solid fa-cubes' }
+  return m[s] || 'fa-solid fa-file-lines'
 }
 function sectionLabel(s: string): string {
   const m: Record<string, string> = { docs: 'Docs', blog: 'Blog', wiki: 'Wiki', lab: 'Lab', projects: 'Projects' }
@@ -221,9 +221,9 @@ function renderDocList(docs: AdminDocument[], folders: DocFolder[]): void {
 
 function visibilityBadge(v: string): string {
   const m: Record<string, string> = {
-    public: '<span style="color:var(--a-success);font-size:0.75rem">🌐 Public</span>',
-    unlisted: '<span style="color:var(--a-warning);font-size:0.75rem">🔗 Unlisted</span>',
-    private: '<span style="color:var(--a-danger);font-size:0.75rem">🔒 Private</span>',
+    public: '<span style="color:var(--a-success);font-size:0.75rem"><i class="fa-solid fa-globe"></i> Public</span>',
+    unlisted: '<span style="color:var(--a-warning);font-size:0.75rem"><i class="fa-solid fa-link"></i> Unlisted</span>',
+    private: '<span style="color:var(--a-danger);font-size:0.75rem"><i class="fa-solid fa-lock"></i> Private</span>',
   }
   return m[v] || v
 }
@@ -508,12 +508,12 @@ function setupFolderContextMenu(folders: DocFolder[]): void {
                 <span style="font-size:0.68rem;color:var(--a-text-3)">URL: <b id="doc-slug-prev">docs.menggekkd.me/${section}/${existing?.slug || '...'}</b></span></div>
               <div class="admin-input-group"><label>Date</label><input type="date" class="admin-input" id="doc-date" value="${meta.date || now}" /></div>
               <div class="admin-input-group"><label>Section</label><select class="admin-input" id="doc-section">
-                ${SECTIONS.map(s => `<option value="${s}" ${section === s ? 'selected' : ''}>${sectionIcon(s)} ${sectionLabel(s)}</option>`).join('')}
+                ${SECTIONS.map(s => `<option value="${s}" ${section === s ? 'selected' : ''}><i class="${sectionIcon(s)}"></i> ${sectionLabel(s)}</option>`).join('')}
               </select></div>
               <div class="admin-input-group"><label>Visibility</label><select class="admin-input" id="doc-visibility">
-                <option value="public" ${visibility === 'public' ? 'selected' : ''}>🌐 Public</option>
-                <option value="unlisted" ${visibility === 'unlisted' ? 'selected' : ''}>🔗 Unlisted</option>
-                <option value="private" ${visibility === 'private' ? 'selected' : ''}>🔒 Private</option>
+                <option value="public" ${visibility === 'public' ? 'selected' : ''}><i class="fa-solid fa-globe"></i> Public</option>
+                <option value="unlisted" ${visibility === 'unlisted' ? 'selected' : ''}><i class="fa-solid fa-link"></i> Unlisted</option>
+                <option value="private" ${visibility === 'private' ? 'selected' : ''}><i class="fa-solid fa-lock"></i> Private</option>
               </select></div>
               <div class="admin-input-group"><label>Folders</label><select class="admin-input" id="doc-folders" multiple style="min-height:80px">${folderOptions}</select>
                 <span style="font-size:0.68rem;color:var(--a-text-3)">Ctrl+Click to select multiple</span></div>
@@ -536,7 +536,7 @@ function setupFolderContextMenu(folders: DocFolder[]): void {
                 <div class="admin-input-group"><label>SEO Description (EN)</label><textarea class="admin-input" id="doc-seo-desc-en" rows="1">${escHtml(seoData.description?.en || '')}</textarea></div>
                 <div class="admin-input-group"><label>SEO Description (ZH)</label><textarea class="admin-input" id="doc-seo-desc-zh" rows="1">${escHtml(seoData.description?.zh || '')}</textarea></div>
                 <div id="doc-seo-preview" style="margin-top:8px;padding:10px;background:var(--a-bg);border-radius:6px;font-family:Arial,sans-serif">
-                  <div style="font-size:0.68rem;color:var(--a-text-3);margin-bottom:4px">🔍 SEO Preview</div>
+                  <div style="font-size:0.68rem;color:var(--a-text-3);margin-bottom:4px"><i class="fa-solid fa-magnifying-glass"></i> SEO Preview</div>
                   <div style="font-size:0.88rem;color:#1a0dab;font-weight:600;margin-bottom:2px" id="doc-seo-preview-title">${escHtml(seoData.title?.en || tEn || existing?.slug || 'Document Title')}</div>
                   <div style="font-size:0.76rem;color:#006621" id="doc-seo-preview-url">docs.menggekkd.me/${section}/${existing?.slug || 'your-slug'}</div>
                   <div style="font-size:0.74rem;color:#545454;line-height:1.4" id="doc-seo-preview-desc">${escHtml(seoData.description?.en || sEn || '')}</div>
