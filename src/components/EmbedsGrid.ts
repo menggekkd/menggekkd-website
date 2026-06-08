@@ -8,6 +8,7 @@
 import type { EmbedItem } from '../data/embeds.ts'
 import { getPlatformIcon } from '../utils/platform.ts'
 import { getLocalized } from '../data/i18n.ts'
+import { getSafeEmbedUrl } from '../utils/embedUrl.ts'
 
 export interface EmbedsGridOptions {
   title?: string
@@ -16,9 +17,8 @@ export interface EmbedsGridOptions {
 function getEmbedExternalUrl(embed: EmbedItem): string | null {
   if (embed.externalUrl) return embed.externalUrl
 
-  const iframeUrl = embed.iframeUrl.startsWith('//')
-    ? `https:${embed.iframeUrl}`
-    : embed.iframeUrl
+  const iframeUrl = getSafeEmbedUrl(embed.type, embed.iframeUrl)
+  if (!iframeUrl) return null
 
   try {
     const url = new URL(iframeUrl)
@@ -68,6 +68,9 @@ export function mountEmbedsGrid(
   grid.className = 'embeds-grid'
 
   embeds.forEach(em => {
+    const safeIframeUrl = getSafeEmbedUrl(em.type, em.iframeUrl)
+    if (!safeIframeUrl) return
+
     const card = document.createElement('div')
     card.className = 'embed-card'
     card.dataset.embedType = em.type
@@ -79,7 +82,7 @@ export function mountEmbedsGrid(
 
     const iframe = document.createElement('iframe')
     iframe.className = 'embed-iframe'
-    iframe.src = em.iframeUrl
+    iframe.src = safeIframeUrl
     iframe.title = getLocalized(em.title)
     iframe.loading = 'lazy'
     iframe.setAttribute('allowfullscreen', '')

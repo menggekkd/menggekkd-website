@@ -7,6 +7,7 @@ import type { EmbedItem, EmbedType } from '../../data/embeds.ts'
 import { getAdminEmbeds, saveAdminEmbeds, downloadAsJSON } from '../data/bridge.ts'
 import { showToast } from './Toast.ts'
 import { getLang } from '../../data/i18n.ts'
+import { getSafeEmbedUrl } from '../../utils/embedUrl.ts'
 
 const TYPES: EmbedType[] = ['youtube', 'bilibili', 'sketchfab', 'generic']
 
@@ -48,13 +49,13 @@ export async function renderEmbedManager(container: HTMLElement): Promise<void> 
         <thead><tr><th>ID</th><th>Type</th><th>Title</th><th>URL</th><th></th></tr></thead>
         <tbody>${data.map(e => `
           <tr>
-            <td><code style="font-size:0.7rem">${e.id}</code></td>
+            <td><code style="font-size:0.7rem">${esc(e.id)}</code></td>
             <td><span style="font-size:0.68rem;color:var(--a-accent);font-weight:600;text-transform:uppercase">${e.type}</span></td>
             <td>${esc(typeof e.title==='string'?e.title:e.title.en)}</td>
-            <td><code style="font-size:0.68rem">${e.iframeUrl.slice(0,50)}${e.iframeUrl.length>50?'...':''}</code></td>
+            <td><code style="font-size:0.68rem">${esc(e.iframeUrl.slice(0,50))}${e.iframeUrl.length>50?'...':''}</code></td>
             <td>
-              <button class="admin-btn admin-btn-secondary admin-btn-xs em-edit-btn" data-id="${e.id}"><i class="fa-solid fa-pen"></i></button>
-              <button class="admin-btn admin-btn-danger admin-btn-xs em-del-btn" data-id="${e.id}"><i class="fa-solid fa-trash"></i></button>
+              <button class="admin-btn admin-btn-secondary admin-btn-xs em-edit-btn" data-id="${esc(e.id)}"><i class="fa-solid fa-pen"></i></button>
+              <button class="admin-btn admin-btn-danger admin-btn-xs em-del-btn" data-id="${esc(e.id)}"><i class="fa-solid fa-trash"></i></button>
             </td>
           </tr>`).join('')}
         </tbody>
@@ -107,10 +108,10 @@ export async function renderEmbedManager(container: HTMLElement): Promise<void> 
             </div>
             <!-- Shared fields -->
             <div class="admin-modal-grid">
-              <div class="admin-input-group"><label>ID</label><input class="admin-input" id="em-id" value="${d.id}" /></div>
+              <div class="admin-input-group"><label>ID</label><input class="admin-input" id="em-id" value="${esc(d.id)}" /></div>
               <div class="admin-input-group"><label>Type</label><select class="admin-input" id="em-type">${TYPES.map(t=>`<option ${d.type===t?'selected':''}>${t}</option>`).join('')}</select></div>
-              <div class="admin-input-group"><label>Iframe URL</label><input class="admin-input" id="em-iframe" value="${d.iframeUrl}" /></div>
-              <div class="admin-input-group"><label>External URL</label><input class="admin-input" id="em-ext" value="${d.externalUrl||''}" ${isGeneric?'':'readonly style="opacity:0.55"'} /></div>
+              <div class="admin-input-group"><label>Iframe URL</label><input class="admin-input" id="em-iframe" value="${esc(d.iframeUrl)}" /></div>
+              <div class="admin-input-group"><label>External URL</label><input class="admin-input" id="em-ext" value="${esc(d.externalUrl||'')}" ${isGeneric?'':'readonly style="opacity:0.55"'} /></div>
               <div class="admin-input-group"><label>Width</label><input type="number" class="admin-input" id="em-w" value="${w}" /></div>
               <div class="admin-input-group"><label>Height</label><input type="number" class="admin-input" id="em-h" value="${h}" /></div>
               <div class="admin-input-group"><label>Aspect Ratio <span style="font-size:0.7rem;color:var(--a-text-3)" id="em-ar-display">${d.aspectRatio.toFixed(2)}</span></label><input type="hidden" id="em-ratio" value="${d.aspectRatio}" /></div>
@@ -120,7 +121,7 @@ export async function renderEmbedManager(container: HTMLElement): Promise<void> 
             <div style="flex:0 0 300px;display:flex;flex-direction:column;gap:12px">
               <div style="font-size:0.72rem;font-weight:700;color:var(--a-text-3);text-transform:uppercase;letter-spacing:0.06em">Preview</div>
               <div id="em-preview" style="flex:1;border-radius:var(--a-radius);overflow:hidden;background:var(--a-glass);min-height:200px;display:flex;align-items:center;justify-content:center">
-                ${d.iframeUrl ? `<iframe src="${d.iframeUrl}" style="width:100%;aspect-ratio:${d.aspectRatio};border:none" allowfullscreen loading="lazy"></iframe>` : '<span style="color:var(--a-text-3);font-size:0.8rem">Enter iframe URL to preview</span>'}
+                <span style="color:var(--a-text-3);font-size:0.8rem">Enter iframe URL to preview</span>
               </div>
             </div>
           </div>
@@ -193,13 +194,30 @@ export async function renderEmbedManager(container: HTMLElement): Promise<void> 
     function refreshPreview(): void {
       const v = iframeEl.value.trim()
       const ar = parseFloat(ratioEl.value) || 16/9
-      previewEl.innerHTML = v
-        ? `<iframe src="${v}" style="width:100%;aspect-ratio:${ar};border:none" allowfullscreen loading="lazy"></iframe>`
-        : '<span style="color:var(--a-text-3);font-size:0.8rem">Enter iframe URL to preview</span>'
+      previewEl.innerHTML = ''
+      const safeUrl = getSafeEmbedUrl(typeEl.value as EmbedType, v)
+      if (safeUrl) {
+        const iframe = document.createElement('iframe')
+        iframe.src = safeUrl
+        iframe.style.width = '100%'
+        iframe.style.aspectRatio = String(ar)
+        iframe.style.border = 'none'
+        iframe.loading = 'lazy'
+        iframe.setAttribute('allowfullscreen', '')
+        previewEl.appendChild(iframe)
+        return
+      }
+      const message = document.createElement('span')
+      message.style.color = 'var(--a-text-3)'
+      message.style.fontSize = '0.8rem'
+      message.textContent = v ? 'Enter a supported iframe URL' : 'Enter iframe URL to preview'
+      previewEl.appendChild(message)
     }
     iframeEl.addEventListener('input', refreshPreview)
     wEl.addEventListener('input', refreshPreview)
     hEl.addEventListener('input', refreshPreview)
+    typeEl.addEventListener('change', refreshPreview)
+    refreshPreview()
 
     // ── Close / Save ───────────────────────────────────────────────────
     const close = () => { mc.innerHTML = '' }
@@ -208,10 +226,15 @@ export async function renderEmbedManager(container: HTMLElement): Promise<void> 
     document.getElementById('em-overlay')?.addEventListener('click', e => { if(e.target===e.currentTarget) close() })
     document.getElementById('em-save')?.addEventListener('click', async () => {
       updateAR()
+      const iframeUrl = getSafeEmbedUrl(typeEl.value as EmbedType, iframeEl.value)
+      if (!iframeUrl) {
+        showToast('Unsupported iframe URL', 'error')
+        return
+      }
       const updated: EmbedItem = {
         id:(document.getElementById('em-id') as HTMLInputElement).value,
         type:typeEl.value as EmbedType,
-        iframeUrl:iframeEl.value,
+        iframeUrl,
         externalUrl:extEl.value||undefined,
         title:{en:(document.getElementById('em-tEn') as HTMLInputElement).value,zh:(document.getElementById('em-tZh') as HTMLInputElement).value},
         aspectRatio:parseFloat(ratioEl.value)||16/9,

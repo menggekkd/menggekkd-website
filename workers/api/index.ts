@@ -27,12 +27,7 @@
 // Configuration
 // ══════════════════════════════════════════════════════════════════════════════
 
-// Admin password SHA-256 hash (set via wrangler secret)
-// Default: 'admin123' → CHANGE in production!
-const ADMIN_PASSWORD_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9'
-
-// JWT secret (set via wrangler secret)
-const JWT_SECRET = 'change-me-in-production'
+const TOKEN_TTL_SECONDS = 86400
 
 // ══════════════════════════════════════════════════════════════════════════════
 // Types
@@ -101,14 +96,62 @@ function error(message: string, status: number = 400): Response {
 }
 
 async function verifyAuth(request: Request, env: Env): Promise<boolean> {
+  if (!env.ADMIN_JWT_SECRET) return false
+
   const authHeader = request.headers.get('Authorization')
   if (!authHeader?.startsWith('Bearer ')) return false
   const token = authHeader.slice(7)
 
-  // Simple token verification (for production, use proper JWT)
-  // The client stores 'admin_' + crypto.randomUUID()
-  // In production, implement proper JWT signing/verification
-  return token.startsWith('admin_') && token.length > 20
+  return verifyToken(token, env.ADMIN_JWT_SECRET)
+}
+
+function bytesEqual(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.length !== b.length) return false
+  let diff = 0
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i]
+  return diff === 0
+}
+
+async function createToken(secret: string): Promise<string> {
+  const payload = JSON.stringify({
+    sub: 'admin',
+    iat: Math.floor(Date.now() / 1000),
+    exp: Math.floor(Date.now() / 1000) + TOKEN_TTL_SECONDS,
+  })
+  const encoder = new TextEncoder()
+  const key = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  )
+  const sig = await crypto.subtle.sign('HMAC', key, encoder.encode(payload))
+  const sigHex = Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, '0')).join('')
+  return `${btoa(payload)}.${sigHex}`
+}
+
+async function verifyToken(token: string, secret: string): Promise<boolean> {
+  try {
+    const [payloadB64, sigHex] = token.split('.')
+    if (!payloadB64 || !sigHex || !/^[a-f0-9]+$/i.test(sigHex) || sigHex.length % 2 !== 0) return false
+    const payload = atob(payloadB64)
+    const { exp } = JSON.parse(payload)
+    if (typeof exp !== 'number' || Date.now() / 1000 > exp) return false
+
+    const encoder = new TextEncoder()
+    const key = await crypto.subtle.importKey(
+      'raw',
+      encoder.encode(secret),
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['verify'],
+    )
+    const sigBytes = new Uint8Array(sigHex.match(/.{2}/g)!.map(b => parseInt(b, 16)))
+    return crypto.subtle.verify('HMAC', key, sigBytes, encoder.encode(payload))
+  } catch {
+    return false
+  }
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -182,7 +225,11 @@ export default {
 // ══════════════════════════════════════════════════════════════════════════════
 
 async function handleLogin(request: Request, env: Env): Promise<Response> {
-  const body: { password: string } = await request.json()
+  if (!env.ADMIN_PASSWORD_HASH || !env.ADMIN_JWT_SECRET) {
+    return error('Admin secrets are not configured', 500)
+  }
+
+  const body = await request.json().catch(() => ({})) as { password?: string }
   const password = body.password || ''
 
   // Hash the provided password
@@ -192,14 +239,14 @@ async function handleLogin(request: Request, env: Env): Promise<Response> {
   const hashArray = Array.from(new Uint8Array(hashBuffer))
   const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('')
 
-  const expectedHash = env.ADMIN_PASSWORD_HASH || ADMIN_PASSWORD_HASH
+  const actual = encoder.encode(hashHex)
+  const expected = encoder.encode(env.ADMIN_PASSWORD_HASH)
 
-  if (hashHex !== expectedHash) {
+  if (!bytesEqual(actual, expected)) {
     return error('Invalid password', 401)
   }
 
-  // Generate a simple token
-  const token = 'admin_' + crypto.randomUUID()
+  const token = await createToken(env.ADMIN_JWT_SECRET)
 
   return json({ token })
 }
@@ -216,7 +263,8 @@ async function handleListImages(env: Env): Promise<Response> {
 
 async function handleUploadImages(request: Request, env: Env): Promise<Response> {
   const formData = await request.formData()
-  const files = formData.getAll('files') as File[]
+  const fileEntries: unknown[] = formData.getAll('files')
+  const files = fileEntries.filter((entry): entry is File => entry instanceof File)
   const records: ImageRecord[] = []
 
   for (const file of files) {
@@ -276,8 +324,8 @@ async function handleGetContent(slug: string, env: Env): Promise<Response> {
 }
 
 async function handleSaveContent(slug: string, request: Request, env: Env): Promise<Response> {
-  const body: Partial<ContentRecord> = await request.json()
-  const existing = (await env.ADMIN_KV.get(`content:${slug}`, 'json') as ContentRecord | null) || {}
+  const body = await request.json() as Partial<ContentRecord>
+  const existing = (await env.ADMIN_KV.get(`content:${slug}`, 'json') as ContentRecord | null) || {} as Partial<ContentRecord>
 
   const record: ContentRecord = {
     id: body.id || existing.id || crypto.randomUUID(),
@@ -320,8 +368,8 @@ async function handleListAssets(env: Env): Promise<Response> {
 }
 
 async function handleSaveAsset(name: string, request: Request, env: Env): Promise<Response> {
-  const body: Partial<AssetRecord> = await request.json()
-  const existing = (await env.ADMIN_KV.get(`asset:${name}`, 'json') as AssetRecord | null) || {}
+  const body = await request.json() as Partial<AssetRecord>
+  const existing = (await env.ADMIN_KV.get(`asset:${name}`, 'json') as AssetRecord | null) || {} as Partial<AssetRecord>
 
   const record: AssetRecord = {
     id: body.id || existing.id || crypto.randomUUID(),
@@ -348,7 +396,7 @@ async function handleDeleteAsset(name: string, env: Env): Promise<Response> {
 
   const list = (await env.ADMIN_KV.get('assets:list', 'json') as AssetRecord[]) || []
   const updated = list.filter(a => a.name !== name)
-  await env.ADMIN_KV.put('assets:list', JSON.stringify(list))
+  await env.ADMIN_KV.put('assets:list', JSON.stringify(updated))
 
   return json({ success: true })
 }

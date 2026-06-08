@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   adminDocumentListSchema,
   artworkListSchema,
+  embedItemListSchema,
   imagePatchSchema,
   loginPayloadSchema,
   parseAdminDocumentList,
@@ -59,5 +60,25 @@ describe('shared API contracts', () => {
       featured: false,
       externalUrl: ['https://example.com'],
     }])).toHaveLength(1)
+  })
+
+  it('rejects unsafe embed iframe URLs at the API boundary', () => {
+    const baseEmbed = {
+      id: 'em-1',
+      type: 'youtube',
+      iframeUrl: 'https://www.youtube.com/embed/aQeS11u-OvQ?rel=0',
+      title: { en: 'Video', zh: '影片' },
+      aspectRatio: 16 / 9,
+    }
+
+    expect(parseResponse(embedItemListSchema, [baseEmbed])).toHaveLength(1)
+    expect(() => parseResponse(embedItemListSchema, [{
+      ...baseEmbed,
+      iframeUrl: 'javascript:alert(1)',
+    }])).toThrow(/Invalid API payload/)
+    expect(() => parseResponse(embedItemListSchema, [{
+      ...baseEmbed,
+      iframeUrl: 'https://evil.example/embed\" onload=\"alert(1)',
+    }])).toThrow(/Invalid API payload/)
   })
 })

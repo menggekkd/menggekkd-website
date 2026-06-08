@@ -6,6 +6,7 @@ import {
   stringListSchema,
   type AnySchema,
 } from './common.ts'
+import { getSafeEmbedUrl } from '../../utils/embedUrl.ts'
 
 const externalUrlSchema = v.union([
   v.string(),
@@ -30,15 +31,22 @@ export const artworkListSchema = v.array(artworkSchema)
 
 export const embedTypeSchema = v.picklist(['youtube', 'bilibili', 'sketchfab', 'generic'])
 
-export const embedItemSchema = v.looseObject({
-  id: v.string(),
-  type: embedTypeSchema,
-  iframeUrl: v.string(),
-  externalUrl: v.optional(v.string()),
-  title: localizedStringSchema,
-  description: v.optional(localizedStringSchema),
-  aspectRatio: v.number(),
-})
+export const embedItemSchema = v.pipe(
+  v.looseObject({
+    id: v.string(),
+    type: embedTypeSchema,
+    iframeUrl: v.string(),
+    externalUrl: v.optional(v.string()),
+    title: localizedStringSchema,
+    description: v.optional(localizedStringSchema),
+    aspectRatio: v.number(),
+  }),
+  v.check(item => getSafeEmbedUrl(item.type, item.iframeUrl) !== null, 'Unsafe embed iframe URL'),
+  v.transform(item => ({
+    ...item,
+    iframeUrl: getSafeEmbedUrl(item.type, item.iframeUrl)!,
+  })),
+)
 
 export const embedItemListSchema = v.array(embedItemSchema)
 
