@@ -10,7 +10,7 @@ import '../styles/document.css'
 import { initDocumentPage } from '../components/DocumentPage.ts'
 import { mountHeader } from '../components/Header.ts'
 import { mountFooter } from '../components/Footer.ts'
-import { getAdminDocument, getAdminDocuments, adminDocToIDocumentData, initDataBridge, fetchDocFolders, type DocFolder } from '../admin/data/bridge.ts'
+import { fetchAdminDocument, getAdminDocument, getAdminDocuments, adminDocToIDocumentData, initDataBridge, fetchDocFolders, type DocFolder } from '../admin/data/bridge.ts'
 import { getLang, setLang } from '../data/i18n.ts'
 import { t, sectionLabel, sectionDesc, unitLabel } from './i18n.ts'
 
@@ -786,16 +786,11 @@ async function init(): Promise<void> {
     doc = getAdminDocuments().find(d => d.section === section && d.slug === slug)
   }
   if (!doc) {
+    doc = await fetchAdminDocument(slug) || undefined
+  }
+  if (!doc) {
     app.innerHTML = `<div class="docs-state"><i class="fa-solid fa-file-circle-xmark"></i><h2>Not found</h2><p>"${slug}" ${t('error.notFound')}</p><a href="https://menggekkd.me" style="color:var(--color-accent)">${t('error.back')}</a></div>`
     return
-  }
-
-  if (doc.visibility === 'private') {
-    const hasAuth = document.cookie.split(';').some(c => c.trim().startsWith('admin_auth='))
-    if (!hasAuth) {
-      app.innerHTML = `<div class="docs-state"><i class="fa-solid fa-lock"></i><h2>Access Denied</h2><p>${t('error.private')} <a href="https://admin.menggekkd.me" style="color:var(--color-accent)">${t('error.login')}</a> to view it.</p><a href="https://menggekkd.me" style="color:var(--color-accent)">${t('error.back')}</a></div>`
-      return
-    }
   }
 
   function renderWithLang(lang: 'en' | 'zh'): void {

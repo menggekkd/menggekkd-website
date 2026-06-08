@@ -43,7 +43,16 @@ async function apiGet<T>(path: string): Promise<T[]> {
   const token = getToken()
   const headers: Record<string, string> = {}
   if (token) headers['Authorization'] = `Bearer ${token}`
-  const res = await fetch(`${API_BASE}${path}?t=${Date.now()}`, { headers })
+  const res = await fetch(`${API_BASE}${path}?t=${Date.now()}`, { headers, credentials: 'include' })
+  if (!res.ok) throw new Error(`API ${res.status}`)
+  return res.json()
+}
+
+async function apiGetOne<T>(path: string): Promise<T> {
+  const token = getToken()
+  const headers: Record<string, string> = {}
+  if (token) headers['Authorization'] = `Bearer ${token}`
+  const res = await fetch(`${API_BASE}${path}?t=${Date.now()}`, { headers, credentials: 'include' })
   if (!res.ok) throw new Error(`API ${res.status}`)
   return res.json()
 }
@@ -58,6 +67,7 @@ async function apiPut<T>(path: string, data: T[]): Promise<boolean> {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: JSON.stringify(data),
+      credentials: 'include',
     })
     if (!res.ok) {
       console.error(`[Bridge] PUT ${path} failed: HTTP ${res.status}`, await res.text().catch(() => ''))
@@ -255,6 +265,18 @@ export function getAdminDocument(slug: string): AdminDocument | undefined {
   return cache.documents.find(d => d.slug === slug)
 }
 
+export async function fetchAdminDocument(slug: string): Promise<AdminDocument | null> {
+  try {
+    const doc = await apiGetOne<AdminDocument>(`/api/documents/${encodeURIComponent(slug)}`)
+    const idx = cache.documents.findIndex(d => d.slug === doc.slug)
+    if (idx >= 0) cache.documents[idx] = doc
+    else cache.documents.push(doc)
+    return doc
+  } catch {
+    return null
+  }
+}
+
 export async function saveAdminDocument(doc: AdminDocument): Promise<void> {
   const idx = cache.documents.findIndex(d => d.slug === doc.slug)
   if (idx >= 0) cache.documents[idx] = doc
@@ -281,7 +303,7 @@ export interface DocFolder {
 
 export async function fetchDocFolders(section: string): Promise<DocFolder[]> {
   try {
-    const res = await fetch(`${API_BASE}/api/doc-folders?section=${encodeURIComponent(section)}`)
+    const res = await fetch(`${API_BASE}/api/doc-folders?section=${encodeURIComponent(section)}`, { credentials: 'include' })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     return res.json()
   } catch { return [] }
@@ -298,6 +320,7 @@ export async function renameDocFolder(id: string, name: string): Promise<boolean
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify({ name }),
+      credentials: 'include',
     })
     return res.ok
   } catch { return false }
@@ -309,6 +332,7 @@ export async function deleteDocFolder(id: string): Promise<boolean> {
     const res = await fetch(`${API_BASE}/api/doc-folders/${id}`, {
       method: 'DELETE',
       headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      credentials: 'include',
     })
     return res.ok
   } catch { return false }

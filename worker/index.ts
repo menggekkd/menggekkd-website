@@ -24,6 +24,18 @@ interface Env {
   JWT_SECRET: string
 }
 
+const AUTH_COOKIE_NAME = 'admin_token'
+const MAX_JSON_BYTES = 512 * 1024
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024
+const MAX_UPLOAD_FILES = 10
+const ALLOWED_IMAGE_TYPES: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/gif': 'gif',
+  'image/avif': 'avif',
+}
+
 // ══════════════════════════════════════════════════════════════════════════════
 // CORS
 // ══════════════════════════════════════════════════════════════════════════════
@@ -38,6 +50,7 @@ function corsHeaders(origin: string | null): HeadersInit {
   const allowOrigin = origin && ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0]
   return {
     'Access-Control-Allow-Origin': allowOrigin,
+    'Access-Control-Allow-Credentials': 'true',
     'Access-Control-Allow-Methods': 'GET,PUT,POST,PATCH,DELETE,OPTIONS',
     'Access-Control-Allow-Headers': 'Authorization,Content-Type',
     'Access-Control-Max-Age': '86400',
@@ -102,18 +115,62 @@ async function verifyToken(token: string, secret: string): Promise<boolean> {
   }
 }
 
+function hasSafeBodySize(request: Request, maxBytes: number): boolean {
+  const contentLength = request.headers.get('Content-Length')
+  if (!contentLength) return true
+  const bytes = Number(contentLength)
+  return Number.isFinite(bytes) && bytes <= maxBytes
+}
+
+async function readJsonBody<T>(request: Request, maxBytes = MAX_JSON_BYTES): Promise<T | null> {
+  if (!hasSafeBodySize(request, maxBytes)) return null
+  return request.json().catch(() => null) as Promise<T | null>
+}
+
+function bytesEqual(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.length !== b.length) return false
+  let diff = 0
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i]
+  return diff === 0
+}
+
 function extractToken(request: Request): string | null {
   const auth = request.headers.get('Authorization')
   if (!auth?.startsWith('Bearer ')) return null
   return auth.slice(7)
 }
 
+function getCookie(request: Request, name: string): string | null {
+  const cookieHeader = request.headers.get('Cookie')
+  if (!cookieHeader) return null
+
+  for (const cookie of cookieHeader.split(';')) {
+    const [rawName, ...rawValue] = cookie.trim().split('=')
+    if (rawName === name) return rawValue.join('=')
+  }
+
+  return null
+}
+
+function extractAuthToken(request: Request): string | null {
+  return extractToken(request) || getCookie(request, AUTH_COOKIE_NAME)
+}
+
 async function requireAuth(request: Request, env: Env): Promise<Response | null> {
-  const token = extractToken(request)
+  const token = extractAuthToken(request)
   if (!token || !(await verifyToken(token, env.JWT_SECRET))) {
     return json({ error: 'Unauthorized' }, 401)
   }
   return null // auth passed
+}
+
+async function hasAuth(request: Request, env: Env): Promise<boolean> {
+  const token = extractAuthToken(request)
+  return !!token && await verifyToken(token, env.JWT_SECRET)
+}
+
+function authCookieHeader(token: string, maxAge = 86400): string {
+  return `${AUTH_COOKIE_NAME}=${token}; Domain=.menggekkd.me; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -139,6 +196,8 @@ const KV_KEYS = {
   embeds: 'data:embeds',
   workProcesses: 'data:workProcesses',
   documents: 'data:documents',
+  content: 'data:content',
+  assets: 'data:assets',
 } as const
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -166,19 +225,25 @@ function addRoute(method: string, path: string, handler: Handler): void {
 // ── Auth ──────────────────────────────────────────────────────────────────
 
 addRoute('POST', '/api/auth/login', async (request, env, _params) => {
-  const { password } = await request.json().catch(() => ({}))
+  const { password } = await readJsonBody<{ password?: string }>(request).then(body => body || {})
   if (!password) return json({ error: 'Password required' }, 400)
 
   const encoder = new TextEncoder()
   const hashBuffer = await crypto.subtle.digest('SHA-256', encoder.encode(password))
   const hashHex = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('')
 
-  if (hashHex !== env.ADMIN_PASSWORD_HASH) {
+  const actual = encoder.encode(hashHex)
+  const expected = encoder.encode(env.ADMIN_PASSWORD_HASH)
+  if (!bytesEqual(actual, expected)) {
     return json({ error: 'Invalid password' }, 401)
   }
 
   const token = await createToken(env.JWT_SECRET)
-  return json({ token })
+  return json({ token }, 200, { 'Set-Cookie': authCookieHeader(token) })
+})
+
+addRoute('POST', '/api/auth/logout', async (_request, _env, _params) => {
+  return json({ ok: true }, 200, { 'Set-Cookie': authCookieHeader('', 0) })
 })
 
 // ── Artworks (GET public, PUT protected) ──────────────────────────────────
@@ -191,7 +256,7 @@ addRoute('GET', '/api/artworks', async (_request, env, _params) => {
 addRoute('PUT', '/api/artworks', async (request, env, _params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
-  const data = await request.json().catch(() => null)
+  const data = await readJsonBody<unknown>(request)
   if (!Array.isArray(data)) return json({ error: 'Expected array' }, 400)
   await kvPutList(env.DATA_KV, KV_KEYS.artworks, data)
   return json({ ok: true, count: data.length })
@@ -207,7 +272,7 @@ addRoute('GET', '/api/embeds', async (_request, env, _params) => {
 addRoute('PUT', '/api/embeds', async (request, env, _params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
-  const data = await request.json().catch(() => null)
+  const data = await readJsonBody<unknown>(request)
   if (!Array.isArray(data)) return json({ error: 'Expected array' }, 400)
   await kvPutList(env.DATA_KV, KV_KEYS.embeds, data)
   return json({ ok: true, count: data.length })
@@ -223,10 +288,81 @@ addRoute('GET', '/api/work-processes', async (_request, env, _params) => {
 addRoute('PUT', '/api/work-processes', async (request, env, _params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
-  const data = await request.json().catch(() => null)
+  const data = await readJsonBody<unknown>(request)
   if (!Array.isArray(data)) return json({ error: 'Expected array' }, 400)
   await kvPutList(env.DATA_KV, KV_KEYS.workProcesses, data)
   return json({ ok: true, count: data.length })
+})
+
+// ── Legacy Content/Assets compatibility (KV) ─────────────────────────────
+
+addRoute('GET', '/api/content', async (_request, env, _params) => {
+  const data = await kvGetList<Record<string, unknown>>(env.DATA_KV, KV_KEYS.content)
+  return json(data)
+})
+
+addRoute('GET', '/api/content/:slug', async (_request, env, params) => {
+  const data = await kvGetList<Record<string, unknown>>(env.DATA_KV, KV_KEYS.content)
+  const record = data.find(item => item.slug === params.slug)
+  if (!record) return json({ error: 'Content not found' }, 404)
+  return json(record)
+})
+
+addRoute('PUT', '/api/content/:slug', async (request, env, params) => {
+  const authErr = await requireAuth(request, env)
+  if (authErr) return authErr
+  const body = await readJsonBody<Record<string, unknown>>(request)
+  if (!body) return json({ error: 'Invalid body' }, 400)
+  const data = await kvGetList<Record<string, unknown>>(env.DATA_KV, KV_KEYS.content)
+  const record = {
+    ...body,
+    slug: params.slug,
+    updatedAt: new Date().toISOString(),
+  }
+  const idx = data.findIndex(item => item.slug === params.slug)
+  if (idx >= 0) data[idx] = record
+  else data.push(record)
+  await kvPutList(env.DATA_KV, KV_KEYS.content, data)
+  return json(record)
+})
+
+addRoute('DELETE', '/api/content/:slug', async (request, env, params) => {
+  const authErr = await requireAuth(request, env)
+  if (authErr) return authErr
+  const data = await kvGetList<Record<string, unknown>>(env.DATA_KV, KV_KEYS.content)
+  await kvPutList(env.DATA_KV, KV_KEYS.content, data.filter(item => item.slug !== params.slug))
+  return json({ ok: true })
+})
+
+addRoute('GET', '/api/assets', async (_request, env, _params) => {
+  const data = await kvGetList<Record<string, unknown>>(env.DATA_KV, KV_KEYS.assets)
+  return json(data)
+})
+
+addRoute('PUT', '/api/assets/:name', async (request, env, params) => {
+  const authErr = await requireAuth(request, env)
+  if (authErr) return authErr
+  const body = await readJsonBody<Record<string, unknown>>(request)
+  if (!body) return json({ error: 'Invalid body' }, 400)
+  const data = await kvGetList<Record<string, unknown>>(env.DATA_KV, KV_KEYS.assets)
+  const record = {
+    ...body,
+    name: params.name,
+    updatedAt: new Date().toISOString(),
+  }
+  const idx = data.findIndex(item => item.name === params.name)
+  if (idx >= 0) data[idx] = record
+  else data.push(record)
+  await kvPutList(env.DATA_KV, KV_KEYS.assets, data)
+  return json(record)
+})
+
+addRoute('DELETE', '/api/assets/:name', async (request, env, params) => {
+  const authErr = await requireAuth(request, env)
+  if (authErr) return authErr
+  const data = await kvGetList<Record<string, unknown>>(env.DATA_KV, KV_KEYS.assets)
+  await kvPutList(env.DATA_KV, KV_KEYS.assets, data.filter(item => item.name !== params.name))
+  return json({ ok: true })
 })
 
 // ── Documents (D1 primary, KV cache) ────────────────────────────────────
@@ -284,11 +420,16 @@ const DOCS_PUBLIC_CACHE_KEY = 'cache:documents:public'
 
 addRoute('GET', '/api/documents', async (request, env, _params) => {
   const url = new URL(request.url)
-  const visibility = url.searchParams.get('visibility')
+  const authenticated = await hasAuth(request, env)
+  const visibility = authenticated
+    ? url.searchParams.get('visibility')
+    : 'public'
+  const section = url.searchParams.get('section')
+  const canUseCache = !section
 
   // 1. Try KV cache
   const cacheKey = visibility === 'public' ? DOCS_PUBLIC_CACHE_KEY : DOCS_CACHE_KEY
-  const cached = await env.DATA_KV.get(cacheKey)
+  const cached = canUseCache ? await env.DATA_KV.get(cacheKey) : null
   if (cached) {
     try { return json(JSON.parse(cached)) } catch { /* fall through */ }
   }
@@ -301,7 +442,6 @@ addRoute('GET', '/api/documents', async (request, env, _params) => {
     conditions.push(`visibility = ?`)
     params.push(visibility)
   }
-  const section = url.searchParams.get('section')
   if (section) {
     conditions.push(`section = ?`)
     params.push(section)
@@ -316,15 +456,34 @@ addRoute('GET', '/api/documents', async (request, env, _params) => {
   await populateDocFolders(env.DB, rows)
 
   // 3. Populate cache
-  await env.DATA_KV.put(cacheKey, JSON.stringify(rows), { expirationTtl: 300 })
+  if (canUseCache) {
+    await env.DATA_KV.put(cacheKey, JSON.stringify(rows), { expirationTtl: 300 })
+  }
 
   return json(rows)
+})
+
+addRoute('GET', '/api/documents/:slug', async (request, env, params) => {
+  const row = await env.DB.prepare(
+    `SELECT * FROM documents WHERE slug = ?`
+  ).bind(params.slug).first<DocRow>()
+
+  if (!row) return json({ error: 'Document not found' }, 404)
+
+  const authenticated = await hasAuth(request, env)
+  if (row.visibility === 'private' && !authenticated) {
+    return json({ error: 'Unauthorized' }, 401)
+  }
+
+  const docs = [docRowToRecord(row)]
+  await populateDocFolders(env.DB, docs)
+  return json(docs[0])
 })
 
 addRoute('PUT', '/api/documents', async (request, env, _params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
-  const data = await request.json().catch(() => null)
+  const data = await readJsonBody<unknown>(request)
   if (!Array.isArray(data)) return json({ error: 'Expected array' }, 400)
 
   for (const doc of data) {
@@ -406,7 +565,7 @@ addRoute('GET', '/api/doc-folders', async (request, env, _params) => {
 addRoute('PUT', '/api/doc-folders', async (request, env, _params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
-  const data = await request.json().catch(() => null)
+  const data = await readJsonBody<Array<Record<string, unknown>>>(request)
   if (!Array.isArray(data)) return json({ error: 'Expected array' }, 400)
 
   const section = new URL(request.url).searchParams.get('section') || 'docs'
@@ -425,7 +584,7 @@ addRoute('PUT', '/api/doc-folders', async (request, env, _params) => {
 addRoute('PATCH', '/api/doc-folders/:id', async (request, env, params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
-  const patch = await request.json().catch(() => null)
+  const patch = await readJsonBody<Record<string, unknown>>(request)
   if (!patch) return json({ error: 'Invalid body' }, 400)
 
   if (patch.name) {
@@ -449,7 +608,7 @@ addRoute('DELETE', '/api/doc-folders/:id', async (request, env, params) => {
 addRoute('POST', '/api/documents/:slug/folders', async (request, env, params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
-  const { folderId } = await request.json().catch(() => ({}))
+  const { folderId } = await readJsonBody<{ folderId?: string }>(request).then(body => body || {})
   if (!folderId) return json({ error: 'folderId required' }, 400)
 
   await env.DB.prepare(
@@ -522,9 +681,24 @@ addRoute('GET', '/api/images', async (_request, env, _params) => {
   return json(rows)
 })
 
+addRoute('GET', '/api/images/:id', async (_request, env, params) => {
+  const row = await env.DB.prepare(
+    `SELECT * FROM images WHERE id = ?`
+  ).bind(params.id).first<Record<string, unknown>>()
+
+  if (!row) return json({ error: 'Image not found' }, 404)
+
+  const folders = await getImageFolders(env.DB, params.id)
+  return json(dbImageRow(row, folders))
+})
+
 addRoute('POST', '/api/images/upload', async (request, env, _params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
+
+  if (!hasSafeBodySize(request, MAX_UPLOAD_FILES * MAX_IMAGE_BYTES + 64 * 1024)) {
+    return json({ error: 'Upload too large' }, 413)
+  }
 
   const contentType = request.headers.get('Content-Type') || ''
   if (!contentType.includes('multipart/form-data')) {
@@ -541,14 +715,18 @@ addRoute('POST', '/api/images/upload', async (request, env, _params) => {
   if (dimsRaw) { try { dimensions = JSON.parse(dimsRaw) } catch { /* ignore */ } }
 
   if (files.length === 0) return json({ error: 'No files provided' }, 400)
+  if (files.length > MAX_UPLOAD_FILES) return json({ error: `Too many files; maximum is ${MAX_UPLOAD_FILES}` }, 400)
 
   const newRecords: Record<string, unknown>[] = []
 
   for (const [i, file] of files.entries()) {
+    const mime = file.type || ''
+    const ext = ALLOWED_IMAGE_TYPES[mime]
+    if (!ext) return json({ error: `Unsupported image type: ${mime || 'unknown'}` }, 400)
+    if (file.size > MAX_IMAGE_BYTES) return json({ error: `Image exceeds ${MAX_IMAGE_BYTES / 1024 / 1024}MB limit` }, 413)
+
     const id = crypto.randomUUID()
-    const ext = file.name.includes('.') ? file.name.split('.').pop() || 'webp' : 'webp'
     const r2Key = `images/${id}.${ext}`
-    const mime = file.type || 'image/webp'
     const dims = dimensions[String(i)] || {}
 
     await env.IMAGE_R2.put(r2Key, file.stream(), {
@@ -629,7 +807,7 @@ addRoute('PATCH', '/api/images/:id', async (request, env, params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
 
-  const patch = await request.json().catch(() => null)
+  const patch = await readJsonBody<Record<string, any>>(request)
   if (!patch || typeof patch !== 'object') return json({ error: 'Invalid patch' }, 400)
 
   // Build dynamic SET clause
@@ -704,7 +882,7 @@ addRoute('PATCH', '/api/images/:id', async (request, env, params) => {
 addRoute('POST', '/api/images/:id/folders', async (request, env, params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
-  const { folderName } = await request.json().catch(() => ({}))
+  const { folderName } = await readJsonBody<{ folderName?: string }>(request).then(body => body || {})
   if (!folderName) return json({ error: 'folderName required' }, 400)
 
   await env.DB.prepare(
@@ -746,7 +924,7 @@ addRoute('PUT', '/api/image-folders', async (request, env, _params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
 
-  const data = await request.json().catch(() => null)
+  const data = await readJsonBody<Array<Record<string, unknown>>>(request)
   if (!Array.isArray(data)) return json({ error: 'Expected array' }, 400)
 
   // Full replacement: delete all, re-insert
@@ -767,7 +945,7 @@ addRoute('PUT', '/api/image-folders', async (request, env, _params) => {
 addRoute('PATCH', '/api/image-folders/:id', async (request, env, params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
-  const patch = await request.json().catch(() => null)
+  const patch = await readJsonBody<Record<string, unknown>>(request)
   if (!patch) return json({ error: 'Invalid body' }, 400)
 
   if (patch.name) {

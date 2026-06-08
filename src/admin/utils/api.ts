@@ -118,6 +118,7 @@ async function request<T>(
       headers,
       body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined,
       signal: controller.signal,
+      credentials: 'include',
     })
 
     if (!res.ok) {
@@ -149,6 +150,7 @@ export async function login(password: string): Promise<string> {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ password }),
+    credentials: 'include',
   })
 
   if (res.ok) {
@@ -163,6 +165,10 @@ export async function login(password: string): Promise<string> {
 }
 
 export function logout(): void {
+  fetch(`${API_BASE}/api/auth/logout`, {
+    method: 'POST',
+    credentials: 'include',
+  }).catch(() => {})
   clearToken()
 }
 
@@ -175,22 +181,22 @@ export function isAuthenticated(): boolean {
 // ══════════════════════════════════════════════════════════════════════════════
 
 export async function listImages(): Promise<ImageRecord[]> {
-  return request('GET', '/images')
+  return request('GET', '/api/images')
 }
 
 export async function uploadImages(files: FileList | File[]): Promise<ImageRecord[]> {
   const formData = new FormData()
   const fileArray = Array.from(files)
   fileArray.forEach(f => formData.append('files', f))
-  return request('POST', '/images/upload', formData)
+  return request('POST', '/api/images/upload', formData)
 }
 
 export async function deleteImage(id: string): Promise<void> {
-  return request('DELETE', `/images/${id}`)
+  return request('DELETE', `/api/images/${id}`)
 }
 
 export async function getImageUrl(id: string): Promise<string> {
-  const rec = await request<ImageRecord>('GET', `/images/${id}`)
+  const rec = await request<ImageRecord>('GET', `/api/images/${id}`)
   return rec.url
 }
 
@@ -199,19 +205,19 @@ export async function getImageUrl(id: string): Promise<string> {
 // ══════════════════════════════════════════════════════════════════════════════
 
 export async function listContent(): Promise<ContentRecord[]> {
-  return request('GET', '/content')
+  return request('GET', '/api/content')
 }
 
 export async function getContent(slug: string): Promise<ContentRecord> {
-  return request('GET', `/content/${slug}`)
+  return request('GET', `/api/content/${slug}`)
 }
 
 export async function saveContent(record: Partial<ContentRecord> & { slug: string }): Promise<ContentRecord> {
-  return request('PUT', `/content/${record.slug}`, record)
+  return request('PUT', `/api/content/${record.slug}`, record)
 }
 
 export async function deleteContent(slug: string): Promise<void> {
-  return request('DELETE', `/content/${slug}`)
+  return request('DELETE', `/api/content/${slug}`)
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -219,15 +225,15 @@ export async function deleteContent(slug: string): Promise<void> {
 // ══════════════════════════════════════════════════════════════════════════════
 
 export async function listAssets(): Promise<AssetRecord[]> {
-  return request('GET', '/assets')
+  return request('GET', '/api/assets')
 }
 
 export async function saveAsset(record: Partial<AssetRecord> & { name: string }): Promise<AssetRecord> {
-  return request('PUT', `/assets/${record.name}`, record)
+  return request('PUT', `/api/assets/${record.name}`, record)
 }
 
 export async function deleteAsset(name: string): Promise<void> {
-  return request('DELETE', `/assets/${name}`)
+  return request('DELETE', `/api/assets/${name}`)
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -235,7 +241,7 @@ export async function deleteAsset(name: string): Promise<void> {
 // ══════════════════════════════════════════════════════════════════════════════
 
 export async function getStats(): Promise<AdminStats> {
-  return request('GET', '/stats')
+  return request('GET', '/api/stats')
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -280,6 +286,7 @@ export async function uploadImagesToAPI(files: File[], folders?: string[]): Prom
       method: 'POST',
       headers,
       body: formData,
+      credentials: 'include',
     })
     if (res.ok) {
       const data = await res.json()
@@ -328,7 +335,7 @@ function extractImageDimensions(file: File): Promise<{ width: number; height: nu
 /** Fetch image list from Worker. Falls back to localStorage. */
 export async function fetchImagesFromAPI(): Promise<ImageRecord[]> {
   try {
-    const res = await fetch(`${API_BASE}/api/images`)
+    const res = await fetch(`${API_BASE}/api/images`, { credentials: 'include' })
     if (res.ok) {
       const raw = await res.json()
       // If API is empty but localStorage has data (offline uploads), keep localStorage
@@ -355,6 +362,7 @@ export async function deleteImageViaAPI(id: string): Promise<boolean> {
     const res = await fetch(`${API_BASE}/api/images/${encodeURIComponent(id)}`, {
       method: 'DELETE',
       headers: token ? { Authorization: `Bearer ${token}` } : {},
+      credentials: 'include',
     })
     if (res.ok) {
       cacheRemoveImage(id)
@@ -379,6 +387,7 @@ export async function updateImageViaAPI(id: string, patch: Partial<ImageRecord>)
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: JSON.stringify(patch),
+      credentials: 'include',
     })
     if (res.ok) {
       cacheUpdateImage(id, patch)
@@ -396,7 +405,7 @@ export async function updateImageViaAPI(id: string, patch: Partial<ImageRecord>)
 
 export async function fetchFoldersFromAPI(): Promise<ImageFolder[]> {
   try {
-    const res = await fetch(`${API_BASE}/api/image-folders`)
+    const res = await fetch(`${API_BASE}/api/image-folders`, { credentials: 'include' })
     if (res.ok) {
       const apiData = await res.json()
       // Merge: if API is empty but localStorage has data, keep localStorage (offline-created folders)
@@ -424,6 +433,7 @@ export async function saveFoldersToAPI(folders: ImageFolder[]): Promise<boolean>
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: JSON.stringify(folders),
+      credentials: 'include',
     })
     if (res.ok) {
       cacheSetFolders(folders)
@@ -448,6 +458,7 @@ export async function renameFolderViaAPI(id: string, patch: { name?: string; par
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: JSON.stringify(patch),
+      credentials: 'include',
     })
     if (res.ok && _folderCache) {
       const f = _folderCache.find(fd => fd.id === id)
@@ -490,7 +501,7 @@ export async function initImageStore(): Promise<void> {
 
 /** Generic API fetch helper — throws on network error, returns [] on empty */
 async function fetchFromAPI(path: string): Promise<unknown[]> {
-  const res = await fetch(`${API_BASE}${path}?t=${Date.now()}`)
+  const res = await fetch(`${API_BASE}${path}?t=${Date.now()}`, { credentials: 'include' })
   if (!res.ok) throw new Error(`API ${res.status}`)
   return res.json()
 }
@@ -574,6 +585,7 @@ export function moveImagesToFolder(ids: string[], folder: string): void {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify({ folderName: folder }),
+      credentials: 'include',
     }).catch(() => {})
   })
   // Update cache
@@ -597,6 +609,7 @@ export async function addImageToFolder(imageId: string, folderName: string): Pro
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify({ folderName }),
+      credentials: 'include',
     })
     if (res.ok) {
       const data = await res.json()
@@ -617,6 +630,7 @@ export async function removeImageFromFolder(imageId: string, folderName: string)
     const res = await fetch(`${API_BASE}/api/images/${encodeURIComponent(imageId)}/folders/${encodeURIComponent(folderName)}`, {
       method: 'DELETE',
       headers: token ? { Authorization: `Bearer ${token}` } : {},
+      credentials: 'include',
     })
     if (res.ok) {
       const data = await res.json()

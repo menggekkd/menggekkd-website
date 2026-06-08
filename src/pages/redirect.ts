@@ -8,6 +8,7 @@ import { getLang } from '../data/i18n.ts'
 import { registerPageRerender } from '../utils/language.ts'
 import thinkingIcon from '../assets/icons/ui/Icon_mengmoji-thinking.webp'
 import { updateSEO } from '../utils/seo.ts'
+import { getSafeNavigationUrl } from '../utils/safeUrl.ts'
 
 function renderPage(): void {
   const lang = getLang()
@@ -17,6 +18,7 @@ function renderPage(): void {
 
   const urlParams = new URLSearchParams(window.location.search)
   const targetURL = urlParams.get('target') || ''
+  const safeTargetURL = getSafeNavigationUrl(targetURL)
 
   const card = document.createElement('div')
   card.className = 'standalone-card'
@@ -33,9 +35,25 @@ function renderPage(): void {
   const desc = document.createElement('p')
   desc.className = 'standalone-desc'
   if (targetURL) {
-    desc.innerHTML = lang === 'zh'
-      ? `您正要离开萌哥的网站！该链接由第三方提供：<br><br><strong style="word-break: break-all; color: var(--color-text-primary);">${targetURL}</strong><br><br>切勿在不受信任的网站上输入任何您的个人敏感信息！`
-      : `You are about to leave MengGe's website! This link is provided by a third party:<br><br><strong style="word-break: break-all; color: var(--color-text-primary);">${targetURL}</strong><br><br>Never enter any sensitive personal information on untrusted websites!`
+    desc.append(
+      lang === 'zh'
+        ? '您正要离开萌哥的网站！该链接由第三方提供：'
+        : 'You are about to leave MengGe\'s website! This link is provided by a third party:',
+      document.createElement('br'),
+      document.createElement('br'),
+    )
+    const targetText = document.createElement('strong')
+    targetText.style.wordBreak = 'break-all'
+    targetText.style.color = 'var(--color-text-primary)'
+    targetText.textContent = safeTargetURL || targetURL
+    desc.append(
+      targetText,
+      document.createElement('br'),
+      document.createElement('br'),
+      lang === 'zh'
+        ? '切勿在不受信任的网站上输入任何您的个人敏感信息！'
+        : 'Never enter any sensitive personal information on untrusted websites!',
+    )
   } else {
     desc.textContent = lang === 'zh' ? '未提供目标链接。' : 'No target URL provided.'
   }
@@ -47,7 +65,7 @@ function renderPage(): void {
   btnYes.className = 'standalone-btn standalone-btn-primary'
   btnYes.innerHTML = `<i class="fa-solid fa-check" aria-hidden="true"></i> ${lang === 'zh' ? '让我访问！' : 'Continue!'}`
   btnYes.addEventListener('click', () => {
-    window.location.href = targetURL || '/'
+    window.location.href = safeTargetURL || '/'
   })
 
   const btnNo = document.createElement('button')
@@ -57,7 +75,7 @@ function renderPage(): void {
     window.location.href = '/'
   })
 
-  if (targetURL) {
+  if (safeTargetURL) {
     actions.append(btnNo, btnYes)
   } else {
     actions.appendChild(btnNo)
