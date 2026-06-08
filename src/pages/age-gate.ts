@@ -9,6 +9,7 @@ import { registerPageRerender } from '../utils/language.ts'
 import thinkingIcon from '../assets/icons/ui/Icon_mengmoji-thinking.webp'
 import susIcon from '../assets/icons/ui/Icon-mengmoji-sus.webp'
 import { updateSEO } from '../utils/seo.ts'
+import { getSafeNavigationUrl, isSameSiteNavigationUrl } from '../utils/safeUrl.ts'
 
 function renderPage(): void {
   const lang = getLang()
@@ -19,10 +20,13 @@ function renderPage(): void {
   // Extract target URL
   const urlParams = new URLSearchParams(window.location.search)
   const targetURL = urlParams.get('target') || '/'
+  const safeTargetURL = isSameSiteNavigationUrl(targetURL)
+    ? getSafeNavigationUrl(targetURL) || '/'
+    : '/'
 
   // Check if already verified
   if (sessionStorage.getItem('ageVerified') === 'true') {
-    window.location.href = targetURL
+    window.location.href = safeTargetURL
     return
   }
 
@@ -110,7 +114,7 @@ function renderPage(): void {
     }
     if (age >= 18) {
       sessionStorage.setItem('ageVerified', 'true')
-      window.location.href = targetURL
+      window.location.href = safeTargetURL
     } else {
       showDenial()
     }

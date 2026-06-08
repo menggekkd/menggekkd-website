@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test": "vitest run",
     "build": "tsc && vite build",
     "build:admin": "tsc && vite build --config vite.admin.config.ts && mv dist-admin/admin.html dist-admin/index.html",
     "build:docs": "tsc && vite build --config vite.docs.config.ts && cp dist-docs/docs/index.html dist-docs/index.html",
@@ -13,12 +14,16 @@
     "worker:deploy": "cd worker && npx wrangler deploy"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260608.1",
     "@types/node": "^25.7.0",
+    "jsdom": "^29.1.1",
     "typescript": "~6.0.2",
     "vite": "^8.0.10",
-    "vite-plugin-sitemap": "^0.8.1"
+    "vite-plugin-sitemap": "^0.8.1",
+    "vitest": "^4.1.8"
   },
   "dependencies": {
+    "dompurify": "^3.4.8",
     "marked": "^18.0.4"
   }
 }

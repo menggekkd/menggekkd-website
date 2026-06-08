@@ -9,18 +9,18 @@ import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
 import { registerPageRerender } from '../utils/language.ts'
 
 // Admin document bridge (loaded dynamically)
-import { getAdminDocument, adminDocToIDocumentData, initDataBridge } from '../admin/data/bridge.ts'
+import { fetchAdminDocument, getAdminDocument, adminDocToIDocumentData, initDataBridge } from '../admin/data/bridge.ts'
 import { getLang } from '../data/i18n.ts'
 
 setupExternalLinkInterceptor()
 
-function loadDocument() {
+async function loadDocument() {
   // Check for admin-created document via ?slug= parameter
   const params = new URLSearchParams(window.location.search)
   const slug = params.get('slug')
 
   if (slug) {
-    const adminDoc = getAdminDocument(slug)
+    const adminDoc = getAdminDocument(slug) || await fetchAdminDocument(slug)
     if (adminDoc) {
       const lang = getLang()
       const data = adminDocToIDocumentData(adminDoc, lang)
@@ -48,6 +48,6 @@ function loadDocument() {
 
 async function init() {
   await initDataBridge()
-  loadDocument()
+  await loadDocument()
 }
 init()

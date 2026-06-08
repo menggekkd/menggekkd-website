@@ -12,6 +12,7 @@
  * Used by: Admin save → Admin preview → Document Page rendering
  */
 import { marked, Renderer } from 'marked'
+import createDOMPurify from 'dompurify'
 
 // ══════════════════════════════════════════════════════════════════════════════
 // Emoji shortcode map (GitHub-style)
@@ -70,7 +71,8 @@ function processFootnotes(md: string): { html: string; footnotes: Footnote[] } {
   processed = processed.replace(/\[\^([^\]]+)\](?!\:)/g, (_, label) => {
     const idx = footnotes.findIndex(f => f.label === label)
     if (idx >= 0) {
-      return `<sup class="doc-footnote-ref" id="fnref-${label}"><a href="#fn-${label}" title="${footnotes[idx].content.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}">[${idx + 1}]</a></sup>`
+      const safeLabel = escapeAttr(label)
+      return `<sup class="doc-footnote-ref" id="fnref-${safeLabel}"><a href="#fn-${safeLabel}" title="${escapeAttr(footnotes[idx].content)}">[${idx + 1}]</a></sup>`
     }
     return `[^${label}]`
   })
@@ -80,8 +82,37 @@ function processFootnotes(md: string): { html: string; footnotes: Footnote[] } {
 
 function processDefinitionLists(md: string): string {
   return md.replace(/^(.+)\n((?:: .+(?:\n|$))+)/gm, (_, term, defs) => {
-    const items = defs.trim().split('\n').map((d: string) => `<dd>${d.replace(/^: /, '')}</dd>`).join('')
-    return `<dl class="doc-def-list"><dt>${term}</dt>${items}</dl>`
+    const items = defs.trim().split('\n').map((d: string) => `<dd>${escapeHtml(d.replace(/^: /, ''))}</dd>`).join('')
+    return `<dl class="doc-def-list"><dt>${escapeHtml(term)}</dt>${items}</dl>`
+  })
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+}
+
+function escapeAttr(value: string): string {
+  return escapeHtml(value).replace(/"/g, '&quot;')
+}
+
+function isAllowedLink(href: string): boolean {
+  if (href.startsWith('#') || href.startsWith('/')) return true
+  try {
+    const url = new URL(href, 'https://menggekkd.me')
+    return url.protocol === 'http:' || url.protocol === 'https:' || url.protocol === 'mailto:'
+  } catch {
+    return false
+  }
+}
+
+function sanitizeHtml(html: string): string {
+  return createDOMPurify(window as unknown as Parameters<typeof createDOMPurify>[0]).sanitize(html, {
+    USE_PROFILES: { html: true },
+    ADD_ATTR: ['target', 'rel', 'data-copy-code', 'data-copy-label', 'aria-label', 'aria-hidden'],
+    ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto):|\/|#)/i,
   })
 }
 
@@ -113,26 +144,27 @@ const renderer = new Renderer()
 renderer.code = function (tok: { text: string; lang?: string }): string {
   const escaped = tok.text
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-  const langLabel = tok.lang || 'plaintext'
+  const langLabel = escapeHtml(tok.lang || 'plaintext')
   return `<div class="doc-code-block">
 <div class="doc-code-header">
 <span class="doc-code-type">${langLabel}</span>
-<button class="doc-code-copy" onclick="(function(b){var p=b.parentElement.nextElementSibling.querySelector('code');navigator.clipboard.writeText(p.textContent||'').then(function(){b.classList.add('is-copied');b.innerHTML='<i class=\\'fa-solid fa-check\\'></i> Copied';setTimeout(function(){b.classList.remove('is-copied');b.innerHTML='<i class=\\'fa-regular fa-copy\\'></i> Copy'},2000)}).catch(function(){b.classList.add('is-error');setTimeout(function(){b.classList.remove('is-error')},1500)})})(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+<button class="doc-code-copy" type="button" data-copy-code aria-label="Copy code"><i class="fa-regular fa-copy" aria-hidden="true"></i><span data-copy-label>Copy</span></button>
 </div>
 <pre><code>${escaped}</code></pre>
 </div>`
 }
 
 renderer.link = function (tok: { href: string; title?: string | null; text: string }): string {
-  const titleAttr = tok.title ? ` title="${tok.title}"` : ''
+  if (!isAllowedLink(tok.href)) return tok.text
+  const titleAttr = tok.title ? ` title="${escapeAttr(tok.title)}"` : ''
   const isExternal = tok.href.startsWith('http://') || tok.href.startsWith('https://')
   const targetAttr = isExternal ? ' target="_blank" rel="noopener noreferrer"' : ''
-  return `<a href="${tok.href}"${titleAttr}${targetAttr}>${tok.text}</a>`
+  return `<a href="${escapeAttr(tok.href)}"${titleAttr}${targetAttr}>${tok.text}</a>`
 }
 
 renderer.heading = function (tok: { text: string; depth: number }): string {
   const id = tok.text.toLowerCase().replace(/[^\w]+/g, '-').replace(/(^-|-$)/g, '')
-  return `<h${tok.depth} id="${id}">${tok.text}</h${tok.depth}>`
+  return `<h${tok.depth} id="${escapeAttr(id)}">${tok.text}</h${tok.depth}>`
 }
 
 marked.use({ renderer, gfm: true, breaks: false })
@@ -155,5 +187,5 @@ export function markdownToHtml(md: string): string {
 
   result += buildFootnoteSection(footnotes)
 
-  return result
+  return sanitizeHtml(result)
 }
