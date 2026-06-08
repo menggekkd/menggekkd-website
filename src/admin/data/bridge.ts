@@ -19,7 +19,27 @@
 import type { Artwork } from '../../data/artworks.ts'
 import type { EmbedItem } from '../../data/embeds.ts'
 import type { IWorkProcess } from '../../data/work-process.ts'
-import type { IDocumentData, IDocumentMeta } from '../../data/document.ts'
+import type { IDocumentData } from '../../data/document.ts'
+import {
+  adminDocumentSchema,
+  artworkListSchema,
+  countedOkResponseSchema,
+  docFolderListSchema,
+  docFolderPatchSchema,
+  embedItemListSchema,
+  okResponseSchema,
+  parseAdminDocumentList,
+  parseArtworkList,
+  parseDocFolderList,
+  parseEmbedItemList,
+  parseResponse,
+  parseWorkProcessList,
+  workProcessListSchema,
+  type AdminDocument,
+  type DocFolder,
+} from '../../shared/contracts/index.ts'
+
+export type { AdminDocument, DocFolder } from '../../shared/contracts/index.ts'
 
 // ══════════════════════════════════════════════════════════════════════════════
 // API Configuration
@@ -39,26 +59,27 @@ function getToken(): string | null {
 // HTTP helpers (lightweight fetch wrappers)
 // ══════════════════════════════════════════════════════════════════════════════
 
-async function apiGet<T>(path: string): Promise<T[]> {
+async function apiGet<T>(path: string, parser: (input: unknown) => T[]): Promise<T[]> {
   const token = getToken()
   const headers: Record<string, string> = {}
   if (token) headers['Authorization'] = `Bearer ${token}`
   const res = await fetch(`${API_BASE}${path}?t=${Date.now()}`, { headers, credentials: 'include' })
   if (!res.ok) throw new Error(`API ${res.status}`)
-  return res.json()
+  return parser(await res.json())
 }
 
-async function apiGetOne<T>(path: string): Promise<T> {
+async function apiGetOne<T>(path: string, parser: (input: unknown) => T): Promise<T> {
   const token = getToken()
   const headers: Record<string, string> = {}
   if (token) headers['Authorization'] = `Bearer ${token}`
   const res = await fetch(`${API_BASE}${path}?t=${Date.now()}`, { headers, credentials: 'include' })
   if (!res.ok) throw new Error(`API ${res.status}`)
-  return res.json()
+  return parser(await res.json())
 }
 
-async function apiPut<T>(path: string, data: T[]): Promise<boolean> {
+async function apiPut<T>(path: string, data: T[], parser: (input: unknown) => T[]): Promise<boolean> {
   try {
+    const payload = parser(data)
     const token = getToken()
     const res = await fetch(`${API_BASE}${path}`, {
       method: 'PUT',
@@ -66,7 +87,7 @@ async function apiPut<T>(path: string, data: T[]): Promise<boolean> {
         'Content-Type': 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: JSON.stringify(data),
+      body: JSON.stringify(payload),
       credentials: 'include',
     })
     if (!res.ok) {
@@ -79,6 +100,7 @@ async function apiPut<T>(path: string, data: T[]): Promise<boolean> {
       }
       return false
     }
+    parseResponse(countedOkResponseSchema, await res.json())
     return true
   } catch (e) {
     console.error(`[Bridge] PUT ${path} network error:`, e)
@@ -129,10 +151,10 @@ function dispatchChange(key: string): void {
 export async function initDataBridge(): Promise<void> {
   try {
     const [artworks, embeds, workProcesses, documents] = await Promise.all([
-      apiGet<Artwork>('/api/artworks'),
-      apiGet<EmbedItem>('/api/embeds'),
-      apiGet<IWorkProcess>('/api/work-processes'),
-      apiGet<AdminDocument>('/api/documents'),
+      apiGet<Artwork>('/api/artworks', input => parseArtworkList(input) as Artwork[]),
+      apiGet<EmbedItem>('/api/embeds', input => parseEmbedItemList(input) as EmbedItem[]),
+      apiGet<IWorkProcess>('/api/work-processes', input => parseWorkProcessList(input) as IWorkProcess[]),
+      apiGet<AdminDocument>('/api/documents', parseAdminDocumentList),
     ])
 
     // API is source of truth — always use its data, sync to localStorage
@@ -159,6 +181,7 @@ async function saveThroughAPI<T>(
   apiPath: string,
   lsKey: string,
   data: T[],
+  parser: (input: unknown) => T[],
 ): Promise<void> {
   // IMPORTANT: copy data before mutating cacheRef, because the caller
   // often passes cache.documents as both cacheRef AND data (same array).
@@ -166,7 +189,7 @@ async function saveThroughAPI<T>(
   cacheRef.length = 0
   cacheRef.push(...snapshot)
   lsSet(lsKey, snapshot)
-  const ok = await apiPut<T>(apiPath, snapshot)
+  const ok = await apiPut<T>(apiPath, snapshot, parser)
   if (!ok) {
     // API unreachable — already saved to localStorage, will sync on next init
     console.warn('[Bridge] API unreachable, data saved to localStorage only')
@@ -184,7 +207,7 @@ export function getAdminArtworks(): Artwork[] {
 }
 
 export async function saveAdminArtworks(data: Artwork[]): Promise<void> {
-  await saveThroughAPI(cache.artworks, '/api/artworks', LS_KEYS.artworks, data)
+  await saveThroughAPI(cache.artworks, '/api/artworks', LS_KEYS.artworks, data, input => parseResponse(artworkListSchema, input) as Artwork[])
 }
 
 /** Merge: admin overrides take priority over built-in */
@@ -204,7 +227,7 @@ export function getAdminEmbeds(): EmbedItem[] {
 }
 
 export async function saveAdminEmbeds(data: EmbedItem[]): Promise<void> {
-  await saveThroughAPI(cache.embeds, '/api/embeds', LS_KEYS.embeds, data)
+  await saveThroughAPI(cache.embeds, '/api/embeds', LS_KEYS.embeds, data, input => parseResponse(embedItemListSchema, input) as EmbedItem[])
 }
 
 export function getMergedEmbeds(builtIn: EmbedItem[]): EmbedItem[] {
@@ -223,7 +246,7 @@ export function getAdminWorkProcesses(): IWorkProcess[] {
 }
 
 export async function saveAdminWorkProcesses(data: IWorkProcess[]): Promise<void> {
-  await saveThroughAPI(cache.workProcesses, '/api/work-processes', LS_KEYS.workProcesses, data)
+  await saveThroughAPI(cache.workProcesses, '/api/work-processes', LS_KEYS.workProcesses, data, input => parseResponse(workProcessListSchema, input) as IWorkProcess[])
 }
 
 export function getMergedWorkProcesses(builtIn: IWorkProcess[]): IWorkProcess[] {
@@ -237,28 +260,12 @@ export function getMergedWorkProcesses(builtIn: IWorkProcess[]): IWorkProcess[] 
 // Documents
 // ══════════════════════════════════════════════════════════════════════════════
 
-export interface AdminDocument {
-  slug: string
-  meta: IDocumentMeta
-  rawContent: { en: string; zh: string }
-  section: 'docs' | 'blog' | 'wiki' | 'lab' | 'projects'
-  visibility: 'public' | 'unlisted' | 'private'
-  folders: string[]  // folder IDs this document belongs to
-  seo: {
-    enabled: boolean
-    title: { en: string; zh: string }
-    description: { en: string; zh: string }
-  }
-  createdAt: string
-  updatedAt: string
-}
-
 export function getAdminDocuments(): AdminDocument[] {
   return cache.documents
 }
 
 export async function saveAdminDocuments(data: AdminDocument[]): Promise<void> {
-  await saveThroughAPI(cache.documents, '/api/documents', LS_KEYS.documents, data)
+  await saveThroughAPI(cache.documents, '/api/documents', LS_KEYS.documents, data, parseAdminDocumentList)
 }
 
 export function getAdminDocument(slug: string): AdminDocument | undefined {
@@ -267,7 +274,10 @@ export function getAdminDocument(slug: string): AdminDocument | undefined {
 
 export async function fetchAdminDocument(slug: string): Promise<AdminDocument | null> {
   try {
-    const doc = await apiGetOne<AdminDocument>(`/api/documents/${encodeURIComponent(slug)}`)
+    const doc = await apiGetOne<AdminDocument>(
+      `/api/documents/${encodeURIComponent(slug)}`,
+      input => parseResponse(adminDocumentSchema, input),
+    )
     const idx = cache.documents.findIndex(d => d.slug === doc.slug)
     if (idx >= 0) cache.documents[idx] = doc
     else cache.documents.push(doc)
@@ -293,35 +303,29 @@ export async function deleteAdminDocument(slug: string): Promise<void> {
 // Document Folders API
 // ══════════════════════════════════════════════════════════════════════════════
 
-export interface DocFolder {
-  id: string
-  section: string
-  name: string
-  parentId: string | null
-  createdAt: string
-}
-
 export async function fetchDocFolders(section: string): Promise<DocFolder[]> {
   try {
     const res = await fetch(`${API_BASE}/api/doc-folders?section=${encodeURIComponent(section)}`, { credentials: 'include' })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    return res.json()
+    return parseDocFolderList(await res.json())
   } catch { return [] }
 }
 
 export async function saveDocFolders(section: string, folders: DocFolder[]): Promise<boolean> {
-  return apiPut(`/api/doc-folders?section=${encodeURIComponent(section)}`, folders as any)
+  return apiPut(`/api/doc-folders?section=${encodeURIComponent(section)}`, folders, input => parseResponse(docFolderListSchema, input))
 }
 
 export async function renameDocFolder(id: string, name: string): Promise<boolean> {
   try {
     const token = getToken()
+    const payload = parseResponse(docFolderPatchSchema, { name })
     const res = await fetch(`${API_BASE}/api/doc-folders/${id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: JSON.stringify({ name }),
+      body: JSON.stringify(payload),
       credentials: 'include',
     })
+    if (res.ok) parseResponse(okResponseSchema, await res.json())
     return res.ok
   } catch { return false }
 }
@@ -334,6 +338,7 @@ export async function deleteDocFolder(id: string): Promise<boolean> {
       headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       credentials: 'include',
     })
+    if (res.ok) parseResponse(okResponseSchema, await res.json())
     return res.ok
   } catch { return false }
 }

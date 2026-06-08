@@ -16,6 +16,29 @@
  *   PUT    /api/documents         — Replace all documents
  */
 
+import {
+  adminDocumentListSchema,
+  assetUpsertSchema,
+  artworkListSchema,
+  contentUpsertSchema,
+  docFolderListSchema,
+  docFolderPatchSchema,
+  documentFolderPayloadSchema,
+  embedItemListSchema,
+  imageDimensionsMapSchema,
+  imageFolderListSchema,
+  imageFolderPatchSchema,
+  imageFolderPayloadSchema,
+  imagePatchSchema,
+  imageUploadFoldersSchema,
+  loginPayloadSchema,
+  parseResponse,
+  workProcessListSchema,
+  type AnySchema,
+  type ImagePatch,
+  type SchemaOutput,
+} from '../src/shared/contracts/index.ts'
+
 interface Env {
   DATA_KV: KVNamespace
   IMAGE_R2: R2Bucket
@@ -127,6 +150,20 @@ async function readJsonBody<T>(request: Request, maxBytes = MAX_JSON_BYTES): Pro
   return request.json().catch(() => null) as Promise<T | null>
 }
 
+async function parseJsonBody<TSchema extends AnySchema>(
+  request: Request,
+  schema: TSchema,
+  maxBytes = MAX_JSON_BYTES,
+): Promise<{ ok: true; data: SchemaOutput<TSchema> } | { ok: false; response: Response }> {
+  const body = await readJsonBody<unknown>(request, maxBytes)
+  if (body === null) return { ok: false, response: json({ error: 'Invalid body' }, 400) }
+  try {
+    return { ok: true, data: parseResponse(schema, body) }
+  } catch {
+    return { ok: false, response: json({ error: 'Invalid payload' }, 400) }
+  }
+}
+
 function bytesEqual(a: Uint8Array, b: Uint8Array): boolean {
   if (a.length !== b.length) return false
   let diff = 0
@@ -225,7 +262,9 @@ function addRoute(method: string, path: string, handler: Handler): void {
 // ── Auth ──────────────────────────────────────────────────────────────────
 
 addRoute('POST', '/api/auth/login', async (request, env, _params) => {
-  const { password } = await readJsonBody<{ password?: string }>(request).then(body => body || {})
+  const parsed = await parseJsonBody(request, loginPayloadSchema)
+  if (!parsed.ok) return parsed.response
+  const { password } = parsed.data
   if (!password) return json({ error: 'Password required' }, 400)
 
   const encoder = new TextEncoder()
@@ -256,8 +295,9 @@ addRoute('GET', '/api/artworks', async (_request, env, _params) => {
 addRoute('PUT', '/api/artworks', async (request, env, _params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
-  const data = await readJsonBody<unknown>(request)
-  if (!Array.isArray(data)) return json({ error: 'Expected array' }, 400)
+  const parsed = await parseJsonBody(request, artworkListSchema)
+  if (!parsed.ok) return parsed.response
+  const data = parsed.data
   await kvPutList(env.DATA_KV, KV_KEYS.artworks, data)
   return json({ ok: true, count: data.length })
 })
@@ -272,8 +312,9 @@ addRoute('GET', '/api/embeds', async (_request, env, _params) => {
 addRoute('PUT', '/api/embeds', async (request, env, _params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
-  const data = await readJsonBody<unknown>(request)
-  if (!Array.isArray(data)) return json({ error: 'Expected array' }, 400)
+  const parsed = await parseJsonBody(request, embedItemListSchema)
+  if (!parsed.ok) return parsed.response
+  const data = parsed.data
   await kvPutList(env.DATA_KV, KV_KEYS.embeds, data)
   return json({ ok: true, count: data.length })
 })
@@ -288,8 +329,9 @@ addRoute('GET', '/api/work-processes', async (_request, env, _params) => {
 addRoute('PUT', '/api/work-processes', async (request, env, _params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
-  const data = await readJsonBody<unknown>(request)
-  if (!Array.isArray(data)) return json({ error: 'Expected array' }, 400)
+  const parsed = await parseJsonBody(request, workProcessListSchema)
+  if (!parsed.ok) return parsed.response
+  const data = parsed.data
   await kvPutList(env.DATA_KV, KV_KEYS.workProcesses, data)
   return json({ ok: true, count: data.length })
 })
@@ -311,12 +353,17 @@ addRoute('GET', '/api/content/:slug', async (_request, env, params) => {
 addRoute('PUT', '/api/content/:slug', async (request, env, params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
-  const body = await readJsonBody<Record<string, unknown>>(request)
-  if (!body) return json({ error: 'Invalid body' }, 400)
+  const parsed = await parseJsonBody(request, contentUpsertSchema)
+  if (!parsed.ok) return parsed.response
+  const body = parsed.data
   const data = await kvGetList<Record<string, unknown>>(env.DATA_KV, KV_KEYS.content)
   const record = {
     ...body,
+    id: body.id || params.slug,
     slug: params.slug,
+    title: body.title || params.slug,
+    body: body.body || '',
+    category: body.category || 'page',
     updatedAt: new Date().toISOString(),
   }
   const idx = data.findIndex(item => item.slug === params.slug)
@@ -342,12 +389,17 @@ addRoute('GET', '/api/assets', async (_request, env, _params) => {
 addRoute('PUT', '/api/assets/:name', async (request, env, params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
-  const body = await readJsonBody<Record<string, unknown>>(request)
-  if (!body) return json({ error: 'Invalid body' }, 400)
+  const parsed = await parseJsonBody(request, assetUpsertSchema)
+  if (!parsed.ok) return parsed.response
+  const body = parsed.data
   const data = await kvGetList<Record<string, unknown>>(env.DATA_KV, KV_KEYS.assets)
   const record = {
     ...body,
+    id: body.id || params.name,
     name: params.name,
+    type: body.type || 'other',
+    url: body.url || '',
+    meta: body.meta || {},
     updatedAt: new Date().toISOString(),
   }
   const idx = data.findIndex(item => item.name === params.name)
@@ -483,44 +535,42 @@ addRoute('GET', '/api/documents/:slug', async (request, env, params) => {
 addRoute('PUT', '/api/documents', async (request, env, _params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
-  const data = await readJsonBody<unknown>(request)
-  if (!Array.isArray(data)) return json({ error: 'Expected array' }, 400)
+  const parsed = await parseJsonBody(request, adminDocumentListSchema)
+  if (!parsed.ok) return parsed.response
+  const data = parsed.data
 
   for (const doc of data) {
-    const d = doc as Record<string, unknown>
-    const seo = d.seo as Record<string, unknown> | undefined
-    const rc = d.rawContent as Record<string, string> | undefined
     await env.DB.prepare(
       `INSERT OR REPLACE INTO documents
        (slug, meta, content_en, content_zh, section, visibility, seo_enabled, seo_title_en, seo_title_zh, seo_desc_en, seo_desc_zh, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).bind(
-      d.slug || '',
-      JSON.stringify(d.meta || {}),
-      rc?.en || '',
-      rc?.zh || '',
-      d.section || 'docs',
-      d.visibility || 'public',
-      seo?.enabled !== false ? 1 : 0,
-      (seo?.title as Record<string, string>)?.en || '',
-      (seo?.title as Record<string, string>)?.zh || '',
-      (seo?.description as Record<string, string>)?.en || '',
-      (seo?.description as Record<string, string>)?.zh || '',
-      d.createdAt || new Date().toISOString(),
-      d.updatedAt || new Date().toISOString(),
+      doc.slug,
+      JSON.stringify(doc.meta),
+      doc.rawContent.en,
+      doc.rawContent.zh,
+      doc.section,
+      doc.visibility,
+      doc.seo.enabled !== false ? 1 : 0,
+      doc.seo.title.en,
+      doc.seo.title.zh,
+      doc.seo.description.en,
+      doc.seo.description.zh,
+      doc.createdAt,
+      doc.updatedAt,
     ).run()
 
     // Sync folder associations
-    const docFolders: string[] = Array.isArray(d.folders) ? d.folders as string[] : []
-    await env.DB.prepare(`DELETE FROM document_folders WHERE doc_slug = ?`).bind(d.slug).run()
+    const docFolders = doc.folders
+    await env.DB.prepare(`DELETE FROM document_folders WHERE doc_slug = ?`).bind(doc.slug).run()
     for (const fid of docFolders) {
       if (fid) await env.DB.prepare(
         `INSERT OR IGNORE INTO document_folders (doc_slug, folder_id) VALUES (?, ?)`
-      ).bind(d.slug, fid).run()
+      ).bind(doc.slug, fid).run()
     }
   }
 
-  const slugs = data.map((d: Record<string, unknown>) => d.slug).filter(Boolean)
+  const slugs = data.map(d => d.slug).filter(Boolean)
   if (slugs.length > 0) {
     const placeholders = slugs.map(() => '?').join(',')
     await env.DB.prepare(
@@ -565,18 +615,18 @@ addRoute('GET', '/api/doc-folders', async (request, env, _params) => {
 addRoute('PUT', '/api/doc-folders', async (request, env, _params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
-  const data = await readJsonBody<Array<Record<string, unknown>>>(request)
-  if (!Array.isArray(data)) return json({ error: 'Expected array' }, 400)
+  const parsed = await parseJsonBody(request, docFolderListSchema)
+  if (!parsed.ok) return parsed.response
+  const data = parsed.data
 
   const section = new URL(request.url).searchParams.get('section') || 'docs'
   // Delete all folders in this section, re-insert
   await env.DB.prepare(`DELETE FROM doc_folders WHERE section = ?`).bind(section).run()
 
   for (const f of data) {
-    if (!f.id || !f.name) continue
     await env.DB.prepare(
       `INSERT INTO doc_folders (id, section, name, parent_id, created_at) VALUES (?, ?, ?, ?, ?)`
-    ).bind(f.id, section, f.name, f.parentId || null, f.createdAt || new Date().toISOString()).run()
+    ).bind(f.id, section, f.name, f.parentId || null, f.createdAt).run()
   }
   return json({ ok: true, count: data.length })
 })
@@ -584,8 +634,9 @@ addRoute('PUT', '/api/doc-folders', async (request, env, _params) => {
 addRoute('PATCH', '/api/doc-folders/:id', async (request, env, params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
-  const patch = await readJsonBody<Record<string, unknown>>(request)
-  if (!patch) return json({ error: 'Invalid body' }, 400)
+  const parsed = await parseJsonBody(request, docFolderPatchSchema)
+  if (!parsed.ok) return parsed.response
+  const patch = parsed.data
 
   if (patch.name) {
     await env.DB.prepare(`UPDATE doc_folders SET name = ? WHERE id = ?`).bind(patch.name, params.id).run()
@@ -608,8 +659,9 @@ addRoute('DELETE', '/api/doc-folders/:id', async (request, env, params) => {
 addRoute('POST', '/api/documents/:slug/folders', async (request, env, params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
-  const { folderId } = await readJsonBody<{ folderId?: string }>(request).then(body => body || {})
-  if (!folderId) return json({ error: 'folderId required' }, 400)
+  const parsed = await parseJsonBody(request, documentFolderPayloadSchema)
+  if (!parsed.ok) return parsed.response
+  const { folderId } = parsed.data
 
   await env.DB.prepare(
     `INSERT OR IGNORE INTO document_folders (doc_slug, folder_id) VALUES (?, ?)`
@@ -708,11 +760,21 @@ addRoute('POST', '/api/images/upload', async (request, env, _params) => {
   const formData = await request.formData()
   const foldersRaw = (formData.get('folders') as string) || '[]'
   let folders: string[] = []
-  try { folders = JSON.parse(foldersRaw) } catch { /* keep empty */ }
+  try {
+    folders = parseResponse(imageUploadFoldersSchema, JSON.parse(foldersRaw))
+  } catch {
+    return json({ error: 'Invalid payload' }, 400)
+  }
   const files = formData.getAll('files') as File[]
   let dimensions: Record<string, { width: number; height: number; aspectRatio: number }> = {}
   const dimsRaw = formData.get('dimensions') as string
-  if (dimsRaw) { try { dimensions = JSON.parse(dimsRaw) } catch { /* ignore */ } }
+  if (dimsRaw) {
+    try {
+      dimensions = parseResponse(imageDimensionsMapSchema, JSON.parse(dimsRaw))
+    } catch {
+      return json({ error: 'Invalid payload' }, 400)
+    }
+  }
 
   if (files.length === 0) return json({ error: 'No files provided' }, 400)
   if (files.length > MAX_UPLOAD_FILES) return json({ error: `Too many files; maximum is ${MAX_UPLOAD_FILES}` }, 400)
@@ -807,13 +869,14 @@ addRoute('PATCH', '/api/images/:id', async (request, env, params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
 
-  const patch = await readJsonBody<Record<string, any>>(request)
-  if (!patch || typeof patch !== 'object') return json({ error: 'Invalid patch' }, 400)
+  const parsed = await parseJsonBody(request, imagePatchSchema)
+  if (!parsed.ok) return parsed.response
+  const patch = parsed.data
 
   // Build dynamic SET clause
   const fields: string[] = []
   const values: unknown[] = []
-  const map: Record<string, string> = {
+  const map: Partial<Record<keyof ImagePatch, string>> = {
     filename: 'filename', size: 'size',
     width: 'width', height: 'height', aspectRatio: 'aspect_ratio',
     uploadedAt: 'uploaded_at',
@@ -821,7 +884,7 @@ addRoute('PATCH', '/api/images/:id', async (request, env, params) => {
     descEn: 'desc_en', descZh: 'desc_zh',
   }
 
-  for (const [key, col] of Object.entries(map)) {
+  for (const [key, col] of Object.entries(map) as [keyof ImagePatch, string][]) {
     if (key in patch) {
       fields.push(`${col} = ?`)
       values.push(patch[key])
@@ -882,8 +945,9 @@ addRoute('PATCH', '/api/images/:id', async (request, env, params) => {
 addRoute('POST', '/api/images/:id/folders', async (request, env, params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
-  const { folderName } = await readJsonBody<{ folderName?: string }>(request).then(body => body || {})
-  if (!folderName) return json({ error: 'folderName required' }, 400)
+  const parsed = await parseJsonBody(request, imageFolderPayloadSchema)
+  if (!parsed.ok) return parsed.response
+  const { folderName } = parsed.data
 
   await env.DB.prepare(
     `INSERT OR IGNORE INTO image_folders (image_id, folder_name) VALUES (?, ?)`
@@ -924,17 +988,17 @@ addRoute('PUT', '/api/image-folders', async (request, env, _params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
 
-  const data = await readJsonBody<Array<Record<string, unknown>>>(request)
-  if (!Array.isArray(data)) return json({ error: 'Expected array' }, 400)
+  const parsed = await parseJsonBody(request, imageFolderListSchema)
+  if (!parsed.ok) return parsed.response
+  const data = parsed.data
 
   // Full replacement: delete all, re-insert
   await env.DB.prepare(`DELETE FROM folders`).run()
 
   for (const folder of data) {
-    if (!folder.id || !folder.name) continue
     await env.DB.prepare(
       `INSERT INTO folders (id, name, parent_id, created_at) VALUES (?, ?, ?, ?)`
-    ).bind(folder.id, folder.name, folder.parentId || null, folder.createdAt || new Date().toISOString()).run()
+    ).bind(folder.id, folder.name, folder.parentId || null, folder.createdAt).run()
   }
 
   return json({ ok: true, count: data.length })
@@ -945,8 +1009,9 @@ addRoute('PUT', '/api/image-folders', async (request, env, _params) => {
 addRoute('PATCH', '/api/image-folders/:id', async (request, env, params) => {
   const authErr = await requireAuth(request, env)
   if (authErr) return authErr
-  const patch = await readJsonBody<Record<string, unknown>>(request)
-  if (!patch) return json({ error: 'Invalid body' }, 400)
+  const parsed = await parseJsonBody(request, imageFolderPatchSchema)
+  if (!parsed.ok) return parsed.response
+  const patch = parsed.data
 
   if (patch.name) {
     const old = await env.DB.prepare(`SELECT name FROM folders WHERE id = ?`).bind(params.id).first<{ name: string }>()

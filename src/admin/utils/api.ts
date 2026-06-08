@@ -9,61 +9,39 @@
  * Interface design allows swapping the backend without touching UI code.
  */
 
-// ══════════════════════════════════════════════════════════════════════════════
-// Types
-// ══════════════════════════════════════════════════════════════════════════════
+import {
+  assetRecordSchema,
+  contentRecordSchema,
+  countedOkResponseSchema,
+  imageFolderPayloadSchema,
+  imageFolderPatchSchema,
+  imageRecordSchema,
+  loginPayloadSchema,
+  okResponseSchema,
+  parseAdminStats,
+  parseAssetRecordList,
+  parseContentRecordList,
+  parseImageFolderList,
+  parseImageFoldersResponse,
+  parseImagePatch,
+  parseImageRecordList,
+  parseImageUploadResponse,
+  parseLoginResponse,
+  parseResponse,
+  type AdminStats,
+  type AssetRecord,
+  type ContentRecord,
+  type ImageFolder,
+  type ImageRecord,
+} from '../../shared/contracts/index.ts'
 
-import type { LocalizedString } from '../../data/i18n.ts'
-
-export interface ImageRecord {
-  id: string
-  filename: string
-  url: string              // original format data-URL or Worker-served URL
-  webpUrl?: string         // WebP compressed version
-  thumbnailUrl?: string
-  size: number             // original file size in bytes
-  webpSize?: number        // WebP file size in bytes
-  width?: number           // natural pixel width
-  height?: number          // natural pixel height
-  aspectRatio?: number     // width / height
-  uploadedAt: string
-  folders?: string[]       // v2: multiple folder memberships
-  tags?: string[]          // user-defined tags
-  alt?: LocalizedString    // alt text / caption (bilingual)
-  description?: LocalizedString  // longer description / notes (bilingual)
-}
-
-export interface ImageFolder {
-  id: string
-  name: string
-  parentId: string | null  // null = root level
-  createdAt: string
-}
-
-export interface ContentRecord {
-  id: string
-  slug: string
-  title: string
-  body: string          // Markdown content
-  updatedAt: string
-  category: 'page' | 'document' | 'block'
-}
-
-export interface AssetRecord {
-  id: string
-  name: string
-  type: 'image' | 'video' | 'model' | 'other'
-  url: string
-  meta: Record<string, string>
-  updatedAt: string
-}
-
-export interface AdminStats {
-  imageCount: number
-  contentCount: number
-  assetCount: number
-  totalStorageBytes: number
-}
+export type {
+  AdminStats,
+  AssetRecord,
+  ContentRecord,
+  ImageFolder,
+  ImageRecord,
+} from '../../shared/contracts/index.ts'
 
 // ══════════════════════════════════════════════════════════════════════════════
 // API Configuration
@@ -99,7 +77,8 @@ function clearToken(): void {
 async function request<T>(
   method: string,
   path: string,
-  body?: unknown
+  body?: unknown,
+  parser?: (input: unknown) => T,
 ): Promise<T> {
   const token = getToken()
   const headers: Record<string, string> = {}
@@ -126,7 +105,8 @@ async function request<T>(
       throw new ApiError(res.status, err.message || 'Request failed')
     }
 
-    return res.json()
+    const data = await res.json()
+    return parser ? parser(data) : data as T
   } finally {
     clearTimeout(timeoutId)
   }
@@ -146,15 +126,16 @@ export class ApiError extends Error {
 // ══════════════════════════════════════════════════════════════════════════════
 
 export async function login(password: string): Promise<string> {
+  const payload = parseResponse(loginPayloadSchema, { password })
   const res = await fetch(`${API_BASE}/api/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ password }),
+    body: JSON.stringify(payload),
     credentials: 'include',
   })
 
   if (res.ok) {
-    const { token } = await res.json()
+    const { token } = parseLoginResponse(await res.json())
     setToken(token)
     return token
   }
@@ -181,22 +162,23 @@ export function isAuthenticated(): boolean {
 // ══════════════════════════════════════════════════════════════════════════════
 
 export async function listImages(): Promise<ImageRecord[]> {
-  return request('GET', '/api/images')
+  return request('GET', '/api/images', undefined, parseImageRecordList)
 }
 
 export async function uploadImages(files: FileList | File[]): Promise<ImageRecord[]> {
   const formData = new FormData()
   const fileArray = Array.from(files)
   fileArray.forEach(f => formData.append('files', f))
-  return request('POST', '/api/images/upload', formData)
+  const data = await request('POST', '/api/images/upload', formData, parseImageUploadResponse)
+  return data.images
 }
 
 export async function deleteImage(id: string): Promise<void> {
-  return request('DELETE', `/api/images/${id}`)
+  await request('DELETE', `/api/images/${id}`, undefined, input => parseResponse(okResponseSchema, input))
 }
 
 export async function getImageUrl(id: string): Promise<string> {
-  const rec = await request<ImageRecord>('GET', `/api/images/${id}`)
+  const rec = await request('GET', `/api/images/${id}`, undefined, input => parseResponse(imageRecordSchema, input))
   return rec.url
 }
 
@@ -205,19 +187,19 @@ export async function getImageUrl(id: string): Promise<string> {
 // ══════════════════════════════════════════════════════════════════════════════
 
 export async function listContent(): Promise<ContentRecord[]> {
-  return request('GET', '/api/content')
+  return request('GET', '/api/content', undefined, parseContentRecordList)
 }
 
 export async function getContent(slug: string): Promise<ContentRecord> {
-  return request('GET', `/api/content/${slug}`)
+  return request('GET', `/api/content/${slug}`, undefined, input => parseResponse(contentRecordSchema, input))
 }
 
 export async function saveContent(record: Partial<ContentRecord> & { slug: string }): Promise<ContentRecord> {
-  return request('PUT', `/api/content/${record.slug}`, record)
+  return request('PUT', `/api/content/${record.slug}`, record, input => parseResponse(contentRecordSchema, input))
 }
 
 export async function deleteContent(slug: string): Promise<void> {
-  return request('DELETE', `/api/content/${slug}`)
+  await request('DELETE', `/api/content/${slug}`, undefined, input => parseResponse(okResponseSchema, input))
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -225,15 +207,15 @@ export async function deleteContent(slug: string): Promise<void> {
 // ══════════════════════════════════════════════════════════════════════════════
 
 export async function listAssets(): Promise<AssetRecord[]> {
-  return request('GET', '/api/assets')
+  return request('GET', '/api/assets', undefined, parseAssetRecordList)
 }
 
 export async function saveAsset(record: Partial<AssetRecord> & { name: string }): Promise<AssetRecord> {
-  return request('PUT', `/api/assets/${record.name}`, record)
+  return request('PUT', `/api/assets/${record.name}`, record, input => parseResponse(assetRecordSchema, input))
 }
 
 export async function deleteAsset(name: string): Promise<void> {
-  return request('DELETE', `/api/assets/${name}`)
+  await request('DELETE', `/api/assets/${name}`, undefined, input => parseResponse(okResponseSchema, input))
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -241,7 +223,7 @@ export async function deleteAsset(name: string): Promise<void> {
 // ══════════════════════════════════════════════════════════════════════════════
 
 export async function getStats(): Promise<AdminStats> {
-  return request('GET', '/api/stats')
+  return request('GET', '/api/stats', undefined, parseAdminStats)
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -289,8 +271,8 @@ export async function uploadImagesToAPI(files: File[], folders?: string[]): Prom
       credentials: 'include',
     })
     if (res.ok) {
-      const data = await res.json()
-      const images: ImageRecord[] = data.images || []
+      const data = parseImageUploadResponse(await res.json())
+      const images = data.images
       for (let i = 0; i < images.length; i++) {
         const dims = dimsMap.get(String(i))
         if (dims) {
@@ -337,19 +319,19 @@ export async function fetchImagesFromAPI(): Promise<ImageRecord[]> {
   try {
     const res = await fetch(`${API_BASE}/api/images`, { credentials: 'include' })
     if (res.ok) {
-      const raw = await res.json()
+      const raw = parseImageRecordList(await res.json())
       // If API is empty but localStorage has data (offline uploads), keep localStorage
       if (raw.length === 0) {
         const ls = getLocalImages()
         if (ls.length > 0) return ls
       }
       // D1 returns flat fields — convert to LocalizedString format
-      return raw.map((r: Record<string, unknown>) => ({
+      return raw.map(r => ({
         ...r,
-        folders: (r.folders as string[]) || [],
-        alt: (r.altEn || r.altZh) ? { en: (r.altEn as string) || '', zh: (r.altZh as string) || '' } : undefined,
-        description: (r.descEn || r.descZh) ? { en: (r.descEn as string) || '', zh: (r.descZh as string) || '' } : undefined,
-      })) as ImageRecord[]
+        folders: r.folders || [],
+        alt: (r.altEn || r.altZh) ? { en: r.altEn || '', zh: r.altZh || '' } : undefined,
+        description: (r.descEn || r.descZh) ? { en: r.descEn || '', zh: r.descZh || '' } : undefined,
+      }))
     }
   } catch { /* fall through */ }
   return getLocalImages()
@@ -379,6 +361,7 @@ export async function deleteImageViaAPI(id: string): Promise<boolean> {
 /** Update image metadata via Worker API. */
 export async function updateImageViaAPI(id: string, patch: Partial<ImageRecord>): Promise<boolean> {
   const token = localStorage.getItem(AUTH_TOKEN_KEY)
+  const payload = parseImagePatch(patch)
   try {
     const res = await fetch(`${API_BASE}/api/images/${encodeURIComponent(id)}`, {
       method: 'PATCH',
@@ -386,11 +369,12 @@ export async function updateImageViaAPI(id: string, patch: Partial<ImageRecord>)
         'Content-Type': 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: JSON.stringify(patch),
+      body: JSON.stringify(payload),
       credentials: 'include',
     })
     if (res.ok) {
-      cacheUpdateImage(id, patch)
+      parseResponse(okResponseSchema, await res.json())
+      cacheUpdateImage(id, payload)
       return true
     }
     console.error('[API] Update image failed: HTTP', res.status)
@@ -407,7 +391,7 @@ export async function fetchFoldersFromAPI(): Promise<ImageFolder[]> {
   try {
     const res = await fetch(`${API_BASE}/api/image-folders`, { credentials: 'include' })
     if (res.ok) {
-      const apiData = await res.json()
+      const apiData = parseImageFolderList(await res.json())
       // Merge: if API is empty but localStorage has data, keep localStorage (offline-created folders)
       if (apiData.length === 0) {
         const lsData = getLocalFolders()
@@ -425,6 +409,7 @@ export async function fetchFoldersFromAPI(): Promise<ImageFolder[]> {
 
 export async function saveFoldersToAPI(folders: ImageFolder[]): Promise<boolean> {
   const token = localStorage.getItem(AUTH_TOKEN_KEY)
+  const payload = parseImageFolderList(folders)
   try {
     const res = await fetch(`${API_BASE}/api/image-folders`, {
       method: 'PUT',
@@ -432,11 +417,12 @@ export async function saveFoldersToAPI(folders: ImageFolder[]): Promise<boolean>
         'Content-Type': 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: JSON.stringify(folders),
+      body: JSON.stringify(payload),
       credentials: 'include',
     })
     if (res.ok) {
-      cacheSetFolders(folders)
+      parseResponse(countedOkResponseSchema, await res.json())
+      cacheSetFolders(payload)
       return true
     }
     console.error('[API] Save folders failed: HTTP', res.status)
@@ -450,6 +436,7 @@ export async function saveFoldersToAPI(folders: ImageFolder[]): Promise<boolean>
 /** Rename or move a folder via Worker API */
 export async function renameFolderViaAPI(id: string, patch: { name?: string; parentId?: string | null }): Promise<boolean> {
   const token = localStorage.getItem(AUTH_TOKEN_KEY)
+  const payload = parseResponse(imageFolderPatchSchema, patch)
   try {
     const res = await fetch(`${API_BASE}/api/image-folders/${encodeURIComponent(id)}`, {
       method: 'PATCH',
@@ -457,14 +444,17 @@ export async function renameFolderViaAPI(id: string, patch: { name?: string; par
         'Content-Type': 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: JSON.stringify(patch),
+      body: JSON.stringify(payload),
       credentials: 'include',
     })
-    if (res.ok && _folderCache) {
-      const f = _folderCache.find(fd => fd.id === id)
-      if (f) {
-        if (patch.name) f.name = patch.name
-        if (patch.parentId !== undefined) f.parentId = patch.parentId
+    if (res.ok) {
+      parseResponse(okResponseSchema, await res.json())
+      if (_folderCache) {
+        const f = _folderCache.find(fd => fd.id === id)
+        if (f) {
+          if (payload.name) f.name = payload.name
+          if (payload.parentId !== undefined) f.parentId = payload.parentId
+        }
       }
     }
     return res.ok
@@ -484,12 +474,12 @@ let _folderCache: ImageFolder[] | null = null
 export async function initImageStore(): Promise<void> {
   try {
     const [images, folders] = await Promise.all([
-      fetchFromAPI('/api/images'),
-      fetchFromAPI('/api/image-folders'),
+      fetchImageListFromAPI('/api/images'),
+      fetchImageFolderListFromAPI('/api/image-folders'),
     ])
     // API is the source of truth — replace both cache and localStorage
-    _imageCache = images as ImageRecord[]
-    _folderCache = folders as ImageFolder[]
+    _imageCache = images
+    _folderCache = folders
     localStorage.setItem('admin_local_images', JSON.stringify(images))
     localStorage.setItem('admin_local_folders', JSON.stringify(folders))
   } catch {
@@ -499,11 +489,16 @@ export async function initImageStore(): Promise<void> {
   }
 }
 
-/** Generic API fetch helper — throws on network error, returns [] on empty */
-async function fetchFromAPI(path: string): Promise<unknown[]> {
+async function fetchImageListFromAPI(path: string): Promise<ImageRecord[]> {
   const res = await fetch(`${API_BASE}${path}?t=${Date.now()}`, { credentials: 'include' })
   if (!res.ok) throw new Error(`API ${res.status}`)
-  return res.json()
+  return parseImageRecordList(await res.json())
+}
+
+async function fetchImageFolderListFromAPI(path: string): Promise<ImageFolder[]> {
+  const res = await fetch(`${API_BASE}${path}?t=${Date.now()}`, { credentials: 'include' })
+  if (!res.ok) throw new Error(`API ${res.status}`)
+  return parseImageFolderList(await res.json())
 }
 
 /** Sync read from cache */
@@ -541,7 +536,7 @@ function cacheSetFolders(folders: ImageFolder[]): void {
 }
 
 export function getLocalImages(): ImageRecord[] {
-  try { return JSON.parse(localStorage.getItem(LS_IMAGES_KEY) || '[]') } catch { return [] }
+  try { return parseImageRecordList(JSON.parse(localStorage.getItem(LS_IMAGES_KEY) || '[]')) } catch { return [] }
 }
 
 export function addLocalImages(records: ImageRecord[]): void {
@@ -581,10 +576,11 @@ export function moveImagesToFolder(ids: string[], folder: string): void {
   ids.forEach(id => {
     // POST to add folder
     const token = localStorage.getItem(AUTH_TOKEN_KEY)
+    const payload = parseResponse(imageFolderPayloadSchema, { folderName: folder })
     fetch(`${API_BASE}/api/images/${encodeURIComponent(id)}/folders`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: JSON.stringify({ folderName: folder }),
+      body: JSON.stringify(payload),
       credentials: 'include',
     }).catch(() => {})
   })
@@ -604,15 +600,16 @@ export function moveImagesToFolder(ids: string[], folder: string): void {
 
 export async function addImageToFolder(imageId: string, folderName: string): Promise<boolean> {
   const token = localStorage.getItem(AUTH_TOKEN_KEY)
+  const payload = parseResponse(imageFolderPayloadSchema, { folderName })
   try {
     const res = await fetch(`${API_BASE}/api/images/${encodeURIComponent(imageId)}/folders`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: JSON.stringify({ folderName }),
+      body: JSON.stringify(payload),
       credentials: 'include',
     })
     if (res.ok) {
-      const data = await res.json()
+      const data = parseImageFoldersResponse(await res.json())
       // Update cache
       if (_imageCache) {
         const img = _imageCache.find(i => i.id === imageId)
@@ -633,7 +630,7 @@ export async function removeImageFromFolder(imageId: string, folderName: string)
       credentials: 'include',
     })
     if (res.ok) {
-      const data = await res.json()
+      const data = parseImageFoldersResponse(await res.json())
       if (_imageCache) {
         const img = _imageCache.find(i => i.id === imageId)
         if (img) img.folders = data.folders || []
@@ -649,7 +646,7 @@ export async function removeImageFromFolder(imageId: string, folderName: string)
 const LS_FOLDERS_KEY = 'admin_local_folders'
 
 export function getLocalFolders(): ImageFolder[] {
-  try { return JSON.parse(localStorage.getItem(LS_FOLDERS_KEY) || '[]') } catch { return [] }
+  try { return parseImageFolderList(JSON.parse(localStorage.getItem(LS_FOLDERS_KEY) || '[]')) } catch { return [] }
 }
 
 export function addLocalFolder(folder: ImageFolder): void {
@@ -701,7 +698,7 @@ export function getFolderPathMap(): Map<string, ImageFolder> {
 }
 
 export function getLocalContent(): ContentRecord[] {
-  try { return JSON.parse(localStorage.getItem(LS_CONTENT_KEY) || '[]') } catch { return [] }
+  try { return parseContentRecordList(JSON.parse(localStorage.getItem(LS_CONTENT_KEY) || '[]')) } catch { return [] }
 }
 
 export function saveLocalContent(record: ContentRecord): void {
@@ -718,7 +715,7 @@ export function deleteLocalContent(slug: string): void {
 }
 
 export function getLocalAssets(): AssetRecord[] {
-  try { return JSON.parse(localStorage.getItem(LS_ASSETS_KEY) || '[]') } catch { return [] }
+  try { return parseAssetRecordList(JSON.parse(localStorage.getItem(LS_ASSETS_KEY) || '[]')) } catch { return [] }
 }
 
 export function saveLocalAsset(record: AssetRecord): void {

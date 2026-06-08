@@ -12,6 +12,7 @@ dist
 dist-admin
 dist-docs
 dist-ssr
+.superpowers
 *.local
 
 # Editor directories and files
