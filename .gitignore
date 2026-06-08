@@ -13,6 +13,7 @@ dist-admin
 dist-docs
 dist-ssr
 .superpowers
+test-artifacts
 *.local
 
 # Editor directories and files
