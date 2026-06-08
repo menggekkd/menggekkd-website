@@ -1,10 +1,32 @@
-let tc: HTMLElement|null = null
-function gc():HTMLElement{ if(!tc){tc=document.createElement('div');tc.className='admin-toast-container';document.body.appendChild(tc)}; return tc }
-export function showToast(msg:string, type:'success'|'error'|'info'='info'):void{
-  const t=document.createElement('div'); t.className=`admin-toast ${type}`; t.textContent=msg
-  gc().appendChild(t)
-  setTimeout(()=>{
-    t.classList.add('admin-toast--exit')
-    t.addEventListener('transitionend',()=>t.remove())
-  },3000)
+import { createElement, createRef, type RefObject } from 'react'
+import { flushSync } from 'react-dom'
+import { AdminToastHost, type AdminToastHostHandle, type ToastType } from '../react/AdminToastHost.tsx'
+import { mountReactIsland } from '../react/mountReactIsland.tsx'
+
+let toastHost: HTMLElement | null = null
+let toastHandle: RefObject<AdminToastHostHandle | null> | null = null
+
+function ensureToastHost(): AdminToastHostHandle {
+  if (toastHost && !document.body.contains(toastHost)) {
+    toastHost = null
+    toastHandle = null
+  }
+
+  if (!toastHost) {
+    toastHost = document.createElement('div')
+    document.body.appendChild(toastHost)
+    toastHandle = createRef<AdminToastHostHandle>()
+    flushSync(() => {
+      mountReactIsland(toastHost!, createElement(AdminToastHost, { ref: toastHandle }))
+    })
+  }
+
+  if (!toastHandle?.current) throw new Error('Admin toast host is not mounted')
+  return toastHandle.current
+}
+
+export function showToast(message: string, type: ToastType = 'info'): void {
+  flushSync(() => {
+    ensureToastHost().showToast(message, type)
+  })
 }
