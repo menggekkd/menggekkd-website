@@ -163,6 +163,35 @@ describe('image upload validation', () => {
 })
 
 describe('Worker contract validation', () => {
+  it('rejects cookie-only auth for state-changing requests', async () => {
+    const token = await createToken()
+    let putCalled = false
+    const baseEnv = createEnv()
+    const env = {
+      ...baseEnv,
+      DATA_KV: {
+        ...baseEnv.DATA_KV,
+        async get() { return null },
+        async put() {
+          putCalled = true
+        },
+      },
+    }
+
+    const { response, body } = await fetchJson('/api/content/hello', {
+      method: 'PUT',
+      headers: {
+        Cookie: `admin_token=${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ title: 'Hello', body: 'World' }),
+    }, env)
+
+    expect(response.status).toBe(401)
+    expect(body).toEqual({ error: 'Unauthorized' })
+    expect(putCalled).toBe(false)
+  })
+
   it('rejects invalid artwork replacement payloads before writing KV', async () => {
     const token = await createToken()
     let putCalled = false

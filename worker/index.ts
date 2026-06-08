@@ -194,7 +194,7 @@ function extractAuthToken(request: Request): string | null {
 }
 
 async function requireAuth(request: Request, env: Env): Promise<Response | null> {
-  const token = extractAuthToken(request)
+  const token = extractToken(request)
   if (!token || !(await verifyToken(token, env.JWT_SECRET))) {
     return json({ error: 'Unauthorized' }, 401)
   }
