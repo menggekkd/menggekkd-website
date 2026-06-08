@@ -161,3 +161,30 @@ describe('image upload validation', () => {
     expect(putCalled).toBe(false)
   })
 })
+
+describe('Worker contract validation', () => {
+  it('rejects invalid artwork replacement payloads before writing KV', async () => {
+    const token = await createToken()
+    let putCalled = false
+    const baseEnv = createEnv()
+    const env = {
+      ...baseEnv,
+      DATA_KV: {
+        ...baseEnv.DATA_KV,
+        async put() {
+          putCalled = true
+        },
+      },
+    }
+
+    const { response, body } = await fetchJson('/api/artworks', {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify([{ id: 'bad', category: 'unknown' }]),
+    }, env)
+
+    expect(response.status).toBe(400)
+    expect(body).toEqual({ error: 'Invalid payload' })
+    expect(putCalled).toBe(false)
+  })
+})
