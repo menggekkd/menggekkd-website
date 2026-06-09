@@ -3,8 +3,8 @@
  */
 import '../style.css'
 
-import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
-import { mountEmbedsGrid } from '../components/EmbedsGrid.ts'
+import { useEffect, useMemo, useState, type ReactElement } from 'react'
+import { EmbedsGridIsland } from '../components/EmbedsGridIsland.tsx'
 import { mountFooter } from '../components/Footer.ts'
 import { mountHeader } from '../components/Header.ts'
 import { embeds as builtInEmbeds } from '../data/embeds.ts'
@@ -26,7 +26,6 @@ function VideosPage(): ReactElement {
     () => embeds.filter(embed => lang === 'zh' ? embed.type === 'bilibili' : embed.type === 'youtube'),
     [embeds, lang],
   )
-  const contentRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const reloadContent = async () => {
@@ -37,21 +36,6 @@ function VideosPage(): ReactElement {
 
     return () => window.removeEventListener('admin-data-changed', reloadContent)
   }, [])
-
-  useEffect(() => {
-    const content = contentRef.current
-    if (!content) return undefined
-    content.innerHTML = ''
-    let cleanupEmbedsGrid = () => {}
-    if (videoEmbeds.length > 0) {
-      cleanupEmbedsGrid = mountEmbedsGrid(content, videoEmbeds, { title: '' })
-    }
-
-    return () => {
-      cleanupEmbedsGrid()
-      content.innerHTML = ''
-    }
-  }, [videoEmbeds])
 
   return (
     <div className="works-container">
@@ -95,7 +79,9 @@ function VideosPage(): ReactElement {
         )}
       </p>
 
-      <div className="works-content" ref={contentRef} />
+      <div className="works-content">
+        {videoEmbeds.length > 0 ? <EmbedsGridIsland embeds={videoEmbeds} title="" /> : null}
+      </div>
     </div>
   )
 }
