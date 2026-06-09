@@ -1,26 +1,10 @@
 import type { ReactNode } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
-
-const roots = new WeakMap<HTMLElement, Root>()
+import { mountReactRoot, unmountReactRoot } from '../../shared/react/index.ts'
 
 export function mountReactIsland(container: HTMLElement, node: ReactNode): () => void {
-  unmountReactIsland(container)
-
-  const root = createRoot(container)
-  roots.set(container, root)
-  root.render(node)
-
-  return () => {
-    if (roots.get(container) !== root) return
-    roots.delete(container)
-    root.unmount()
-  }
+  return mountReactRoot(container, node)
 }
 
 export function unmountReactIsland(container: HTMLElement): void {
-  const root = roots.get(container)
-  if (!root) return
-
-  root.unmount()
-  roots.delete(container)
+  unmountReactRoot(container)
 }

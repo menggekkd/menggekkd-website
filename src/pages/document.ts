@@ -8,8 +8,7 @@ import { parseMarkdownDocument } from '../data/document.ts'
 import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
 import { registerPageRerender } from '../utils/language.ts'
 
-// Admin document bridge (loaded dynamically)
-import { fetchAdminDocument, getAdminDocument, adminDocToIDocumentData, initDataBridge } from '../admin/data/bridge.ts'
+import { fetchPublicDocument, getPublicDocument, initPublicContent, publicDocumentToIDocumentData } from '../shared/content/publicContent.ts'
 import { getLang } from '../data/i18n.ts'
 
 setupExternalLinkInterceptor()
@@ -20,14 +19,14 @@ async function loadDocument() {
   const slug = params.get('slug')
 
   if (slug) {
-    const adminDoc = getAdminDocument(slug) || await fetchAdminDocument(slug)
-    if (adminDoc) {
+    const publicDoc = getPublicDocument(slug) || await fetchPublicDocument(slug)
+    if (publicDoc) {
       const lang = getLang()
-      const data = adminDocToIDocumentData(adminDoc, lang)
+      const data = publicDocumentToIDocumentData(publicDoc, lang)
       initDocumentPage(data)
       registerPageRerender(() => {
         const currentLang = getLang()
-        initDocumentPage(adminDocToIDocumentData(adminDoc, currentLang))
+        initDocumentPage(publicDocumentToIDocumentData(publicDoc, currentLang))
       })
       return
     }
@@ -47,7 +46,7 @@ async function loadDocument() {
 }
 
 async function init() {
-  await initDataBridge()
+  await initPublicContent()
   await loadDocument()
 }
 init()

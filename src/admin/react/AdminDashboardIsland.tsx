@@ -1,8 +1,9 @@
 import type { ReactElement } from 'react'
-import { adminNavigate } from '../admin.ts'
 import { getQuickActions } from '../data/quick-actions.ts'
 import { getLocalAssets, getLocalContent, getLocalImages, getStats } from '../utils/api.ts'
 import type { AdminStats } from '../utils/api.ts'
+
+export type AdminDashboardNavigateHandler = (navId: string) => void
 
 export async function fetchDashboardStats(): Promise<AdminStats> {
   try {
@@ -30,9 +31,10 @@ function formatBytes(bytes: number): string {
 
 interface AdminDashboardIslandProps {
   stats: AdminStats | null
+  onNavigate?: AdminDashboardNavigateHandler
 }
 
-export function AdminDashboardIsland({ stats }: AdminDashboardIslandProps): ReactElement {
+export function AdminDashboardIsland({ stats, onNavigate }: AdminDashboardIslandProps): ReactElement {
   const recentContent = getLocalContent().slice(0, 5)
   const actions = getQuickActions()
 
@@ -64,7 +66,7 @@ export function AdminDashboardIsland({ stats }: AdminDashboardIslandProps): Reac
                 type="button"
                 onClick={() => {
                   if (action.onClick) action.onClick()
-                  else if (action.navTarget) adminNavigate(action.navTarget)
+                  else if (action.navTarget) onNavigate?.(action.navTarget)
                 }}
               >
                 <i className={action.icon} /> {action.label}

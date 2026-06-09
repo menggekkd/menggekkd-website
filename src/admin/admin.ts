@@ -17,68 +17,13 @@ import { initDataBridge } from './data/bridge.ts'
 import { initImageStore } from './utils/api.ts'
 import { renderLoginPage } from './components/AdminAuth.ts'
 import { AdminLayout } from './components/AdminLayout.ts'
-import type { NavSection } from './components/AdminLayout.ts'
-import { renderDashboard } from './components/AdminDashboard.ts'
-import { renderImageManager } from './components/ImageManager.ts'
-import { renderMarkdownEditor } from './components/MarkdownEditor.ts'
-import { renderAssetManager } from './components/AssetManager.ts'
-import { renderArtworkManager } from './components/ArtworkManager.ts'
-import { renderEmbedManager } from './components/EmbedManager.ts'
-import { renderWorkProcessManager } from './components/WorkProcessManager.ts'
-import { renderDocumentManager } from './components/DocumentManager.ts'
+import { setDefaultDashboardNavigate } from './components/AdminDashboard.ts'
+import {
+  createAdminNavSections,
+  defaultAdminRouteId,
+  getAdminRoute,
+} from './data/admin-routes.ts'
 import { makeColumnsResizable } from './utils/TableResize.ts'
-
-// ══════════════════════════════════════════════════════════════════════════════
-// Navigation Configuration
-// ══════════════════════════════════════════════════════════════════════════════
-
-const navSections: NavSection[] = [
-  {
-    heading: 'Overview',
-    items: [
-      { id: 'dashboard', label: 'Dashboard', icon: 'fa-solid fa-gauge-high', onClick: () => {} },
-    ],
-  },
-  {
-    heading: 'Website Content',
-    items: [
-      { id: 'artworks',  label: 'Artwork Gallery', icon: 'fa-solid fa-paintbrush',        onClick: () => {} },
-      { id: 'embeds',    label: 'Embedded Media',  icon: 'fa-solid fa-code',           onClick: () => {} },
-      { id: 'workproc',  label: 'Work Process',    icon: 'fa-solid fa-images',    onClick: () => {} },
-    ],
-  },
-  {
-    heading: 'Documents',
-    items: [
-      { id: 'documents', label: 'Document Pages', icon: 'fa-solid fa-file-lines',     onClick: () => {} },
-    ],
-  },
-  {
-    heading: 'Tools',
-    items: [
-      { id: 'images',    label: 'Image Hosting',   icon: 'fa-solid fa-file-image',         onClick: () => {} },
-      { id: 'editor',    label: 'Markdown Editor', icon: 'fa-solid fa-file-pen',  onClick: () => {} },
-      { id: 'assets',    label: 'Asset Manager',   icon: 'fa-solid fa-store',    onClick: () => {} },
-    ],
-  },
-]
-
-// ══════════════════════════════════════════════════════════════════════════════
-// Page Renderers Map
-// ══════════════════════════════════════════════════════════════════════════════
-
-type PageRenderer = (container: HTMLElement) => Promise<void>
-
-const pageRenderers: Record<string, { title: string; render: PageRenderer }> = {
-  dashboard: { title: 'Dashboard',         render: renderDashboard },
-  artworks:  { title: 'Artwork Gallery',   render: renderArtworkManager },
-  embeds:    { title: 'Embedded Media',    render: renderEmbedManager },
-  workproc:  { title: 'Work Process',      render: renderWorkProcessManager },
-  documents: { title: 'Document Pages',    render: renderDocumentManager },
-  images:    { title: 'Image Hosting',     render: renderImageManager },
-  editor:    { title: 'Markdown Editor',   render: renderMarkdownEditor },
-  assets:    { title: 'Asset Manager',     render: renderAssetManager },
-}
 
 // ══════════════════════════════════════════════════════════════════════════════
 // App Bootstrap
@@ -106,6 +51,15 @@ export function adminNavigate(navId: string): void {
   adminLayout?.navigateTo(navId)
 }
 
+function renderAdminRoute(navId: string, showLoading = true): void {
+  const route = getAdminRoute(navId)
+  if (!route || !adminLayout) return
+
+  adminLayout.setTitle(route.title)
+  const content = showLoading ? adminLayout.showLoading() : adminLayout.getContentArea()
+  void route.render(content, { onNavigate: adminNavigate })
+}
+
 // ══════════════════════════════════════════════════════════════════════════════
 // Bootstrap
 // ══════════════════════════════════════════════════════════════════════════════
@@ -115,6 +69,7 @@ async function bootstrap(): Promise<void> {
   if (!root) return
 
   await Promise.all([initDataBridge(), initImageStore()])
+  setDefaultDashboardNavigate(adminNavigate)
 
   if (!isAuthenticated()) {
     renderLoginPage(root, {
@@ -123,31 +78,16 @@ async function bootstrap(): Promise<void> {
     return
   }
 
-  // Create layout first (before wiring nav onClick)
+  const navSections = createAdminNavSections(navId => renderAdminRoute(navId))
+
   adminLayout = new AdminLayout(root, navSections, () => {
     // On logout, re-render login page
     bootstrap()
   })
 
-  // Wire up nav onClick handlers to render pages
-  navSections.forEach(section => {
-    section.items.forEach(item => {
-      const page = pageRenderers[item.id]
-      if (!page) return
-
-      item.onClick = () => {
-        adminLayout!.setTitle(page.title)
-        const content = adminLayout!.getContentArea()
-        content.innerHTML = '<div class="admin-loading-overlay"><span class="admin-spinner"></span></div>'
-        page.render(content)
-      }
-    })
-  })
-
   // Render dashboard by default
-  adminLayout.setActive('dashboard')
-  adminLayout.setTitle('Dashboard')
-  renderDashboard(adminLayout.getContentArea())
+  adminLayout.setActive(defaultAdminRouteId)
+  renderAdminRoute(defaultAdminRouteId, false)
 
   // Auto-apply column resize to all tables
   const observer = new MutationObserver(() => {

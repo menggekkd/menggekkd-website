@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createElement } from 'react'
 import { AdminLayout, type NavSection } from './AdminLayout.ts'
+import { mountReactIsland } from '../react/mountReactIsland.tsx'
 
 const apiMocks = vi.hoisted(() => ({
   logout: vi.fn(),
@@ -75,6 +77,27 @@ describe('AdminLayout React island compatibility', () => {
 
     expect(onImages).toHaveBeenCalledTimes(1)
     expect(root.querySelector('.admin-nav-item.active')?.textContent).toContain('Image Hosting')
+  })
+
+  it('clears mounted page islands before replacing the content area', async () => {
+    const root = document.createElement('section')
+    document.body.appendChild(root)
+    const layout = new AdminLayout(root, makeSections(), vi.fn())
+    const content = layout.getContentArea()
+
+    mountReactIsland(content, createElement('div', { id: 'old-page' }, 'Old Page'))
+    await waitFor(() => content.querySelector('#old-page') !== null)
+
+    const preparedContent = layout.showLoading()
+
+    expect(preparedContent).toBe(content)
+    expect(content.querySelector('#old-page')).toBeNull()
+    expect(content.querySelector('.admin-loading-overlay')).toBeInstanceOf(HTMLElement)
+
+    mountReactIsland(content, createElement('div', { id: 'next-page' }, 'Next Page'))
+    await waitFor(() => content.querySelector('#next-page') !== null)
+
+    expect(content.textContent).toContain('Next Page')
   })
 
   it('toggles collapse state and handles logout', async () => {

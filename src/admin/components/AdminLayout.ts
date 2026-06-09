@@ -1,7 +1,7 @@
 import { createElement, createRef, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import { AdminLayoutIsland, type AdminLayoutIslandHandle } from '../react/AdminLayoutIsland.tsx'
-import { mountReactIsland } from '../react/mountReactIsland.tsx'
+import { mountReactIsland, unmountReactIsland } from '../react/mountReactIsland.tsx'
 
 export interface NavSection {
   heading?: string
@@ -68,6 +68,13 @@ export class AdminLayout {
   getContentArea(): HTMLElement {
     const content = this.handleRef.current?.getContentArea()
     if (!content) throw new Error('AdminLayout content area is not mounted')
+    return content
+  }
+
+  showLoading(): HTMLElement {
+    const content = this.getContentArea()
+    unmountReactIsland(content)
+    content.innerHTML = '<div class="admin-loading-overlay"><span class="admin-spinner"></span></div>'
     return content
   }
 

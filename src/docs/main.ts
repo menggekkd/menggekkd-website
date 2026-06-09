@@ -10,7 +10,7 @@ import '../styles/document.css'
 import { initDocumentPage } from '../components/DocumentPage.ts'
 import { mountHeader } from '../components/Header.ts'
 import { mountFooter } from '../components/Footer.ts'
-import { fetchAdminDocument, getAdminDocument, getAdminDocuments, adminDocToIDocumentData, initDataBridge, fetchDocFolders, type DocFolder } from '../admin/data/bridge.ts'
+import { fetchDocFolders, fetchPublicDocument, getPublicDocument, getPublicDocuments, initPublicContent, publicDocumentToIDocumentData, type DocFolder } from '../shared/content/publicContent.ts'
 import { getLang, setLang } from '../data/i18n.ts'
 import { t, sectionLabel, sectionDesc, unitLabel } from './i18n.ts'
 
@@ -27,7 +27,7 @@ function sectionIconFA(s: string): string {
 // Section Layouts — unified content engine, different views per section
 // ══════════════════════════════════════════════════════════════════════════════
 
-type SectionLayoutFn = (docs: ReturnType<typeof getAdminDocuments>, folders: DocFolder[], section: string) => string
+type SectionLayoutFn = (docs: ReturnType<typeof getPublicDocuments>, folders: DocFolder[], section: string) => string
 
 function sectionHeader(section: string, subtitle: string): string {
   return `
@@ -72,7 +72,7 @@ function emptyState(section: string): string {
 
 // ── Docs Layout: sidebar folder tree + multi-column card grid ─────────
 
-function renderDocsLayout(docs: ReturnType<typeof getAdminDocuments>, folders: DocFolder[], section: string): string {
+function renderDocsLayout(docs: ReturnType<typeof getPublicDocuments>, folders: DocFolder[], section: string): string {
   if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, sectionDesc(section) + ' · 0 ' + unitLabel('document', 0))}${emptyState(section)}${sectionFooter(section)}</div>`
 
   // Build folder lookup
@@ -159,7 +159,7 @@ function renderDocsLayout(docs: ReturnType<typeof getAdminDocuments>, folders: D
 
 // ── Blog Layout: folder sidebar + Twitter cards + timeline ──────────────
 
-function renderBlogLayout(docs: ReturnType<typeof getAdminDocuments>, folders: DocFolder[], section: string): string {
+function renderBlogLayout(docs: ReturnType<typeof getPublicDocuments>, folders: DocFolder[], section: string): string {
   if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, t('blog.subtitle') + ' · 0 ' + unitLabel('post', 0))}${emptyState(section)}${sectionFooter(section)}</div>`
 
   // Sort by date descending
@@ -285,7 +285,7 @@ function renderBlogLayout(docs: ReturnType<typeof getAdminDocuments>, folders: D
 
 // ── Wiki Layout: 3-column category cards with bullet links ──────────────
 
-function renderWikiLayout(docs: ReturnType<typeof getAdminDocuments>, folders: DocFolder[], section: string): string {
+function renderWikiLayout(docs: ReturnType<typeof getPublicDocuments>, folders: DocFolder[], section: string): string {
   if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, t('wiki.subtitle') + ' · 0 ' + unitLabel('entry', 0))}${emptyState(section)}${sectionFooter(section)}</div>`
 
   // Group by root folders (categories)
@@ -344,11 +344,11 @@ function renderWikiLayout(docs: ReturnType<typeof getAdminDocuments>, folders: D
 
 // ── Lab Layout: 3-column experiment cards with status ───────────────────
 
-function renderLabLayout(docs: ReturnType<typeof getAdminDocuments>, _folders: DocFolder[], section: string): string {
+function renderLabLayout(docs: ReturnType<typeof getPublicDocuments>, _folders: DocFolder[], section: string): string {
   if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, t('lab.subtitle') + ' · 0 ' + unitLabel('project', 0))}${emptyState(section)}${sectionFooter(section)}</div>`
 
   // Infer status from badges or meta
-  function getStatus(d: ReturnType<typeof getAdminDocument>): { label: string; cls: string } {
+  function getStatus(d: ReturnType<typeof getPublicDocument>): { label: string; cls: string } {
     const badges = (d?.meta.badges || []) as string[]
     const lower = badges.map(b => b.toLowerCase())
     if (lower.some(b => b.includes('done') || b.includes('complete') || b.includes('completed')))
@@ -393,7 +393,7 @@ function renderLabLayout(docs: ReturnType<typeof getAdminDocuments>, _folders: D
 
 // ── Projects Layout: 2-column portfolio cards ───────────────────────────
 
-function renderProjectsLayout(docs: ReturnType<typeof getAdminDocuments>, _folders: DocFolder[], section: string): string {
+function renderProjectsLayout(docs: ReturnType<typeof getPublicDocuments>, _folders: DocFolder[], section: string): string {
   if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, t('projects.subtitle') + ' · 0 ' + unitLabel('project', 0))}${emptyState(section)}${sectionFooter(section)}</div>`
 
   // Sort by date descending
@@ -496,7 +496,7 @@ function fixNavLinks(): void {
 
 async function init(): Promise<void> {
   const app = document.getElementById('app')!
-  await initDataBridge()
+  await initPublicContent()
 
   const path = window.location.pathname.replace(/\/$/, '') || '/'
   const segments = path.split('/').filter(Boolean)
@@ -524,7 +524,7 @@ async function init(): Promise<void> {
     if (!slug && !section) {
       if (!headerFooterMounted) { mountHeader(); mountFooter(); headerFooterMounted = true }
       setTimeout(fixNavLinks, 0)
-      const publicDocs = getAdminDocuments().filter(d => d.visibility === 'public')
+      const publicDocs = getPublicDocuments().filter(d => d.visibility === 'public')
     const sections = (KNOWN_SECTIONS as readonly string[]).map(s => ({
       id: s,
       count: publicDocs.filter(d => d.section === s).length,
@@ -630,7 +630,7 @@ async function init(): Promise<void> {
     const query = params.get('q') || ''
     const filterSection = params.get('section') || ''
 
-    const publicDocs = getAdminDocuments().filter(d => d.visibility === 'public')
+    const publicDocs = getPublicDocuments().filter(d => d.visibility === 'public')
 
     // Search function
     function searchDocs(q: string, sec: string) {
@@ -750,7 +750,7 @@ async function init(): Promise<void> {
     if (!headerFooterMounted) { mountHeader(); mountFooter(); headerFooterMounted = true }
     setTimeout(fixNavLinks, 0)
 
-    const docs = getAdminDocuments().filter(d => d.visibility === 'public' && d.section === section)
+    const docs = getPublicDocuments().filter(d => d.visibility === 'public' && d.section === section)
     const folders = await fetchDocFolders(section)
 
     // Dispatch to section-specific layout
@@ -781,12 +781,12 @@ async function init(): Promise<void> {
     return
   }
 
-  let doc = getAdminDocument(slug)
+  let doc = getPublicDocument(slug)
   if (!doc && section) {
-    doc = getAdminDocuments().find(d => d.section === section && d.slug === slug)
+    doc = getPublicDocuments().find(d => d.section === section && d.slug === slug)
   }
   if (!doc) {
-    doc = await fetchAdminDocument(slug) || undefined
+    doc = await fetchPublicDocument(slug) || undefined
   }
   if (!doc) {
     app.innerHTML = `<div class="docs-state"><i class="fa-solid fa-file-circle-xmark"></i><h2>Not found</h2><p>"${slug}" ${t('error.notFound')}</p><a href="https://menggekkd.me" style="color:var(--color-accent)">${t('error.back')}</a></div>`
@@ -794,7 +794,7 @@ async function init(): Promise<void> {
   }
 
   function renderWithLang(lang: 'en' | 'zh'): void {
-    const data = adminDocToIDocumentData(doc!, lang)
+    const data = publicDocumentToIDocumentData(doc!, lang)
     if (data.seo) data.seo.canonicalPath = `https://docs.menggekkd.me/${slug}`
     initDocumentPage(data, { section: section || doc?.section || '' })
     setTimeout(fixNavLinks, 0)
@@ -812,7 +812,7 @@ function escHtml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
-function renderDocCard(d: ReturnType<typeof getAdminDocument>, section: string, folderIds?: string[]): string {
+function renderDocCard(d: ReturnType<typeof getPublicDocument>, section: string, folderIds?: string[]): string {
   if (!d) return ''
   const fidAttr = folderIds && folderIds.length > 0 ? ` data-folder-ids="${folderIds.join(',')}"` : ''
   return `

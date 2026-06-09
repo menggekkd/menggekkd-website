@@ -1,11 +1,12 @@
 import { useRef, useState, type ReactElement } from 'react'
-import { ApiError, login } from '../utils/api.ts'
+import { ApiError, enableLocalDevAuth, isLocalDevAuthAllowed, login } from '../utils/api.ts'
 import type { AuthCallbacks } from '../components/AdminAuth.ts'
 
 export function AdminAuthIsland({ onLoginSuccess }: AuthCallbacks): ReactElement {
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const passwordRef = useRef<HTMLInputElement>(null)
+  const canUseDevLogin = isLocalDevAuthAllowed()
 
   async function submitLogin(event: React.FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault()
@@ -29,6 +30,11 @@ export function AdminAuthIsland({ onLoginSuccess }: AuthCallbacks): ReactElement
     } finally {
       setIsSubmitting(false)
     }
+  }
+
+  function enterDevMode(): void {
+    if (!enableLocalDevAuth()) return
+    onLoginSuccess()
   }
 
   return (
@@ -58,6 +64,11 @@ export function AdminAuthIsland({ onLoginSuccess }: AuthCallbacks): ReactElement
             {isSubmitting ? ' Signing in...' : ' Sign In'}
           </button>
         </form>
+        {canUseDevLogin ? (
+          <button className="admin-btn admin-btn-secondary" id="login-dev-btn" type="button" onClick={enterDevMode} style={{ width: '100%', justifyContent: 'center', marginTop: 10 }}>
+            <i className="fa-solid fa-flask" /> Local Dev Access
+          </button>
+        ) : null}
         <p className="admin-login-hint">Press <kbd>Enter</kbd> to submit</p>
       </div>
     </div>

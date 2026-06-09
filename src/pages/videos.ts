@@ -11,7 +11,7 @@ import { createButton } from '../components/Button.ts'
 import { createDivider } from '../components/Divider.ts'
 import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
 import { embeds as builtInEmbeds } from '../data/embeds.ts'
-import { getMergedEmbeds, initDataBridge } from '../admin/data/bridge.ts'
+import { getMergedEmbeds, initPublicContent } from '../shared/content/publicContent.ts'
 import { getLang } from '../data/i18n.ts'
 import { registerPageRerender } from '../utils/language.ts'
 import { updateSEO } from '../utils/seo.ts'
@@ -22,7 +22,7 @@ mountHeader()
 mountFooter()
 
 async function renderPage(): Promise<void> {
-  await initDataBridge()
+  await initPublicContent()
   const embeds = getMergedEmbeds(builtInEmbeds)
   const lang = getLang()
   const app = document.getElementById('app')!
@@ -104,7 +104,7 @@ async function renderPage(): Promise<void> {
 }
 
 async function init() {
-  await initDataBridge()
+  await initPublicContent()
   renderPage()
   registerPageRerender(renderPage)
   window.addEventListener('admin-data-changed', () => renderPage())
