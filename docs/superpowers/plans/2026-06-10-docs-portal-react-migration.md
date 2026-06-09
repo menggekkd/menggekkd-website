@@ -299,13 +299,13 @@ npm run build:docs
 - Create: `src/docs/react/DocsApp.test.tsx`
 - Modify: `src/docs/main.ts`
 
-- [ ] Make `src/docs/main.ts` a narrow bootstrap that initializes public content and renders `DocsApp` or invokes the existing `initDocumentPage()` bridge for document routes.
+- [x] Make `src/docs/main.ts` a narrow bootstrap that initializes public content and renders `DocsApp` or invokes the existing `initDocumentPage()` bridge for document routes.
 
-- [ ] Preserve language-change behavior for listing/search and document routes.
+- [x] Preserve language-change behavior for listing/search and document routes.
 
-- [ ] Keep `initDocumentPage()` compatibility until a separate document-route migration explicitly removes it.
+- [x] Keep `initDocumentPage()` compatibility until a separate document-route migration explicitly removes it.
 
-- [ ] Run:
+- [x] Run:
 
 ```bash
 npx tsc --noEmit
@@ -313,7 +313,7 @@ npm test -- src/docs/react/DocsApp.test.tsx src/components/DocumentPage.test.ts 
 npm run build:docs
 ```
 
-- [ ] Commit with message `Add React docs app bootstrap`.
+- [x] Commit with message `Add React docs app bootstrap`.
 
 ---
 
