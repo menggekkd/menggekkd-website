@@ -15,6 +15,15 @@ import { getLang, setLang } from '../data/i18n.ts'
 import { t, sectionLabel, sectionDesc, unitLabel } from './i18n.ts'
 import { KNOWN_SECTIONS, parseDocsRoute } from './routing.ts'
 import { buildSearchHref, getSearchSectionCounts, searchDocs } from './search.ts'
+import {
+  buildHomeSectionSummaries,
+  getRecentDocHref,
+  groupBlogDocsByYear,
+  groupDocsByRootFolder,
+  groupWikiDocsByCategory,
+  inferLabStatus,
+  sortDocsByDateDesc,
+} from './sectionModels.ts'
 
 const MAIN_SITE = 'https://menggekkd.me'
 
@@ -75,26 +84,7 @@ function emptyState(section: string): string {
 function renderDocsLayout(docs: ReturnType<typeof getPublicDocuments>, folders: DocFolder[], section: string): string {
   if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, sectionDesc(section) + ' · 0 ' + unitLabel('document', 0))}${emptyState(section)}${sectionFooter(section)}</div>`
 
-  // Build folder lookup
-  const folderMap = new Map<string, DocFolder>()
-  for (const f of folders) folderMap.set(f.id, f)
-  const rootFolders = folders.filter(f => !f.parentId)
-
-  // Assign each doc to its root folder
-  const uncategorized: typeof docs = []
-  const byFolder = new Map<string, typeof docs>()
-  for (const f of rootFolders) byFolder.set(f.id, [])
-  for (const d of docs) {
-    if (!d.folders || d.folders.length === 0) { uncategorized.push(d); continue }
-    let assigned = false
-    for (const fid of d.folders) {
-      const f = folderMap.get(fid)
-      if (!f) continue
-      const rootId = f.parentId || f.id
-      if (byFolder.has(rootId)) { byFolder.get(rootId)!.push(d); assigned = true; break }
-    }
-    if (!assigned) uncategorized.push(d)
-  }
+  const { rootFolders, byFolder, uncategorized } = groupDocsByRootFolder(docs, folders)
 
   // Build sidebar folder tree HTML
   function renderFolderTree(folderList: DocFolder[], depth: number): string {
@@ -162,36 +152,8 @@ function renderDocsLayout(docs: ReturnType<typeof getPublicDocuments>, folders: 
 function renderBlogLayout(docs: ReturnType<typeof getPublicDocuments>, folders: DocFolder[], section: string): string {
   if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, t('blog.subtitle') + ' · 0 ' + unitLabel('post', 0))}${emptyState(section)}${sectionFooter(section)}</div>`
 
-  // Sort by date descending
-  const sorted = [...docs].sort((a, b) => (b.meta.date || b.updatedAt).localeCompare(a.meta.date || a.updatedAt))
-
-  // Group by year
-  const byYear = new Map<string, typeof docs>()
-  const years: string[] = []
-  for (const d of sorted) {
-    const y = (d.meta.date || d.updatedAt).slice(0, 4)
-    if (!byYear.has(y)) { byYear.set(y, []); years.push(y) }
-    byYear.get(y)!.push(d)
-  }
-
-  // Build folder tree (same as Docs)
-  const folderMap = new Map<string, DocFolder>()
-  for (const f of folders) folderMap.set(f.id, f)
-  const rootFolders = folders.filter(f => !f.parentId)
-  const uncategorized: typeof docs = []
-  const byFolder = new Map<string, typeof docs>()
-  for (const f of rootFolders) byFolder.set(f.id, [])
-  for (const d of sorted) {
-    if (!d.folders || d.folders.length === 0) { uncategorized.push(d); continue }
-    let assigned = false
-    for (const fid of d.folders) {
-      const f = folderMap.get(fid)
-      if (!f) continue
-      const rootId = f.parentId || f.id
-      if (byFolder.has(rootId)) { byFolder.get(rootId)!.push(d); assigned = true; break }
-    }
-    if (!assigned) uncategorized.push(d)
-  }
+  const { sorted, byYear, years } = groupBlogDocsByYear(docs)
+  const { rootFolders, byFolder, uncategorized } = groupDocsByRootFolder(sorted, folders)
 
   function renderFolderTree(list: DocFolder[], depth: number): string {
     return list.map(f => {
@@ -288,23 +250,14 @@ function renderBlogLayout(docs: ReturnType<typeof getPublicDocuments>, folders: 
 function renderWikiLayout(docs: ReturnType<typeof getPublicDocuments>, folders: DocFolder[], section: string): string {
   if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, t('wiki.subtitle') + ' · 0 ' + unitLabel('entry', 0))}${emptyState(section)}${sectionFooter(section)}</div>`
 
-  // Group by root folders (categories)
-  const byFolder = new Map<string, typeof docs>()
-  const uncat: typeof docs = []
-  for (const d of docs) {
-    if (!d.folders || d.folders.length === 0) { uncat.push(d); continue }
-    const root = d.folders.map(fid => folders.find(f => f.id === fid)).find(f => f && !f.parentId)
-    const key = root?.name || 'Other'
-    if (!byFolder.has(key)) byFolder.set(key, [])
-    byFolder.get(key)!.push(d)
-  }
+  const { byCategory, uncategorized } = groupWikiDocsByCategory(docs, folders)
 
   return `<div class="doc-portal">
     ${sectionHeader(section, t('wiki.subtitle') + ` · ${docs.length} ${unitLabel('entry', docs.length)}`)}
     <div class="dp-content-shell">
       <section class="dp-section">
         <div class="dp-wiki-grid">
-          ${[...byFolder.entries()].map(([cat, items]) => `
+          ${[...byCategory.entries()].map(([cat, items]) => `
           <div class="dp-wiki-category">
             <div class="dp-wiki-cat-header">
               <i class="fa-solid fa-folder-open"></i>
@@ -320,15 +273,15 @@ function renderWikiLayout(docs: ReturnType<typeof getPublicDocuments>, folders: 
               </a>`).join('')}
             </div>
           </div>`).join('')}
-          ${uncat.length > 0 ? `
+          ${uncategorized.length > 0 ? `
           <div class="dp-wiki-category">
             <div class="dp-wiki-cat-header">
               <i class="fa-solid fa-ellipsis"></i>
               <h3 class="dp-wiki-cat-title">Uncategorized</h3>
-              <span class="dp-wiki-cat-count">${uncat.length}</span>
+              <span class="dp-wiki-cat-count">${uncategorized.length}</span>
             </div>
             <div class="dp-wiki-links">
-              ${uncat.map(d => `
+              ${uncategorized.map(d => `
               <a href="/${section}/${d.slug}" class="dp-wiki-link">
                 <span class="dp-wiki-link-bullet"></span>
                 <span class="dp-wiki-link-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</span>
@@ -347,33 +300,19 @@ function renderWikiLayout(docs: ReturnType<typeof getPublicDocuments>, folders: 
 function renderLabLayout(docs: ReturnType<typeof getPublicDocuments>, _folders: DocFolder[], section: string): string {
   if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, t('lab.subtitle') + ' · 0 ' + unitLabel('project', 0))}${emptyState(section)}${sectionFooter(section)}</div>`
 
-  // Infer status from badges or meta
-  function getStatus(d: ReturnType<typeof getPublicDocument>): { label: string; cls: string } {
-    const badges = (d?.meta.badges || []) as string[]
-    const lower = badges.map(b => b.toLowerCase())
-    if (lower.some(b => b.includes('done') || b.includes('complete') || b.includes('completed')))
-      return { label: t('lab.status.done'), cls: 'dp-lab-card-status--done' }
-    if (lower.some(b => b.includes('wip') || b.includes('progress') || b.includes('active')))
-      return { label: t('lab.status.wip'), cls: 'dp-lab-card-status--wip' }
-    // Check if has a custom status field in meta
-    const status = (d?.meta as any)?.status as string | undefined
-    if (status === 'done') return { label: t('lab.status.done'), cls: 'dp-lab-card-status--done' }
-    if (status === 'wip') return { label: t('lab.status.wip'), cls: 'dp-lab-card-status--wip' }
-    return { label: '', cls: '' }
-  }
-
   return `<div class="doc-portal">
     ${sectionHeader(section, t('lab.subtitle') + ` · ${docs.length} ${unitLabel('project', docs.length)}`)}
     <div class="dp-content-shell">
       <section class="dp-section">
         <div class="dp-lab-grid">
           ${docs.map(d => {
-            const st = getStatus(d)
+            const st = inferLabStatus(d)
+            const statusLabel = st.key ? t(`lab.status.${st.key}`) : ''
             return `
           <a href="/${section}/${d.slug}" class="dp-lab-card">
             <div class="dp-lab-card-header">
               <div class="dp-lab-card-icon"><i class="fa-solid fa-flask"></i></div>
-              ${st.label ? `<span class="dp-lab-card-status ${st.cls}">${st.label}</span>` : ''}
+              ${statusLabel ? `<span class="dp-lab-card-status ${st.className}">${statusLabel}</span>` : ''}
             </div>
             <div class="dp-lab-card-body">
               <h3 class="dp-lab-card-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</h3>
@@ -396,8 +335,7 @@ function renderLabLayout(docs: ReturnType<typeof getPublicDocuments>, _folders: 
 function renderProjectsLayout(docs: ReturnType<typeof getPublicDocuments>, _folders: DocFolder[], section: string): string {
   if (docs.length === 0) return `<div class="doc-portal">${sectionHeader(section, t('projects.subtitle') + ' · 0 ' + unitLabel('project', 0))}${emptyState(section)}${sectionFooter(section)}</div>`
 
-  // Sort by date descending
-  const sorted = [...docs].sort((a, b) => (b.meta.date || b.updatedAt).localeCompare(a.meta.date || a.updatedAt))
+  const sorted = sortDocsByDateDesc(docs)
 
   return `<div class="doc-portal">
     ${sectionHeader(section, t('projects.subtitle') + ` · ${docs.length} ${unitLabel('project', docs.length)}`)}
@@ -512,11 +450,7 @@ async function init(): Promise<void> {
       if (!headerFooterMounted) { mountHeader(); mountFooter(); headerFooterMounted = true }
       setTimeout(fixNavLinks, 0)
       const publicDocs = getPublicDocuments().filter(d => d.visibility === 'public')
-    const sections = (KNOWN_SECTIONS as readonly string[]).map(s => ({
-      id: s,
-      count: publicDocs.filter(d => d.section === s).length,
-      docs: publicDocs.filter(d => d.section === s).slice(0, 3),
-    }))
+    const sections = buildHomeSectionSummaries(publicDocs, KNOWN_SECTIONS)
 
     const totalDocs = publicDocs.length
     const recentDocs = publicDocs.slice(0, 6)
@@ -569,7 +503,7 @@ async function init(): Promise<void> {
             </div>
             <div class="dp-recent-grid">
               ${recentDocs.map(d => `
-                <a href="/${d.section !== 'docs' ? d.section + '/' : ''}${d.slug}" class="dp-recent-card">
+                <a href="${getRecentDocHref(d)}" class="dp-recent-card">
                   <span class="dp-recent-section"><i class="${sectionIconFA(d.section)}"></i> ${sectionLabel(d.section)}</span>
                   <span class="dp-recent-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</span>
                   <span class="dp-recent-date">${d.meta.date || new Date(d.updatedAt).toLocaleDateString()}</span>

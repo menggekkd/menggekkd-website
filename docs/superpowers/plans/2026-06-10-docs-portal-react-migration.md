@@ -190,13 +190,13 @@ npm run build:docs
 - Create: `src/docs/sectionModels.test.ts`
 - Modify: `src/docs/main.ts`
 
-- [ ] Extract docs folder grouping, blog folder grouping, blog year grouping, wiki folder grouping, lab status inference, projects sorting, and home recent-doc link building into pure helpers.
+- [x] Extract docs folder grouping, blog folder grouping, blog year grouping, wiki folder grouping, lab status inference, projects sorting, and home recent-doc link building into pure helpers.
 
-- [ ] Add tests for root-folder assignment, uncategorized docs, blog descending date/year grouping, lab badge/status mapping, projects descending sort, and docs-section recent link compatibility.
+- [x] Add tests for root-folder assignment, uncategorized docs, blog descending date/year grouping, lab badge/status mapping, projects descending sort, and docs-section recent link compatibility.
 
-- [ ] Keep DOM string renderers in `src/docs/main.ts` for this task; only replace their inline data shaping.
+- [x] Keep DOM string renderers in `src/docs/main.ts` for this task; only replace their inline data shaping.
 
-- [ ] Run:
+- [x] Run:
 
 ```bash
 npx tsc --noEmit
@@ -204,7 +204,7 @@ npm test -- src/docs/sectionModels.test.ts src/docs/search.test.ts src/docs/rout
 npm run build:docs
 ```
 
-- [ ] Commit with message `Extract docs section models`.
+- [x] Commit with message `Extract docs section models`.
 
 ---
 
