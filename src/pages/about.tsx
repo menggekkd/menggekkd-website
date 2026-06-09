@@ -49,7 +49,9 @@ function AboutPage(): ReactElement {
     const featured = featuredRef.current
     if (!featured) return
     featured.innerHTML = ''
-    mountMasonryGallery(featured, featuredWorks, { title: lang === 'zh' ? '精选作品' : 'Featured Works' })
+    const cleanup = mountMasonryGallery(featured, featuredWorks, { title: lang === 'zh' ? '精选作品' : 'Featured Works' })
+
+    return cleanup
   }, [featuredWorks, lang])
 
   const paragraphs = lang === 'zh'
