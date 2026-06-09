@@ -14,7 +14,7 @@
 | `MasonryGalleryIsland.tsx` | React masonry gallery used by works/about/portfolio pages. |
 | `EmbedsGridIsland.tsx` | React embed grid used by works/portfolio pages. |
 | `WorkProcessSectionIsland.tsx` | React section wrapper for 3D work-process cards. |
-| `DocumentPage.ts` | Imperative document renderer seam used by docs and document pages. |
+| `DocumentPageIsland.tsx` / `DocumentPage.ts` | React document shell plus compatibility seam used by docs and document pages. |
 | `DocumentTOC.ts` | Imperative table-of-contents helper with explicit cleanup. |
 | `Lightbox.ts` | Artwork lightbox singleton. |
 | `WorkProcessView.ts` | Imperative layered comparison widget used inside `WorkProcessSectionIsland`. |

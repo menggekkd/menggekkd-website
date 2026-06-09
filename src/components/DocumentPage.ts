@@ -1,11 +1,10 @@
+import { createElement } from 'react'
 import { mountHeader } from './Header.ts'
 import { mountFooter } from './Footer.ts'
-import { DocumentTOC } from './DocumentTOC.ts'
+import { DocumentPageIsland } from './DocumentPageIsland.tsx'
 import { getLang, getLocalized, type LocalizedString } from '../data/i18n.ts'
-import { t, sectionLabel } from '../docs/i18n.ts'
 import type { IDocumentData, IDocumentMeta } from '../data/document.ts'
-import { updateSEO } from '../utils/seo.ts'
-import { setupCodeBlockCopy } from '../utils/codeCopy.ts'
+import { mountReactRoot } from '../shared/react/mountReactRoot.tsx'
 
 export interface DocumentPageOptions {
   canonicalPath?: string
@@ -15,10 +14,7 @@ export interface DocumentPageOptions {
 
 export type DocumentPageCleanup = () => void
 
-const SECTION_ICONS: Record<string, string> = {
-  docs: 'fa-solid fa-file-lines', blog: 'fa-solid fa-pen-to-square',
-  wiki: 'fa-solid fa-book', lab: 'fa-solid fa-flask', projects: 'fa-solid fa-cubes',
-}
+const activeDocumentRenders = new WeakMap<HTMLElement, symbol>()
 
 function localText(value?: LocalizedString): string {
   return value ? getLocalized(value) : ''
@@ -128,68 +124,22 @@ export function renderDocumentPageContent(
   data: IDocumentData,
   options: DocumentPageOptions = {},
 ): DocumentPageCleanup {
-  container.innerHTML = ''
-  const shell = document.createElement('div')
-  shell.className = 'doc-shell'
+  const renderToken = Symbol('document-render')
+  activeDocumentRenders.set(container, renderToken)
 
-  // ── Back navigation ──────────────────────────────────────────────────
-  const section = options.section
-  if (section) {
-    const nav = document.createElement('nav')
-    nav.className = 'doc-back-nav'
-    const icon = SECTION_ICONS[section] || 'fa-solid fa-file-lines'
-    const label = sectionLabel(section)
-    nav.innerHTML = `
-      <a href="/" class="doc-back-btn"><i class="fa-solid fa-house"></i> <span>${t('nav.home')}</span></a>
-      <i class="fa-solid fa-chevron-right doc-back-arrow"></i>
-      <a href="/${section}" class="doc-back-btn"><i class="${icon}"></i> <span>${label}</span></a>
-    `
-    shell.appendChild(nav)
-  }
-
-  const metaSection = options.metaRenderer
-    ? options.metaRenderer(data.meta, data)
-    : renderDocumentMeta(data.meta)
-
-  const divider = document.createElement('div')
-  divider.className = 'doc-section-divider'
-  divider.setAttribute('aria-hidden', 'true')
-
-  const contentRow = document.createElement('div')
-  contentRow.className = 'doc-content-row'
-
-  const main = document.createElement('main')
-  main.className = 'doc-main'
-  main.id = 'doc-main'
-
-  const markdownBody = document.createElement('div')
-  markdownBody.className = 'markdown-body'
-  markdownBody.innerHTML = localText(data.content)
-  setupCodeBlockCopy(markdownBody)
-
-  main.appendChild(markdownBody)
-
-  const sidebar = document.createElement('aside')
-  sidebar.className = 'doc-sidebar'
-  sidebar.id = 'doc-sidebar'
-  sidebar.setAttribute('aria-label', 'Table of contents')
-
-  contentRow.append(main, sidebar)
-  shell.append(metaSection, divider, contentRow)
-  container.appendChild(shell)
-
-  const toc = new DocumentTOC(markdownBody, sidebar)
-
-  updateSEO({
-    title: localText(data.meta.title),
-    description: localText(data.meta.summary),
-    canonicalPath: data.seo?.canonicalPath ?? options.canonicalPath ?? '/document',
-    type: data.seo?.type ?? 'article',
-    image: data.seo?.image,
-  })
+  const cleanupRoot = mountReactRoot(container, createElement(DocumentPageIsland, {
+    data,
+    ...options,
+  }))
 
   return () => {
-    toc.destroy()
+    if (activeDocumentRenders.get(container) !== renderToken) {
+      cleanupRoot()
+      return
+    }
+
+    activeDocumentRenders.delete(container)
+    cleanupRoot()
     container.innerHTML = ''
   }
 }

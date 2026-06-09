@@ -15,10 +15,12 @@ export { CarouselIsland } from './CarouselIsland.tsx'
 export { MasonryGalleryIsland } from './MasonryGalleryIsland.tsx'
 export { EmbedsGridIsland } from './EmbedsGridIsland.tsx'
 export { WorkProcessSectionIsland } from './WorkProcessSectionIsland.tsx'
+export { DocumentPageIsland } from './DocumentPageIsland.tsx'
 
 // ── Interactive singletons / document seams ──────────────────────────────────
 export { openLightbox, closeLightbox } from './Lightbox.ts'
 export { initDocumentPage, renderDocumentMeta, renderDocumentPageContent } from './DocumentPage.ts'
+export type { DocumentPageIslandProps } from './DocumentPageIsland.tsx'
 export type { DocumentPageCleanup, DocumentPageOptions } from './DocumentPage.ts'
 export { DocumentTOC } from './DocumentTOC.ts'
 export { WorkProcessView } from './WorkProcessView.ts'
