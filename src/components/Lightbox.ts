@@ -62,6 +62,7 @@ class LightboxManager {
   private scrollYBeforeOpen = 0
   private wheelPanTimer: ReturnType<typeof setTimeout> | null = null
   private idleTimer:    ReturnType<typeof setTimeout> | null = null
+  private touchStartX   = 0
 
   constructor() {
     this.overlay    = this.buildOverlay()
@@ -174,26 +175,67 @@ class LightboxManager {
     if (this.isOpen) this.startIdleTimer()
   }
 
+  private onBackdropClick = (e: MouseEvent): void => {
+    const target = e.target as HTMLElement
+    const interactive = target.closest(
+      '.lightbox-img-wrap, .lightbox-btn, .lightbox-close, .lightbox-info-stack, .lightbox-counter, .lightbox-kb-hints'
+    )
+    if (!interactive) this.close()
+  }
+
+  private onOverlayWheel = (e: WheelEvent): void => {
+    if (!this.isOpen) return
+    e.preventDefault()
+  }
+
+  private onOverlayTouchMove = (e: TouchEvent): void => {
+    if (!this.isOpen) return
+    e.preventDefault()
+  }
+
+  private onKeyDown = (e: KeyboardEvent): void => {
+    if (!this.isOpen) return
+    this.onActivity()
+    if (e.key === 'Escape')     this.close()
+    if (e.key === 'ArrowLeft')  this.navigate(-1)
+    if (e.key === 'ArrowRight') this.navigate(1)
+  }
+
+  private onTouchStart = (e: TouchEvent): void => {
+    this.touchStartX = e.touches[0].clientX
+  }
+
+  private onTouchEnd = (e: TouchEvent): void => {
+    if (this.isZoomed) return
+    const dx = e.changedTouches[0].clientX - this.touchStartX
+    if (Math.abs(dx) > 50) this.navigate(dx < 0 ? 1 : -1)
+  }
+
+  private onLanguageChanged = (): void => {
+    const lang = getLang()
+    this.hintNav.textContent = lang === 'zh' ? '切换图片' : 'Navigate'
+    this.hintClose.textContent = lang === 'zh' ? '关闭灯箱' : 'Close'
+    this.hintZoom.textContent = lang === 'zh' ? '缩放图片' : 'Zoom'
+
+    if (this.isOpen && this.list[this.currentIndex]) {
+      const aw = this.list[this.currentIndex]
+      this.titleEl.textContent = getLocalized(aw.title)
+      this.descEl.textContent  = getLocalized(aw.description)
+      this.img.alt = getLocalized(aw.title)
+      this.dateEl.textContent  = new Date(aw.date).toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-US', {
+        year: 'numeric', month: 'long', day: 'numeric',
+      })
+    }
+  }
+
   // ── Event binding ──────────────────────────────────────────────────────
   private bindEvents(): void {
     // Close when clicking the empty backdrop/stage, but keep controls interactive.
-    this.overlay.addEventListener('click', (e) => {
-      const target = e.target as HTMLElement
-      const interactive = target.closest(
-        '.lightbox-img-wrap, .lightbox-btn, .lightbox-close, .lightbox-info-stack, .lightbox-counter, .lightbox-kb-hints'
-      )
-      if (!interactive) this.close()
-    })
+    this.overlay.addEventListener('click', this.onBackdropClick)
 
     // Never let wheel/touch scrolling leak to the page behind the lightbox.
-    this.overlay.addEventListener('wheel', (e) => {
-      if (!this.isOpen) return
-      e.preventDefault()
-    }, { passive: false })
-    this.overlay.addEventListener('touchmove', (e) => {
-      if (!this.isOpen) return
-      e.preventDefault()
-    }, { passive: false })
+    this.overlay.addEventListener('wheel', this.onOverlayWheel, { passive: false })
+    this.overlay.addEventListener('touchmove', this.onOverlayTouchMove, { passive: false })
 
     this.closeBtn.addEventListener('click', () => this.close())
     this.prevBtn.addEventListener('click', () => this.navigate(-1))
@@ -219,13 +261,7 @@ class LightboxManager {
     this.details.addEventListener('click', () => this.toggleDetails())
 
     // Keyboard
-    document.addEventListener('keydown', (e) => {
-      if (!this.isOpen) return
-      this.onActivity()
-      if (e.key === 'Escape')     this.close()
-      if (e.key === 'ArrowLeft')  this.navigate(-1)
-      if (e.key === 'ArrowRight') this.navigate(1)
-    })
+    document.addEventListener('keydown', this.onKeyDown)
 
     // Activity detection for idle fade
     this.overlay.addEventListener('mousemove',   this.onActivity)
@@ -234,33 +270,11 @@ class LightboxManager {
     this.overlay.addEventListener('touchmove',   this.onActivity, { passive: true })
 
     // Touch swipe
-    let touchStartX = 0
-    this.overlay.addEventListener('touchstart', (e) => {
-      touchStartX = e.touches[0].clientX
-    }, { passive: true })
-    this.overlay.addEventListener('touchend', (e) => {
-      if (this.isZoomed) return
-      const dx = e.changedTouches[0].clientX - touchStartX
-      if (Math.abs(dx) > 50) this.navigate(dx < 0 ? 1 : -1)
-    }, { passive: true })
+    this.overlay.addEventListener('touchstart', this.onTouchStart, { passive: true })
+    this.overlay.addEventListener('touchend', this.onTouchEnd, { passive: true })
 
     // Language switch
-    window.addEventListener('language-changed', () => {
-      const lang = getLang()
-      this.hintNav.textContent = lang === 'zh' ? '切换图片' : 'Navigate'
-      this.hintClose.textContent = lang === 'zh' ? '关闭灯箱' : 'Close'
-      this.hintZoom.textContent = lang === 'zh' ? '缩放图片' : 'Zoom'
-
-      if (this.isOpen && this.list[this.currentIndex]) {
-        const aw = this.list[this.currentIndex]
-        this.titleEl.textContent = getLocalized(aw.title)
-        this.descEl.textContent  = getLocalized(aw.description)
-        this.img.alt = getLocalized(aw.title)
-        this.dateEl.textContent  = new Date(aw.date).toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-US', {
-          year: 'numeric', month: 'long', day: 'numeric',
-        })
-      }
-    })
+    window.addEventListener('language-changed', this.onLanguageChanged)
   }
 
   // ── Navigation ─────────────────────────────────────────────────────────
@@ -455,6 +469,7 @@ class LightboxManager {
     this.list = list
     const idx = list.findIndex(a => a.id === id)
     this.currentIndex = idx >= 0 ? idx : 0
+    const wasOpen = this.isOpen
 
     // Reset panel state
     this.isExpanded = false
@@ -462,13 +477,15 @@ class LightboxManager {
 
     this.isOpen = true
     this.overlay.classList.add('is-open')
-    this.lockPageScroll()
+    if (!wasOpen) this.lockPageScroll()
 
     this.showAt(this.currentIndex)
     this.startIdleTimer()
   }
 
   close(): void {
+    if (!this.isOpen) return
+
     this.isOpen = false
     this.overlay.classList.remove('is-open')
     this.unlockPageScroll()
@@ -500,6 +517,15 @@ class LightboxManager {
     window.scrollTo(0, this.scrollYBeforeOpen)
     document.documentElement.style.scrollBehavior = ''
   }
+
+  destroy(): void {
+    this.close()
+    this.stopIdleTimer()
+    this.stopWheelPan()
+    document.removeEventListener('keydown', this.onKeyDown)
+    window.removeEventListener('language-changed', this.onLanguageChanged)
+    this.overlay.remove()
+  }
 }
 
 // ── Singleton ──────────────────────────────────────────────────────────────
@@ -516,4 +542,9 @@ export function openLightbox(id: string, list: Artwork[]): void {
 
 export function closeLightbox(): void {
   getLightbox().close()
+}
+
+export function __resetLightboxForTests(): void {
+  _lightbox?.destroy()
+  _lightbox = null
 }
