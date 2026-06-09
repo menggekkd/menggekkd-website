@@ -15,14 +15,16 @@ export interface CarouselOptions {
   autoplayInterval?: number  // ms
 }
 
+export type CarouselCleanup = () => void
+
 export function mountCarousel(
   container: HTMLElement,
   artworks: Artwork[],
   allArtworks: Artwork[],
   options: CarouselOptions = {},
-): void {
+): CarouselCleanup {
   const featured = artworks.filter(a => a.featured)
-  if (!featured.length) return
+  if (!featured.length) return () => {}
 
   const { autoplay = false, autoplayInterval = 4000 } = options
 
@@ -137,4 +139,9 @@ export function mountCarousel(
   startTimer()
 
   container.appendChild(section)
+
+  return () => {
+    if (timer) clearInterval(timer)
+    section.remove()
+  }
 }
