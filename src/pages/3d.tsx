@@ -51,8 +51,9 @@ function ThreeDPage(): ReactElement {
     content.innerHTML = ''
 
     const threeDWorks = artworks.filter(artwork => artwork.category === '3d')
+    let cleanupMasonryGallery = () => {}
     if (threeDWorks.length > 0) {
-      mountMasonryGallery(content, threeDWorks, { title: lang === 'zh' ? '静态渲染' : 'Static Renders' })
+      cleanupMasonryGallery = mountMasonryGallery(content, threeDWorks, { title: lang === 'zh' ? '静态渲染' : 'Static Renders' })
     }
 
     appendDivider(content)
@@ -65,6 +66,7 @@ function ThreeDPage(): ReactElement {
     }
 
     return () => {
+      cleanupMasonryGallery()
       processViews.forEach(view => view.destroy())
       content.innerHTML = ''
     }

@@ -42,7 +42,9 @@ function IllustrationsPage(): ReactElement {
     const content = contentRef.current
     if (!content) return
     content.innerHTML = ''
-    mountMasonryGallery(content, illustrationWorks, { title: '' })
+    const cleanup = mountMasonryGallery(content, illustrationWorks, { title: '' })
+
+    return cleanup
   }, [illustrationWorks])
 
   return (

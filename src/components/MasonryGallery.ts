@@ -15,12 +15,14 @@ export interface MasonryOptions {
   title?: string
 }
 
+export type MasonryGalleryCleanup = () => void
+
 export function mountMasonryGallery(
   container: HTMLElement,
   artworks: Artwork[],
   options: MasonryOptions = {},
-): void {
-  if (!artworks.length) return
+): MasonryGalleryCleanup {
+  if (!artworks.length) return () => {}
 
   // ── Section wrapper ────────────────────────────────────────────────────
   const section = document.createElement('section')
@@ -125,11 +127,11 @@ export function mountMasonryGallery(
   window.addEventListener('resize', renderCols)
   renderCols()
 
-  // Clean up listener when unmounted
-  window.addEventListener('pagehide', () => {
-    window.removeEventListener('resize', renderCols)
-  }, { once: true })
-
   section.appendChild(grid)
   container.appendChild(section)
+
+  return () => {
+    window.removeEventListener('resize', renderCols)
+    section.remove()
+  }
 }
