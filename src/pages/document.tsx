@@ -2,8 +2,8 @@
 import '../style.css'
 import '../styles/document.css'
 
-import { useEffect, useRef, useState, type ReactElement } from 'react'
-import { renderDocumentPageContent } from '../components/DocumentPage.ts'
+import { useEffect, useState, type ReactElement } from 'react'
+import { DocumentPageIsland } from '../components/DocumentPageIsland.tsx'
 import { mountFooter } from '../components/Footer.ts'
 import { mountHeader } from '../components/Header.ts'
 import templateMarkdown from '../content/documents/document-template.md?raw'
@@ -40,7 +40,6 @@ mountFooter()
 
 function DocumentPage(): ReactElement {
   const lang = useLang()
-  const documentContainerRef = useRef<HTMLDivElement>(null)
   const [contentVersion, setContentVersion] = useState(0)
   const [source, setSource] = useState<DocumentSource>(() => (
     documentSlug ? { kind: 'loading' } : { kind: 'template' }
@@ -88,15 +87,9 @@ function DocumentPage(): ReactElement {
     }
   }, [])
 
-  useEffect(() => {
-    const container = documentContainerRef.current
-    if (!container || source.kind === 'loading') return undefined
+  if (source.kind === 'loading') return <div />
 
-    const data = getDocumentData(source, lang)
-    return renderDocumentPageContent(container, data)
-  }, [source, lang])
-
-  return <div ref={documentContainerRef} />
+  return <DocumentPageIsland data={getDocumentData(source, lang)} />
 }
 
 function getDocumentData(source: Exclude<DocumentSource, { kind: 'loading' }>, lang: Lang) {

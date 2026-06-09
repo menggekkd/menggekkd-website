@@ -2,8 +2,8 @@
 import '../style.css'
 import '../styles/document.css'
 
-import { useEffect, useRef, type ReactElement } from 'react'
-import { renderDocumentPageContent } from '../components/DocumentPage.ts'
+import type { ReactElement } from 'react'
+import { DocumentPageIsland } from '../components/DocumentPageIsland.tsx'
 import { mountFooter } from '../components/Footer.ts'
 import { mountHeader } from '../components/Header.ts'
 import templateMarkdown from '../content/documents/privacy-policy.md?raw'
@@ -39,16 +39,9 @@ const templateDocument = parseMarkdownDocument(templateMarkdown, {
 
 function PrivacyPolicyPage(): ReactElement {
   const lang = useLang()
-  const documentContainerRef = useRef<HTMLDivElement>(null)
+  void lang
 
-  useEffect(() => {
-    const container = documentContainerRef.current
-    if (!container) return undefined
-
-    return renderDocumentPageContent(container, templateDocument)
-  }, [lang])
-
-  return <div ref={documentContainerRef} />
+  return <DocumentPageIsland data={templateDocument} />
 }
 
 const app = document.getElementById('app')
