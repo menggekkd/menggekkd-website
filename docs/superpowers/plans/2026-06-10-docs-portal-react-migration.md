@@ -54,7 +54,7 @@ Expected: `dist-docs/docs/index.html` is built and copied to `dist-docs/index.ht
 - Create: `src/docs/routing.test.ts`
 - Modify: `src/docs/main.ts`
 
-- [ ] Write failing route parsing tests:
+- [x] Write failing route parsing tests:
 
 ```ts
 import { describe, expect, it } from 'vitest'
@@ -89,7 +89,7 @@ describe('parseDocsRoute', () => {
 })
 ```
 
-- [ ] Run the test and verify RED:
+- [x] Run the test and verify RED:
 
 ```bash
 npm test -- src/docs/routing.test.ts
@@ -97,7 +97,7 @@ npm test -- src/docs/routing.test.ts
 
 Expected: fails because `src/docs/routing.ts` does not exist.
 
-- [ ] Create `src/docs/routing.ts` with a pure parser:
+- [x] Create `src/docs/routing.ts` with a pure parser:
 
 ```ts
 export const KNOWN_SECTIONS = ['docs', 'blog', 'wiki', 'lab', 'projects'] as const
@@ -127,7 +127,7 @@ export function parseDocsRoute(pathname: string): DocsRoute {
 }
 ```
 
-- [ ] Replace the route parsing block in `src/docs/main.ts`:
+- [x] Replace the route parsing block in `src/docs/main.ts`:
 
 ```ts
 const route = parseDocsRoute(window.location.pathname)
@@ -137,7 +137,7 @@ const slug = route.slug
 
 Use `route.kind === 'search'` instead of `segments[0] === 'search'`. Use `route.kind === 'section'` for the section-listing branch. Keep all existing rendering and DOM assignment intact.
 
-- [ ] Run verification:
+- [x] Run verification:
 
 ```bash
 npx tsc --noEmit
@@ -147,7 +147,7 @@ npm run build:docs
 
 Expected: all pass.
 
-- [ ] Commit:
+- [x] Commit:
 
 ```bash
 git add src/docs/routing.ts src/docs/routing.test.ts src/docs/main.ts

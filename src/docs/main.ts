@@ -13,10 +13,9 @@ import { mountFooter } from '../components/Footer.ts'
 import { fetchDocFolders, fetchPublicDocument, getPublicDocument, getPublicDocuments, initPublicContent, publicDocumentToIDocumentData, type DocFolder } from '../shared/content/publicContent.ts'
 import { getLang, setLang } from '../data/i18n.ts'
 import { t, sectionLabel, sectionDesc, unitLabel } from './i18n.ts'
+import { KNOWN_SECTIONS, parseDocsRoute } from './routing.ts'
 
 const MAIN_SITE = 'https://menggekkd.me'
-
-const KNOWN_SECTIONS = ['docs', 'blog', 'wiki', 'lab', 'projects'] as const
 
 function sectionIconFA(s: string): string {
   const icons: Record<string, string> = { docs: 'fa-solid fa-file-lines', blog: 'fa-solid fa-pen-to-square', wiki: 'fa-solid fa-book', lab: 'fa-solid fa-flask', projects: 'fa-solid fa-cubes' }
@@ -498,22 +497,9 @@ async function init(): Promise<void> {
   const app = document.getElementById('app')!
   await initPublicContent()
 
-  const path = window.location.pathname.replace(/\/$/, '') || '/'
-  const segments = path.split('/').filter(Boolean)
-
-  let section = ''
-  let slug = ''
-
-  if (segments.length === 0) {
-    // Homepage
-  } else if (segments.length === 1 && (KNOWN_SECTIONS as readonly string[]).includes(segments[0])) {
-    section = segments[0]
-  } else if (segments.length === 1) {
-    slug = segments[0]
-  } else {
-    section = segments[0]
-    slug = segments.slice(1).join('/')
-  }
+  const route = parseDocsRoute(window.location.pathname)
+  const section = route.section
+  const slug = route.slug
 
   // Mount header/footer once
   let headerFooterMounted = false
@@ -621,7 +607,7 @@ async function init(): Promise<void> {
   }
 
   // ── Search page ───────────────────────────────────────────────────────
-  if (segments[0] === 'search') {
+  if (route.kind === 'search') {
     mountHeader()
     mountFooter()
     setTimeout(fixNavLinks, 0)
@@ -746,7 +732,7 @@ async function init(): Promise<void> {
   }
 
   // ── Section listing ───────────────────────────────────────────────────
-  if (!slug && section) {
+  if (route.kind === 'section') {
     if (!headerFooterMounted) { mountHeader(); mountFooter(); headerFooterMounted = true }
     setTimeout(fixNavLinks, 0)
 
@@ -768,7 +754,7 @@ async function init(): Promise<void> {
   } // end renderContent
 
   // ── Document page ─────────────────────────────────────────────────────
-  const isDocPage = slug && !(segments[0] === 'search')
+  const isDocPage = route.kind === 'document'
 
   // Only call renderContent for listing/search pages, not document pages
   if (!isDocPage) {
