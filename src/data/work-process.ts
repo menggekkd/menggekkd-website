@@ -5,7 +5,7 @@
  */
 
 import type { LocalizedString } from './i18n.ts'
-import type { IProcessLayer } from '../components/WorkProcessView.ts'
+import type { IProcessLayer } from '../shared/contracts/portfolio.ts'
 
 export interface IWorkProcess {
   id: string

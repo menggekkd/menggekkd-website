@@ -1,11 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactElement } from 'react'
-import { type LocalizedString, getLocalized } from '../data/i18n.ts'
+import { getLocalized } from '../data/i18n.ts'
+import type { IProcessLayer } from '../shared/contracts/portfolio.ts'
 
-export interface IProcessLayer {
-  imageUrl: string
-  label: LocalizedString
-  zIndex: number
-}
+export type { IProcessLayer } from '../shared/contracts/portfolio.ts'
 
 export interface WorkProcessViewIslandProps {
   layers: IProcessLayer[]

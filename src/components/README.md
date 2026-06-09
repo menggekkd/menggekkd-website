@@ -17,7 +17,6 @@
 | `DocumentPageIsland.tsx` / `DocumentPage.ts` | React document shell plus compatibility seam used by docs and document pages. |
 | `DocumentTOC.ts` | Imperative table-of-contents helper with explicit cleanup. |
 | `Lightbox.ts` | Artwork lightbox singleton. |
-| `WorkProcessView.ts` | Imperative layered comparison widget retained for admin preview compatibility. |
 
 ## Import Pattern
 
@@ -41,7 +40,7 @@ The barrel file `src/components/index.ts` is kept for stable public exports, but
 
 - React islands own their event listeners through React effects.
 - Mount seams must return or perform cleanup when they create a React root.
-- Imperative helpers that attach listeners (`DocumentTOC`, `WorkProcessView`, `Lightbox`) need explicit lifecycle tests before behavior changes.
+- Imperative helpers that attach listeners (`DocumentTOC`, `Lightbox`) need explicit lifecycle tests before behavior changes.
 - Page entries should not rebuild full DOM trees with `document.createElement`; they should compose React islands or use a narrow seam such as `renderDocumentPageContent()`.
 
 ## Retired Factories

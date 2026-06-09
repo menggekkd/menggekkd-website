@@ -14,8 +14,8 @@
 
 - Public page entries in `src/pages` are all `.tsx`.
 - HTML entries no longer point at `/src/pages/*.ts`.
-- Gallery, embeds, carousel, header, footer, navigation, back-to-top, and 3D work-process section have React islands.
-- Remaining imperative code is concentrated in legacy factory files, `DocumentPage`/`DocumentTOC`, `Lightbox`, `WorkProcessView`, and docs portal rendering.
+- Gallery, embeds, carousel, header, footer, navigation, back-to-top, 3D work-process section, and admin work-process preview have React islands.
+- Remaining imperative code is concentrated in the `DocumentPage` compatibility seam, `DocumentTOC`, `Lightbox`, app chrome mount seams, and docs portal rendering.
 
 ## Acceptance Gates
 
@@ -144,7 +144,7 @@ Expected: no production callers.
 
 - [ ] If island behavior lacks direct tests, move the wrapper test assertions to island tests before deleting wrapper tests.
 
-- [ ] Run:
+- [x] Run:
 
 ```bash
 npx tsc --noEmit
@@ -237,6 +237,37 @@ Expected: docs build passes and docs browser smoke has no console errors.
 
 Decision: keep `src/docs/main.ts` imperative in this completion pass. The docs portal remains an 800-line section/search/listing SPA with string-rendered home, search results, section layouts, folder sidebars, and blog timeline behavior. The document-view path is already covered by the React-backed `initDocumentPage()` compatibility seam from Phase 4, so converting the entire docs portal now would be a new high-risk slice rather than a cleanup follow-up. A future docs migration should follow `docs/react-migration-plan.md`: preserve `docs/index.html`, `vite.docs.config.ts`, and `dist-docs`, then split home, section listing, search/filter chips, folder sidebar, timeline, and document view into small React islands with visual parity coverage.
 
+## Phase 7: Admin Work Process Preview
+
+**Files:**
+
+- Modify: `src/admin/react/WorkProcessManagerIsland.tsx`
+- Modify: `src/admin/components/WorkProcessManager.test.ts`
+- Modify: `src/data/work-process.ts`
+- Modify: `src/components/index.ts`
+- Modify: `src/components/README.md`
+- Delete: `src/components/WorkProcessView.ts`
+
+- [x] Replace the admin modal preview's manual DOM creation and `new WorkProcessView()` call with `WorkProcessViewIsland`.
+
+- [x] Keep the existing admin modal save/export/edit behavior unchanged.
+
+- [x] Move shared work-process layer typing away from the retired component file.
+
+- [x] Remove stale barrel exports and component docs for the imperative widget.
+
+- [x] Delete `src/components/WorkProcessView.ts` after confirming no production imports remain.
+
+- [x] Run:
+
+```bash
+npx tsc --noEmit
+npm test -- src/admin/components/WorkProcessManager.test.ts src/components/WorkProcessViewIsland.test.tsx src/components/WorkProcessSectionIsland.test.tsx
+npm run build:admin
+```
+
+Expected: all pass.
+
 ---
 
 ## Execution Order
@@ -247,5 +278,6 @@ Decision: keep `src/docs/main.ts` imperative in this completion pass. The docs p
 4. Phase 4: document renderer boundary.
 5. Phase 5: lightbox lifecycle hardening.
 6. Phase 6: docs portal follow-up.
+7. Phase 7: admin work-process preview.
 
 Stop after any phase that fails verification, diagnose the root cause, and do not proceed until the phase gate is green.
