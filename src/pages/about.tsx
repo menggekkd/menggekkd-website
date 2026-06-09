@@ -4,10 +4,10 @@
 import '../style.css'
 import '../styles/pages.css'
 
-import { useEffect, useMemo, useRef, useState, type ReactElement, type SyntheticEvent } from 'react'
+import { useEffect, useMemo, useState, type ReactElement, type SyntheticEvent } from 'react'
 import { mountFooter } from '../components/Footer.ts'
 import { mountHeader } from '../components/Header.ts'
-import { mountMasonryGallery } from '../components/MasonryGallery.ts'
+import { MasonryGalleryIsland } from '../components/MasonryGalleryIsland.tsx'
 import platformsBg from '../assets/ui/background/BG_WarmthFromMiku.webp'
 import { artworks as builtInArtworks } from '../data/artworks.ts'
 import { getLocalized, type Lang, type LocalizedString } from '../data/i18n.ts'
@@ -33,7 +33,6 @@ function AboutPage(): ReactElement {
     const featured = artworks.filter(artwork => artwork.featured)
     return featured.length ? featured : artworks.slice(0, 6)
   }, [artworks])
-  const featuredRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const reloadContent = async () => {
@@ -44,15 +43,6 @@ function AboutPage(): ReactElement {
 
     return () => window.removeEventListener('admin-data-changed', reloadContent)
   }, [])
-
-  useEffect(() => {
-    const featured = featuredRef.current
-    if (!featured) return
-    featured.innerHTML = ''
-    const cleanup = mountMasonryGallery(featured, featuredWorks, { title: lang === 'zh' ? '精选作品' : 'Featured Works' })
-
-    return cleanup
-  }, [featuredWorks, lang])
 
   const paragraphs = lang === 'zh'
     ? [
@@ -146,7 +136,9 @@ function AboutPage(): ReactElement {
         </div>
 
         <Divider className="about-wide-divider" />
-        <div ref={featuredRef} />
+        {featuredWorks.length > 0 ? (
+          <MasonryGalleryIsland artworks={featuredWorks} title={lang === 'zh' ? '精选作品' : 'Featured Works'} />
+        ) : null}
       </div>
 
       <section className="about-platforms-section" style={{ backgroundImage: `url(${platformsBg})` }}>
