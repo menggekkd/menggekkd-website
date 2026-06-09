@@ -40,10 +40,16 @@ function VideosPage(): ReactElement {
 
   useEffect(() => {
     const content = contentRef.current
-    if (!content) return
+    if (!content) return undefined
     content.innerHTML = ''
+    let cleanupEmbedsGrid = () => {}
     if (videoEmbeds.length > 0) {
-      mountEmbedsGrid(content, videoEmbeds, { title: '' })
+      cleanupEmbedsGrid = mountEmbedsGrid(content, videoEmbeds, { title: '' })
+    }
+
+    return () => {
+      cleanupEmbedsGrid()
+      content.innerHTML = ''
     }
   }, [videoEmbeds])
 
