@@ -13,11 +13,11 @@
 | `CarouselIsland.tsx` | React carousel used by portfolio. |
 | `MasonryGalleryIsland.tsx` | React masonry gallery used by works/about/portfolio pages. |
 | `EmbedsGridIsland.tsx` | React embed grid used by works/portfolio pages. |
-| `WorkProcessSectionIsland.tsx` | React section wrapper for 3D work-process cards. |
+| `WorkProcessSectionIsland.tsx` / `WorkProcessViewIsland.tsx` | React 3D work-process cards and layer slider used by public pages. |
 | `DocumentPageIsland.tsx` / `DocumentPage.ts` | React document shell plus compatibility seam used by docs and document pages. |
 | `DocumentTOC.ts` | Imperative table-of-contents helper with explicit cleanup. |
 | `Lightbox.ts` | Artwork lightbox singleton. |
-| `WorkProcessView.ts` | Imperative layered comparison widget used inside `WorkProcessSectionIsland`. |
+| `WorkProcessView.ts` | Imperative layered comparison widget retained for admin preview compatibility. |
 
 ## Import Pattern
 

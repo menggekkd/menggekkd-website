@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, type ReactElement } from 'react'
+import { useMemo, type ReactElement } from 'react'
 import type { Artwork } from '../data/artworks.ts'
 import { getLocalized, type LocalizedString } from '../data/i18n.ts'
 import type { IWorkProcess } from '../data/work-process.ts'
 import { openLightbox } from './Lightbox.ts'
-import { WorkProcessView, type IProcessLayer } from './WorkProcessView.ts'
+import { WorkProcessViewIsland, type IProcessLayer } from './WorkProcessViewIsland.tsx'
 
 export interface WorkProcessSectionIslandProps {
   lang: 'en' | 'zh'
@@ -66,25 +66,17 @@ interface WorkProcessHostProps {
 }
 
 function WorkProcessHost({ layers, processArtworks }: WorkProcessHostProps): ReactElement {
-  const hostRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const host = hostRef.current
-    if (!host) return undefined
-
-    const view = new WorkProcessView({
-      container: host,
-      layers,
-      onLayerClick: layer => {
-        const target = processArtworks.find(artwork => artwork.url === layer.imageUrl) ?? processArtworks[0]
-        openLightbox(target.id, processArtworks)
-      },
-    })
-
-    return () => view.destroy()
-  }, [layers, processArtworks])
-
-  return <div className="works-process-host" ref={hostRef} />
+  return (
+    <div className="works-process-host">
+      <WorkProcessViewIsland
+        layers={layers}
+        onLayerClick={layer => {
+          const target = processArtworks.find(artwork => artwork.url === layer.imageUrl) ?? processArtworks[0]
+          openLightbox(target.id, processArtworks)
+        }}
+      />
+    </div>
+  )
 }
 
 function processLayersToArtworks(title: LocalizedString, layers: IProcessLayer[]): Artwork[] {

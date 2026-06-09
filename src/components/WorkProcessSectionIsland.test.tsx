@@ -7,29 +7,7 @@ import type { IWorkProcess } from '../data/work-process.ts'
 import { WorkProcessSectionIsland } from './WorkProcessSectionIsland.tsx'
 
 const workProcessMocks = vi.hoisted(() => {
-  const instances: Array<{ destroy: ReturnType<typeof vi.fn> }> = []
-
   return {
-    instances,
-    WorkProcessView: vi.fn(function MockWorkProcessView(this: { destroy: ReturnType<typeof vi.fn> }, config: {
-      container: HTMLElement
-      layers: IWorkProcess['layers']
-      onLayerClick?: (layer: IWorkProcess['layers'][number], layers: IWorkProcess['layers']) => void
-    }) {
-      this.destroy = vi.fn()
-      instances.push(this)
-      const root = document.createElement('button')
-      const firstLabel = config.layers[0]?.label
-      root.className = 'embed-work-process'
-      root.type = 'button'
-      root.textContent = typeof firstLabel === 'string' ? firstLabel : firstLabel?.en ?? ''
-      root.addEventListener('click', () => {
-        if (config.layers[0]) {
-          config.onLayerClick?.(config.layers[0], config.layers)
-        }
-      })
-      config.container.appendChild(root)
-    }),
     openLightbox: vi.fn(),
   }
 })
@@ -45,10 +23,6 @@ vi.mock('./Lightbox.ts', () => ({
   openLightbox: workProcessMocks.openLightbox,
 }))
 
-vi.mock('./WorkProcessView.ts', () => ({
-  WorkProcessView: workProcessMocks.WorkProcessView,
-}))
-
 describe('WorkProcessSectionIsland', () => {
   let host: HTMLElement
   let root: Root
@@ -57,8 +31,6 @@ describe('WorkProcessSectionIsland', () => {
     document.body.innerHTML = '<div id="host"></div>'
     host = document.querySelector<HTMLElement>('#host')!
     root = createRoot(host)
-    workProcessMocks.instances.length = 0
-    workProcessMocks.WorkProcessView.mockClear()
     workProcessMocks.openLightbox.mockClear()
   })
 
@@ -80,7 +52,7 @@ describe('WorkProcessSectionIsland', () => {
     expect(host.querySelector('.embed-card-title')?.textContent).toBe('Silencer')
     expect(host.querySelector('.embed-card-desc')?.textContent).toBe('Compare stages.')
     expect(host.querySelector<HTMLButtonElement>('.works-process-open-link')?.type).toBe('button')
-    expect(workProcessMocks.WorkProcessView).toHaveBeenCalledTimes(2)
+    expect(host.querySelectorAll('.ewp-track[role="slider"]')).toHaveLength(2)
   })
 
   it('uses localized labels and opens the final process artwork from the expand button', async () => {
@@ -102,9 +74,16 @@ describe('WorkProcessSectionIsland', () => {
     ])
   })
 
-  it('opens the clicked process layer through WorkProcessView and destroys views on unmount', async () => {
+  it('opens the clicked process layer through the React work-process island', async () => {
     await act(async () => {
       root.render(<WorkProcessSectionIsland lang="en" workProcesses={[createWorkProcess()]} />)
+    })
+
+    await act(async () => {
+      host.querySelector<HTMLElement>('.ewp-track')?.dispatchEvent(new KeyboardEvent('keydown', {
+        bubbles: true,
+        key: 'ArrowLeft',
+      }))
     })
 
     await act(async () => {
@@ -112,12 +91,6 @@ describe('WorkProcessSectionIsland', () => {
     })
 
     expect(workProcessMocks.openLightbox).toHaveBeenCalledWith('3d-process-Silencer-0', expect.any(Array))
-
-    await act(async () => {
-      root.unmount()
-    })
-
-    expect(workProcessMocks.instances[0]?.destroy).toHaveBeenCalledOnce()
   })
 
   it('does not render an empty process section', async () => {
@@ -126,7 +99,7 @@ describe('WorkProcessSectionIsland', () => {
     })
 
     expect(host.querySelector('.works-process-section')).toBeNull()
-    expect(workProcessMocks.WorkProcessView).not.toHaveBeenCalled()
+    expect(host.querySelector('.embed-work-process')).toBeNull()
   })
 })
 
