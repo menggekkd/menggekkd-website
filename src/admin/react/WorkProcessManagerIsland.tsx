@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
-import { WorkProcessView } from '../../components/WorkProcessView.ts'
-import type { IProcessLayer } from '../../components/WorkProcessView.ts'
+import { useMemo, useRef, useState, type ReactElement } from 'react'
+import { WorkProcessViewIsland, type IProcessLayer } from '../../components/WorkProcessViewIsland.tsx'
 import { workProcesses as builtInWorkProcesses } from '../../data/work-process.ts'
 import type { IWorkProcess } from '../../data/work-process.ts'
 import { getLang } from '../../data/i18n.ts'
@@ -41,6 +40,18 @@ function normalizeLayers(layers: IProcessLayer[]): IProcessLayer[] {
 
 function normalizeLayerLabel(label: IProcessLayer['label']): { en: string; zh: string } {
   return typeof label === 'string' ? { en: label, zh: label } : { en: label.en, zh: label.zh }
+}
+
+function renderPreview(layers: IProcessLayer[]): ReactElement {
+  if (layers.length === 0) {
+    return <span style={{ color: 'var(--a-text-3)', fontSize: '0.8rem' }}>Add layers to preview</span>
+  }
+
+  return (
+    <div style={{ width: '100%', aspectRatio: '16 / 10', position: 'relative' }}>
+      <WorkProcessViewIsland layers={layers} />
+    </div>
+  )
 }
 
 export function WorkProcessManagerIsland(): ReactElement {
@@ -164,7 +175,6 @@ interface WorkProcessModalProps {
 function WorkProcessModal({ existing, onClose, onSaved }: WorkProcessModalProps): ReactElement {
   const lang = getLang()
   const initialProcess = existing ?? createEmptyProcess()
-  const previewRef = useRef<HTMLDivElement | null>(null)
   const [activeLang, setActiveLang] = useState<'en' | 'zh'>('en')
   const [id, setId] = useState(initialProcess.id)
   const [titleEn, setTitleEn] = useState(typeof initialProcess.title === 'string' ? initialProcess.title : initialProcess.title.en)
@@ -175,30 +185,6 @@ function WorkProcessModal({ existing, onClose, onSaved }: WorkProcessModalProps)
   const [category, setCategory] = useState<IWorkProcess['category']>(initialProcess.category)
   const [layers, setLayers] = useState<IProcessLayer[]>(() => normalizeLayers(initialProcess.layers))
   const layersRef = useRef(layers)
-
-  useEffect(() => {
-    const preview = previewRef.current
-    if (!preview) return
-
-    if (layers.length === 0) {
-      preview.innerHTML = '<span style="color:var(--a-text-3);font-size:0.8rem">Add layers to preview</span>'
-      return
-    }
-
-    const wrapper = document.createElement('div')
-    wrapper.style.cssText = 'width:100%;aspect-ratio:16/10;position:relative'
-    preview.innerHTML = ''
-    preview.appendChild(wrapper)
-
-    try {
-      new WorkProcessView({
-        container: wrapper,
-        layers: layers.map(layer => ({ ...layer })),
-      })
-    } catch {
-      preview.innerHTML = '<span style="color:var(--a-text-3);font-size:0.8rem">Invalid layers</span>'
-    }
-  }, [layers])
 
   function addLayer(): void {
     setLayerState(value => [
@@ -380,7 +366,6 @@ function WorkProcessModal({ existing, onClose, onSaved }: WorkProcessModalProps)
               Preview
             </div>
             <div
-              ref={previewRef}
               id="wp-preview"
               style={{
                 flex: 1,
@@ -392,7 +377,9 @@ function WorkProcessModal({ existing, onClose, onSaved }: WorkProcessModalProps)
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
-            />
+            >
+              {renderPreview(layers)}
+            </div>
           </div>
         </div>
         <div className="admin-modal-actions">

@@ -52,6 +52,13 @@ function setInput(selector: string, value: string): void {
   input!.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
+function setInputAt(selector: string, index: number, value: string): void {
+  const input = document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(selector).item(index)
+  expect(input).toBeInstanceOf(HTMLElement)
+  input.value = value
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+}
+
 async function waitFor(predicate: () => boolean): Promise<void> {
   for (let i = 0; i < 20; i += 1) {
     if (predicate()) return
@@ -85,6 +92,62 @@ describe('renderWorkProcessManager React island compatibility', () => {
     expect(container.textContent).toContain('Work Process')
     expect(container.querySelector('.admin-table')).toBeInstanceOf(HTMLTableElement)
     expect(container.querySelectorAll('tbody tr').length).toBeGreaterThan(0)
+  })
+
+  it('renders the modal preview through the React work-process island', async () => {
+    const container = document.createElement('section')
+    document.body.appendChild(container)
+
+    await renderWorkProcessManager(container)
+    await waitFor(() => container.querySelector('#wp-new-btn') !== null)
+
+    click(container.querySelector('#wp-new-btn'))
+    await waitFor(() => document.querySelector('#wp-preview') !== null)
+    expect(document.querySelector('#wp-preview')?.textContent).toContain('Add layers to preview')
+
+    click(document.querySelector('#wp-add-layer'))
+    await waitFor(() => document.querySelector('.wp-l-url') !== null)
+    setInput('.wp-l-url', '/artworks/test.webp')
+    setInput('.wp-l-en', 'Sketch')
+    setInput('.wp-l-zh', '草图')
+    setInput('.wp-l-z', '4')
+    await waitFor(() => document.querySelector('#wp-preview .embed-work-process') !== null)
+
+    expect(document.querySelector('#wp-preview .ewp-label')?.textContent).toBe('Sketch')
+    expect(document.querySelector<HTMLImageElement>('#wp-preview .ewp-layer img')?.src).toContain('/artworks/test.webp')
+  })
+
+  it('does not reset the preview slider when unrelated modal fields change', async () => {
+    const container = document.createElement('section')
+    document.body.appendChild(container)
+
+    await renderWorkProcessManager(container)
+    await waitFor(() => container.querySelector('#wp-new-btn') !== null)
+
+    click(container.querySelector('#wp-new-btn'))
+    await waitFor(() => document.querySelector('#wp-preview') !== null)
+    click(document.querySelector('#wp-add-layer'))
+    click(document.querySelector('#wp-add-layer'))
+    await waitFor(() => document.querySelectorAll('.wp-l-url').length === 2)
+    setInputAt('.wp-l-url', 0, '/artworks/wireframe.webp')
+    setInputAt('.wp-l-en', 0, 'Wireframe')
+    setInputAt('.wp-l-z', 0, '1')
+    setInputAt('.wp-l-url', 1, '/artworks/rendered.webp')
+    setInputAt('.wp-l-en', 1, 'Rendered')
+    setInputAt('.wp-l-z', 1, '2')
+    await waitFor(() => document.querySelectorAll('#wp-preview .ewp-layer').length === 2)
+    expect(document.querySelector('#wp-preview .ewp-label')?.textContent).toBe('Rendered')
+
+    document.querySelector<HTMLElement>('#wp-preview .ewp-track')?.dispatchEvent(new KeyboardEvent('keydown', {
+      bubbles: true,
+      key: 'ArrowLeft',
+    }))
+    await waitFor(() => document.querySelector('#wp-preview .ewp-label')?.textContent === 'Wireframe')
+
+    setInput('#wp-tEn', 'Updated process title')
+    await new Promise(resolve => setTimeout(resolve, 0))
+
+    expect(document.querySelector('#wp-preview .ewp-label')?.textContent).toBe('Wireframe')
   })
 
   it('saves a new process with layer data from the modal', async () => {

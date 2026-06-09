@@ -106,7 +106,7 @@
   color: var(--color-text-primary);
 }
 
-/* Host element: WorkProcessView fills 100% of this 16:9 container */
+/* Host element: WorkProcessViewIsland fills 100% of this 16:9 container */
 .process-host {
   width: 100%;
   aspect-ratio: 16 / 9;

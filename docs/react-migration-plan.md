@@ -75,7 +75,7 @@ Migrate the site toward TypeScript React in small slices while preserving the cu
 - Start with low-state pages such as `src/main.ts`, `src/pages/404.ts`, `src/pages/redirect.ts`, and `src/pages/age-gate.ts`, then move to gallery or media-heavy pages after shared React primitives and public content reads are proven.
 - Preserve `mountHeader`, `mountFooter`, language-change behavior, SEO updates, safe URL handling, and external link interception until React equivalents are tested.
 - Migrate `videos.ts`, `illustrations.ts`, `portfolio.ts`, and `about.ts` after the public content adapter exists.
-- Leave `Lightbox.ts`, `WorkProcessView.ts`, `3d.ts`, `DocumentPage.ts`, `DocumentTOC.ts`, `document.ts`, and `privacy-policy.ts` until later slices because they carry document-level handlers, pointer interactions, markdown HTML injection, TOC observers, or singleton APIs.
+- Leave `Lightbox.ts`, `DocumentPage.ts`, and `DocumentTOC.ts` until later slices because they carry document-level handlers, markdown HTML injection, TOC observers, or singleton APIs. `3d.ts`, `document.ts`, `privacy-policy.ts`, and `WorkProcessView.ts` have since moved to React page/island boundaries or been retired.
 
 ### Phase 5: Retire DOM Factories
 
