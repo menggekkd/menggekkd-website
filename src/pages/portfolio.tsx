@@ -3,12 +3,12 @@
  */
 import '../style.css'
 
-import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
-import { mountCarousel } from '../components/Carousel.ts'
-import { mountEmbedsGrid } from '../components/EmbedsGrid.ts'
+import { useEffect, useMemo, useState, type ReactElement } from 'react'
+import { CarouselIsland } from '../components/CarouselIsland.tsx'
+import { EmbedsGridIsland } from '../components/EmbedsGridIsland.tsx'
 import { mountFooter } from '../components/Footer.ts'
 import { mountHeader } from '../components/Header.ts'
-import { mountMasonryGallery } from '../components/MasonryGallery.ts'
+import { MasonryGalleryIsland } from '../components/MasonryGalleryIsland.tsx'
 import { artworks as builtInArtworks } from '../data/artworks.ts'
 import { embeds as builtInEmbeds } from '../data/embeds.ts'
 import { getMergedArtworks, getMergedEmbeds, initPublicContent } from '../shared/content/publicContent.ts'
@@ -32,7 +32,6 @@ function PortfolioPage(): ReactElement {
   const [contentVersion, setContentVersion] = useState(0)
   const artworks = useMemo(() => getMergedArtworks(builtInArtworks), [contentVersion])
   const embeds = useMemo(() => getMergedEmbeds(builtInEmbeds), [contentVersion])
-  const dynamicSectionsRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const reloadContent = async () => {
@@ -43,29 +42,6 @@ function PortfolioPage(): ReactElement {
 
     return () => window.removeEventListener('admin-data-changed', reloadContent)
   }, [])
-
-  useEffect(() => {
-    const dynamicSections = dynamicSectionsRef.current
-    if (!dynamicSections) return
-    dynamicSections.innerHTML = ''
-
-    const cleanupCarousel = mountCarousel(dynamicSections, artworks, artworks, {
-      title: lang === 'zh' ? '精选作品' : 'Featured',
-      autoplay: true,
-      autoplayInterval: 5000,
-    })
-    dynamicSections.appendChild(createDivider('portfolio-divider'))
-    const cleanupMasonryGallery = mountMasonryGallery(dynamicSections, artworks, { title: lang === 'zh' ? '全部作品' : 'All Works' })
-    dynamicSections.appendChild(createDivider('portfolio-divider'))
-    const cleanupEmbedsGrid = mountEmbedsGrid(dynamicSections, embeds, { title: lang === 'zh' ? '视频与 3D 展示' : 'Videos & 3D Embeds' })
-
-    return () => {
-      cleanupCarousel()
-      cleanupMasonryGallery()
-      cleanupEmbedsGrid()
-      dynamicSections.innerHTML = ''
-    }
-  }, [artworks, embeds, lang])
 
   return (
     <div className="portfolio-container">
@@ -117,15 +93,27 @@ function PortfolioPage(): ReactElement {
         )}
       </p>
 
-      <div ref={dynamicSectionsRef} />
+      <div>
+        {artworks.some(artwork => artwork.featured) ? (
+          <CarouselIsland
+            allArtworks={artworks}
+            artworks={artworks}
+            title={lang === 'zh' ? '精选作品' : 'Featured'}
+            autoplay
+            autoplayInterval={5000}
+          />
+        ) : null}
+        <div className="page-divider portfolio-divider" />
+        {artworks.length > 0 ? (
+          <MasonryGalleryIsland artworks={artworks} title={lang === 'zh' ? '全部作品' : 'All Works'} />
+        ) : null}
+        <div className="page-divider portfolio-divider" />
+        {embeds.length > 0 ? (
+          <EmbedsGridIsland embeds={embeds} title={lang === 'zh' ? '视频与 3D 展示' : 'Videos & 3D Embeds'} />
+        ) : null}
+      </div>
     </div>
   )
-}
-
-function createDivider(className: string): HTMLElement {
-  const divider = document.createElement('div')
-  divider.className = `page-divider ${className}`
-  return divider
 }
 
 async function init(): Promise<void> {
