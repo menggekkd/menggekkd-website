@@ -49,7 +49,7 @@ function PortfolioPage(): ReactElement {
     if (!dynamicSections) return
     dynamicSections.innerHTML = ''
 
-    mountCarousel(dynamicSections, artworks, artworks, {
+    const cleanupCarousel = mountCarousel(dynamicSections, artworks, artworks, {
       title: lang === 'zh' ? '精选作品' : 'Featured',
       autoplay: true,
       autoplayInterval: 5000,
@@ -60,6 +60,7 @@ function PortfolioPage(): ReactElement {
     mountEmbedsGrid(dynamicSections, embeds, { title: lang === 'zh' ? '视频与 3D 展示' : 'Videos & 3D Embeds' })
 
     return () => {
+      cleanupCarousel()
       cleanupMasonryGallery()
       dynamicSections.innerHTML = ''
     }
