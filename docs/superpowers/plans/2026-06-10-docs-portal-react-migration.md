@@ -271,15 +271,15 @@ npm run build:docs
 - Create if needed: `src/docs/react/BlogTimeline.tsx`
 - Modify: `src/docs/main.ts`
 
-- [ ] Move docs/blog/wiki/lab/projects section markup to React components.
+- [x] Move docs/blog/wiki/lab/projects section markup to React components.
 
-- [ ] Preserve existing class names, folder data attributes, timeline IDs, and search Enter navigation.
+- [x] Preserve existing class names, folder data attributes, timeline IDs, and search Enter navigation.
 
-- [ ] Move blog timeline behavior into a React effect with cleanup.
+- [x] Move blog timeline behavior into a React effect with cleanup.
 
-- [ ] Replace the section-listing branch in `src/docs/main.ts`.
+- [x] Replace the section-listing branch in `src/docs/main.ts`.
 
-- [ ] Run:
+- [x] Run:
 
 ```bash
 npx tsc --noEmit
@@ -287,7 +287,7 @@ npm test -- src/docs/react/SectionPage.test.tsx src/docs/sectionModels.test.ts s
 npm run build:docs
 ```
 
-- [ ] Commit with message `Render docs section pages with React islands`.
+- [x] Commit with message `Render docs section pages with React islands`.
 
 ---
 
