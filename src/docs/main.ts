@@ -7,23 +7,24 @@
 import '../style.css'
 import '../styles/document.css'
 
+import { createElement } from 'react'
 import { initDocumentPage } from '../components/DocumentPage.ts'
 import { mountHeader } from '../components/Header.ts'
 import { mountFooter } from '../components/Footer.ts'
+import { mountReactRoot } from '../shared/react/mountReactRoot.tsx'
 import { fetchDocFolders, fetchPublicDocument, getPublicDocument, getPublicDocuments, initPublicContent, publicDocumentToIDocumentData, type DocFolder } from '../shared/content/publicContent.ts'
 import { getLang, setLang } from '../data/i18n.ts'
 import { t, sectionLabel, sectionDesc, unitLabel } from './i18n.ts'
 import { KNOWN_SECTIONS, parseDocsRoute } from './routing.ts'
 import { buildSearchHref, getSearchSectionCounts, searchDocs } from './search.ts'
 import {
-  buildHomeSectionSummaries,
-  getRecentDocHref,
   groupBlogDocsByYear,
   groupDocsByRootFolder,
   groupWikiDocsByCategory,
   inferLabStatus,
   sortDocsByDateDesc,
 } from './sectionModels.ts'
+import { HomePage } from './react/HomePage.tsx'
 
 const MAIN_SITE = 'https://menggekkd.me'
 
@@ -450,96 +451,12 @@ async function init(): Promise<void> {
       if (!headerFooterMounted) { mountHeader(); mountFooter(); headerFooterMounted = true }
       setTimeout(fixNavLinks, 0)
       const publicDocs = getPublicDocuments().filter(d => d.visibility === 'public')
-    const sections = buildHomeSectionSummaries(publicDocs, KNOWN_SECTIONS)
-
-    const totalDocs = publicDocs.length
-    const recentDocs = publicDocs.slice(0, 6)
-
-    app.innerHTML = `
-      <div class="doc-portal">
-        <!-- Hero -->
-        <section class="dp-hero-banner">
-          <div class="dp-hero">
-            <div class="dp-hero-inner">
-              <h1 class="dp-hero-title">${t('home.title')}</h1>
-              <p class="dp-hero-sub">${t('home.subtitle')}</p>
-              <div class="dp-hero-search" id="dp-search-wrap">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <input class="dp-search-input" id="dp-search" type="text" placeholder="${t('home.search')}" />
-                <span class="dp-search-hint">Press <kbd>Enter</kbd> to search</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <div class="dp-content-shell">
-          <!-- Section portals -->
-          <section class="dp-section">
-            <div class="dp-section-header">
-              <h2>${t('home.sections')}</h2>
-              <span class="dp-section-count">${totalDocs} ${unitLabel('document', totalDocs)} ${t('home.docsAcross')} ${sections.filter(s => s.count > 0).length} ${t('home.docsAcrossSuffix')}</span>
-            </div>
-            <div class="dp-portal-grid">
-              ${sections.map(s => `
-                <a href="/${s.id}" class="dp-portal-card${s.count === 0 ? ' dp-portal-card--empty' : ''}">
-                  <div class="dp-portal-card-icon"><i class="${sectionIconFA(s.id)}"></i></div>
-                  <div class="dp-portal-card-body">
-                    <div class="dp-portal-card-title">${sectionLabel(s.id)}</div>
-                    <div class="dp-portal-card-desc">${sectionDesc(s.id)}</div>
-                    <div class="dp-portal-card-meta">
-                      <span>${s.count} ${unitLabel('doc', s.count)}</span>
-                    </div>
-                  </div>
-                </a>
-              `).join('')}
-            </div>
-          </section>
-
-          <!-- Recent updates -->
-          ${recentDocs.length > 0 ? `
-          <section class="dp-section">
-            <div class="dp-section-header">
-              <h2>${t('home.recent')}</h2>
-            </div>
-            <div class="dp-recent-grid">
-              ${recentDocs.map(d => `
-                <a href="${getRecentDocHref(d)}" class="dp-recent-card">
-                  <span class="dp-recent-section"><i class="${sectionIconFA(d.section)}"></i> ${sectionLabel(d.section)}</span>
-                  <span class="dp-recent-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</span>
-                  <span class="dp-recent-date">${d.meta.date || new Date(d.updatedAt).toLocaleDateString()}</span>
-                </a>
-              `).join('')}
-            </div>
-          </section>
-          ` : ''}
-
-          ${totalDocs === 0 ? `
-          <section class="dp-section">
-            <div class="dp-empty">
-              <i class="fa-solid fa-seedling"></i>
-              <h3>${t('home.emptyTitle')}</h3>
-              <p>${t('home.emptyDesc')}</p>
-            </div>
-          </section>
-          ` : ''}
-
-          <!-- Footer note -->
-          <footer class="dp-footer-note">
-            <p>${t('home.footer')}</p>
-          </footer>
-        </div>
-      </div>`
-
-    // Search handler — navigate to /search page
-    document.getElementById('dp-search')?.addEventListener('keydown', (e) => {
-      if ((e as KeyboardEvent).key === 'Enter') {
-        const q = (e.target as HTMLInputElement).value.trim()
-        if (q) window.location.href = `/search?q=${encodeURIComponent(q)}`
-      }
-    })
-
-    return
-  }
+      mountReactRoot(app, createElement(HomePage, {
+        publicDocs,
+        sections: KNOWN_SECTIONS,
+      }))
+      return
+    }
 
   // ── Search page ───────────────────────────────────────────────────────
   if (route.kind === 'search') {

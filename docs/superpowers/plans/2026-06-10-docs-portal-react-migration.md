@@ -216,15 +216,15 @@ npm run build:docs
 - Create: `src/docs/react/HomePage.test.tsx`
 - Modify: `src/docs/main.ts`
 
-- [ ] Move the homepage markup to `HomePage`.
+- [x] Move the homepage markup to `HomePage`.
 
-- [ ] Preserve all existing CSS class names and href rules.
+- [x] Preserve all existing CSS class names and href rules.
 
-- [ ] Keep search Enter navigation behavior.
+- [x] Keep search Enter navigation behavior.
 
-- [ ] Replace only the homepage branch in `src/docs/main.ts` with a React root render; do not migrate search or section pages yet.
+- [x] Replace only the homepage branch in `src/docs/main.ts` with a React root render; do not migrate search or section pages yet.
 
-- [ ] Run:
+- [x] Run:
 
 ```bash
 npx tsc --noEmit
@@ -232,7 +232,7 @@ npm test -- src/docs/react/HomePage.test.tsx src/docs/sectionModels.test.ts src/
 npm run build:docs
 ```
 
-- [ ] Commit with message `Render docs home with React island`.
+- [x] Commit with message `Render docs home with React island`.
 
 ---
 
