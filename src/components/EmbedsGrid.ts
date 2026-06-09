@@ -14,6 +14,8 @@ export interface EmbedsGridOptions {
   title?: string
 }
 
+export type EmbedsGridCleanup = () => void
+
 function getEmbedExternalUrl(embed: EmbedItem): string | null {
   if (embed.externalUrl) return embed.externalUrl
 
@@ -48,8 +50,8 @@ export function mountEmbedsGrid(
   container: HTMLElement,
   embeds: EmbedItem[],
   options: EmbedsGridOptions = {},
-): void {
-  if (!embeds.length) return
+): EmbedsGridCleanup {
+  if (!embeds.length) return () => {}
 
   // ── Section wrapper ────────────────────────────────────────────────────
   const section = document.createElement('section')
@@ -135,4 +137,8 @@ export function mountEmbedsGrid(
 
   section.appendChild(grid)
   container.appendChild(section)
+
+  return () => {
+    section.remove()
+  }
 }

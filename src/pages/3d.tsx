@@ -61,12 +61,14 @@ function ThreeDPage(): ReactElement {
     appendDivider(content)
 
     const sketchfabEmbeds = embeds.filter(embed => embed.type === 'sketchfab')
+    let cleanupEmbedsGrid = () => {}
     if (sketchfabEmbeds.length > 0) {
-      mountEmbedsGrid(content, sketchfabEmbeds, { title: lang === 'zh' ? '互动模型' : 'Interactive Models' })
+      cleanupEmbedsGrid = mountEmbedsGrid(content, sketchfabEmbeds, { title: lang === 'zh' ? '互动模型' : 'Interactive Models' })
     }
 
     return () => {
       cleanupMasonryGallery()
+      cleanupEmbedsGrid()
       processViews.forEach(view => view.destroy())
       content.innerHTML = ''
     }

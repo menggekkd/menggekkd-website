@@ -57,11 +57,12 @@ function PortfolioPage(): ReactElement {
     dynamicSections.appendChild(createDivider('portfolio-divider'))
     const cleanupMasonryGallery = mountMasonryGallery(dynamicSections, artworks, { title: lang === 'zh' ? '全部作品' : 'All Works' })
     dynamicSections.appendChild(createDivider('portfolio-divider'))
-    mountEmbedsGrid(dynamicSections, embeds, { title: lang === 'zh' ? '视频与 3D 展示' : 'Videos & 3D Embeds' })
+    const cleanupEmbedsGrid = mountEmbedsGrid(dynamicSections, embeds, { title: lang === 'zh' ? '视频与 3D 展示' : 'Videos & 3D Embeds' })
 
     return () => {
       cleanupCarousel()
       cleanupMasonryGallery()
+      cleanupEmbedsGrid()
       dynamicSections.innerHTML = ''
     }
   }, [artworks, embeds, lang])
