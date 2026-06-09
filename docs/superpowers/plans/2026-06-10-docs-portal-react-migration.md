@@ -244,13 +244,13 @@ npm run build:docs
 - Create: `src/docs/react/SearchPage.test.tsx`
 - Modify: `src/docs/main.ts`
 
-- [ ] Move the search page markup and filter/search/clear navigation handlers to React.
+- [x] Move the search page markup and filter/search/clear navigation handlers to React.
 
-- [ ] Preserve query string generation and no-query/no-results states.
+- [x] Preserve query string generation and no-query/no-results states.
 
-- [ ] Replace only the search branch in `src/docs/main.ts`.
+- [x] Replace only the search branch in `src/docs/main.ts`.
 
-- [ ] Run:
+- [x] Run:
 
 ```bash
 npx tsc --noEmit
@@ -258,7 +258,7 @@ npm test -- src/docs/react/SearchPage.test.tsx src/docs/search.test.ts src/docs/
 npm run build:docs
 ```
 
-- [ ] Commit with message `Render docs search with React island`.
+- [x] Commit with message `Render docs search with React island`.
 
 ---
 
