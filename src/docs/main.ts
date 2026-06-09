@@ -16,7 +16,6 @@ import { fetchDocFolders, fetchPublicDocument, getPublicDocument, getPublicDocum
 import { getLang, setLang } from '../data/i18n.ts'
 import { t, sectionLabel, sectionDesc, unitLabel } from './i18n.ts'
 import { KNOWN_SECTIONS, parseDocsRoute } from './routing.ts'
-import { buildSearchHref, getSearchSectionCounts, searchDocs } from './search.ts'
 import {
   groupBlogDocsByYear,
   groupDocsByRootFolder,
@@ -25,6 +24,7 @@ import {
   sortDocsByDateDesc,
 } from './sectionModels.ts'
 import { HomePage } from './react/HomePage.tsx'
+import { SearchPage } from './react/SearchPage.tsx'
 
 const MAIN_SITE = 'https://menggekkd.me'
 
@@ -470,93 +470,12 @@ async function init(): Promise<void> {
 
     const publicDocs = getPublicDocuments().filter(d => d.visibility === 'public')
 
-    const results = query ? searchDocs(publicDocs, query, filterSection) : []
-    const sectionCounts = getSearchSectionCounts(publicDocs, query, KNOWN_SECTIONS)
-
-    const totalAll = results.length
-
-    app.innerHTML = `<div class="doc-portal">
-      <div class="dp-hero-banner">
-        <div class="dp-hero-banner-inner" style="max-width:900px">
-        <div class="dp-section-back-nav">
-          <a href="/" class="doc-back-btn"><i class="fa-solid fa-house"></i> <span>${t('nav.home')}</span></a>
-        </div>
-          <div class="dp-search-hero">
-            <div class="dp-search-bar-lg" id="dp-search-bar-lg">
-              <i class="fa-solid fa-magnifying-glass"></i>
-              <input class="dp-search-input-lg" id="dp-search-input-lg" type="text" value="${escHtml(query)}" placeholder="${t('search.placeholder')}" />
-              ${query ? `<button class="dp-search-clear" id="dp-search-clear"><i class="fa-solid fa-xmark"></i></button>` : ''}
-            </div>
-          </div>
-          <!-- Pre-selection bar -->
-          <div class="dp-search-filters" id="dp-search-filters">
-            <button class="dp-filter-chip${!filterSection ? ' is-active' : ''}" data-section="">${t('search.all')}<span class="dp-filter-count">${searchDocs(publicDocs, query, '').length}</span></button>
-            ${sectionCounts.map(s => `
-            <button class="dp-filter-chip${filterSection === s.id ? ' is-active' : ''}" data-section="${s.id}">
-              <i class="${sectionIconFA(s.id)}"></i> ${sectionLabel(s.id)}<span class="dp-filter-count">${s.count}</span>
-            </button>`).join('')}
-          </div>
-        </div>
-      </div>
-      <div class="dp-content-shell" style="max-width:900px">
-        ${query ? `
-        <div class="dp-search-stats">${totalAll} ${totalAll !== 1 ? t('search.resultsFor') : t('search.resultFor')} <strong>"${escHtml(query)}"</strong>${filterSection ? ` ${t('search.in')} ${sectionLabel(filterSection)}` : ''}</div>
-        ${totalAll > 0 ? `
-        <div class="dp-search-results">
-          ${results.map(d => `
-          <a href="/${d.section}/${d.slug}" class="dp-search-result-card">
-            <div class="dp-sr-header">
-              <span class="dp-sr-section"><i class="${sectionIconFA(d.section)}"></i> ${sectionLabel(d.section)}</span>
-              <span class="dp-sr-path">/${d.section}/${d.slug}</span>
-            </div>
-            <h3 class="dp-sr-title">${escHtml(typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || d.slug))}</h3>
-            <p class="dp-sr-snippet">${escHtml(typeof d.meta.summary === 'string' ? d.meta.summary : (d.meta.summary?.en || 'No description'))}</p>
-            <div class="dp-sr-footer">
-              ${d.meta.date ? `<span><i class="fa-regular fa-calendar"></i> ${d.meta.date}</span>` : ''}
-              ${(d.meta.badges || []).length > 0 ? `<span class="dp-doc-card-badges">${(d.meta.badges as string[]).map(b => `<span class="dp-badge">${escHtml(b)}</span>`).join('')}</span>` : ''}
-            </div>
-          </a>`).join('')}
-        </div>
-        ` : `
-        <div class="dp-empty">
-          <i class="fa-solid fa-magnifying-glass"></i>
-          <h3>${t('search.noResults')}</h3>
-          <p>${t('search.noResultsDesc')}</p>
-        </div>`}
-        ` : `
-        <div class="dp-empty">
-          <i class="fa-solid fa-magnifying-glass"></i>
-          <h3>${t('search.noQuery')}</h3>
-          <p>${t('search.noQueryDesc')}</p>
-        </div>`}
-        <footer class="dp-footer-note">
-          <p><a href="/"><i class="fa-solid fa-house"></i> ${t('nav.home')}</a> · Search</p>
-        </footer>
-      </div>
-    </div>`
-
-    // Pre-selection chip click
-    document.querySelectorAll('.dp-filter-chip').forEach(chip => {
-      chip.addEventListener('click', () => {
-        const sec = (chip as HTMLElement).dataset.section || ''
-        const q = (document.getElementById('dp-search-input-lg') as HTMLInputElement).value.trim()
-        window.location.href = buildSearchHref({ query: q, section: sec })
-      })
-    })
-
-    // Search input handler
-    document.getElementById('dp-search-input-lg')?.addEventListener('keydown', (e) => {
-      if ((e as KeyboardEvent).key === 'Enter') {
-        const q = (e.target as HTMLInputElement).value.trim()
-        window.location.href = buildSearchHref({ query: q, section: filterSection })
-      }
-    })
-
-    // Clear button
-    document.getElementById('dp-search-clear')?.addEventListener('click', () => {
-      window.location.href = buildSearchHref({ query: '', section: filterSection })
-    })
-
+    mountReactRoot(app, createElement(SearchPage, {
+      publicDocs,
+      query,
+      filterSection,
+      sections: KNOWN_SECTIONS,
+    }))
     return
   }
 
