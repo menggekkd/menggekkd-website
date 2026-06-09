@@ -12,37 +12,54 @@ export interface AdminLayoutIslandHandle {
   setTitle: (title: string) => void
 }
 
-interface AdminLayoutIslandProps {
+export type AdminLayoutNavigateHandler = (id: string) => void
+
+export interface AdminLayoutIslandProps {
   sections: NavSection[]
   onLogout: () => void
+  activeId?: string
+  title?: string
+  sidebarState?: SidebarState
+  onNavigate?: AdminLayoutNavigateHandler
 }
 
 export const AdminLayoutIsland = forwardRef<AdminLayoutIslandHandle, AdminLayoutIslandProps>(function AdminLayoutIsland(
-  { sections, onLogout },
+  {
+    sections,
+    onLogout,
+    activeId: controlledActiveId,
+    title: controlledTitle,
+    sidebarState: controlledSidebarState,
+    onNavigate,
+  },
   ref,
 ): ReactElement {
-  const [title, setTitle] = useState('')
-  const [activeId, setActiveId] = useState('')
-  const [sidebarState, setSidebarState] = useState<SidebarState>('expanded')
+  const [internalTitle, setInternalTitle] = useState('')
+  const [internalActiveId, setInternalActiveId] = useState('')
+  const [internalSidebarState, setInternalSidebarState] = useState<SidebarState>('expanded')
   const [mobileOpen, setMobileOpen] = useState(false)
   const contentRef = useRef<HTMLDivElement>(null)
   const navRefs = useRef(new Map<string, HTMLButtonElement>())
+  const title = controlledTitle ?? internalTitle
+  const activeId = controlledActiveId ?? internalActiveId
+  const sidebarState = controlledSidebarState ?? internalSidebarState
 
   function closeMobileSidebar(): void {
     setMobileOpen(false)
   }
 
   function toggleMobileSidebar(): void {
-    setSidebarState('expanded')
+    setInternalSidebarState('expanded')
     setMobileOpen(value => !value)
   }
 
   function selectNavItem(id: string): void {
     const item = sections.flatMap(section => section.items).find(navItem => navItem.id === id)
     if (!item) return
-    setActiveId(id)
+    setInternalActiveId(id)
     item.onClick()
-    if (window.innerWidth < 768) setSidebarState('hidden')
+    onNavigate?.(id)
+    if (window.innerWidth < 768) setInternalSidebarState('hidden')
   }
 
   useImperativeHandle(ref, () => ({
@@ -51,10 +68,10 @@ export const AdminLayoutIsland = forwardRef<AdminLayoutIslandHandle, AdminLayout
       const button = navRefs.current.get(id)
       if (button) button.click()
     },
-    setActive: setActiveId,
-    setSidebarState,
-    setTitle,
-  }), [sections])
+    setActive: setInternalActiveId,
+    setSidebarState: setInternalSidebarState,
+    setTitle: setInternalTitle,
+  }), [sections, onNavigate])
 
   const sidebarClasses = [
     'admin-sidebar',
@@ -104,7 +121,7 @@ export const AdminLayoutIsland = forwardRef<AdminLayoutIslandHandle, AdminLayout
         <button
           className="admin-sidebar-collapse"
           type="button"
-          onClick={() => setSidebarState(value => value === 'collapsed' ? 'expanded' : 'collapsed')}
+          onClick={() => setInternalSidebarState(value => value === 'collapsed' ? 'expanded' : 'collapsed')}
         >
           <i className="fa-solid fa-angles-left" />
           <span className="admin-sidebar-collapse-label">Collapse</span>

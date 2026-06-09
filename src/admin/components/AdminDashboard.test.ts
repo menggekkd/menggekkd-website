@@ -2,7 +2,7 @@
 
 import type { AdminStats, AssetRecord, ContentRecord, ImageRecord } from '../utils/api.ts'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderDashboard } from './AdminDashboard.ts'
+import { renderDashboard, setDefaultDashboardNavigate } from './AdminDashboard.ts'
 
 const apiMocks = vi.hoisted(() => {
   const state = {
@@ -35,10 +35,6 @@ vi.mock('../utils/api.ts', () => ({
   getLocalImages: apiMocks.getLocalImages,
   getLocalContent: apiMocks.getLocalContent,
   getLocalAssets: apiMocks.getLocalAssets,
-}))
-
-vi.mock('../admin.ts', () => ({
-  adminNavigate: navMocks.adminNavigate,
 }))
 
 vi.mock('../data/quick-actions.ts', () => ({
@@ -84,6 +80,7 @@ describe('renderDashboard React island compatibility', () => {
     apiMocks.getLocalContent.mockClear()
     apiMocks.getLocalAssets.mockClear()
     navMocks.adminNavigate.mockClear()
+    setDefaultDashboardNavigate(undefined)
   })
 
   it('mounts an admin dashboard island with stats and recent content', async () => {
@@ -102,11 +99,25 @@ describe('renderDashboard React island compatibility', () => {
   it('routes quick actions through the existing admin navigation contract', async () => {
     const container = document.createElement('section')
     document.body.appendChild(container)
+    setDefaultDashboardNavigate(navMocks.adminNavigate)
 
     await renderDashboard(container)
     await waitFor(() => container.querySelector('#dash-quick-actions button') !== null)
     click(container.querySelector('#dash-quick-actions button'))
 
     expect(navMocks.adminNavigate).toHaveBeenCalledWith('images')
+  })
+
+  it('prefers an injected navigation callback for quick actions', async () => {
+    const container = document.createElement('section')
+    const onNavigate = vi.fn()
+    document.body.appendChild(container)
+
+    await renderDashboard(container, { onNavigate })
+    await waitFor(() => container.querySelector('#dash-quick-actions button') !== null)
+    click(container.querySelector('#dash-quick-actions button'))
+
+    expect(onNavigate).toHaveBeenCalledWith('images')
+    expect(navMocks.adminNavigate).not.toHaveBeenCalled()
   })
 })

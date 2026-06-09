@@ -53,6 +53,7 @@ const API_BASE = import.meta.env.PROD
 
 const AUTH_TOKEN_KEY = 'admin_auth_token'
 const AUTH_COOKIE_KEY = 'admin_auth'
+const LOCAL_DEV_AUTH_TOKEN = 'dev-local-admin'
 
 function getToken(): string | null {
   return localStorage.getItem(AUTH_TOKEN_KEY)
@@ -155,6 +156,21 @@ export function logout(): void {
 
 export function isAuthenticated(): boolean {
   return !!getToken()
+}
+
+function getCurrentHostname(): string {
+  return typeof window !== 'undefined' ? window.location.hostname : ''
+}
+
+export function isLocalDevAuthAllowed(hostname = getCurrentHostname()): boolean {
+  const normalizedHostname = hostname.replace(/^\[|\]$/g, '')
+  return import.meta.env.DEV && (normalizedHostname === 'localhost' || normalizedHostname === '127.0.0.1' || normalizedHostname === '::1')
+}
+
+export function enableLocalDevAuth(hostname = getCurrentHostname()): boolean {
+  if (!isLocalDevAuthAllowed(hostname)) return false
+  setToken(LOCAL_DEV_AUTH_TOKEN)
+  return true
 }
 
 // ══════════════════════════════════════════════════════════════════════════════

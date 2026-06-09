@@ -17,7 +17,7 @@ import { getLang, getLocalized } from '../data/i18n.ts'
 import { skillTags, software2D, software3D, softwareOther, heroSocialLinks, publishingPlatforms } from '../data/skills.ts'
 import platformsBg from '../assets/ui/background/BG_WarmthFromMiku.webp'
 import { artworks } from '../data/artworks.ts'
-import { initDataBridge, getMergedArtworks } from '../admin/data/bridge.ts'
+import { getMergedArtworks, initPublicContent } from '../shared/content/publicContent.ts'
 import { registerPageRerender } from '../utils/language.ts'
 import { updateSEO } from '../utils/seo.ts'
 
@@ -28,7 +28,7 @@ mountFooter()
 
 async function renderPage(): Promise<void> {
   // Sync with admin Artwork Gallery data (merged: built-in + admin overrides)
-  await initDataBridge()
+  await initPublicContent()
   const mergedArtworks = getMergedArtworks(artworks)
 
   const lang = getLang()
@@ -224,7 +224,7 @@ async function renderPage(): Promise<void> {
 }
 
 async function init() {
-  await initDataBridge()
+  await initPublicContent()
   renderPage()
   registerPageRerender(renderPage)
   // Re-render when admin data changes (e.g., artwork edits from admin panel)

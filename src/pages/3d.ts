@@ -17,7 +17,7 @@ import type { Artwork } from '../data/artworks.ts'
 import { artworks as builtInArtworks } from '../data/artworks.ts'
 import { embeds as builtInEmbeds } from '../data/embeds.ts'
 import { workProcesses as builtInWorkProcesses } from '../data/work-process.ts'
-import { getMergedArtworks, getMergedEmbeds, getMergedWorkProcesses, initDataBridge } from '../admin/data/bridge.ts'
+import { getMergedArtworks, getMergedEmbeds, getMergedWorkProcesses, initPublicContent } from '../shared/content/publicContent.ts'
 import { getLang, getLocalized, type LocalizedString } from '../data/i18n.ts'
 import type { IProcessLayer } from '../components/WorkProcessView.ts'
 import { registerPageRerender } from '../utils/language.ts'
@@ -29,7 +29,7 @@ mountHeader()
 mountFooter()
 
 async function renderPage(): Promise<void> {
-  await initDataBridge()
+  await initPublicContent()
   const artworks = getMergedArtworks(builtInArtworks)
   const workProcesses = getMergedWorkProcesses(builtInWorkProcesses)
   const embeds = getMergedEmbeds(builtInEmbeds)
@@ -211,7 +211,7 @@ async function renderPage(): Promise<void> {
 }
 
 async function init() {
-  await initDataBridge()
+  await initPublicContent()
   renderPage()
   registerPageRerender(renderPage)
   window.addEventListener('admin-data-changed', () => renderPage())

@@ -5,6 +5,8 @@ import { ApiError } from '../utils/api.ts'
 import { renderLoginPage } from './AdminAuth.ts'
 
 const apiMocks = vi.hoisted(() => ({
+  enableLocalDevAuth: vi.fn(() => true),
+  isLocalDevAuthAllowed: vi.fn(() => true),
   login: vi.fn(async () => 'token'),
 }))
 
@@ -12,6 +14,8 @@ vi.mock('../utils/api.ts', async importOriginal => {
   const original = await importOriginal<typeof import('../utils/api.ts')>()
   return {
     ...original,
+    enableLocalDevAuth: apiMocks.enableLocalDevAuth,
+    isLocalDevAuthAllowed: apiMocks.isLocalDevAuthAllowed,
     login: apiMocks.login,
   }
 })
@@ -40,6 +44,10 @@ async function waitFor(predicate: () => boolean): Promise<void> {
 describe('renderLoginPage React island compatibility', () => {
   beforeEach(() => {
     document.body.innerHTML = ''
+    apiMocks.enableLocalDevAuth.mockReset()
+    apiMocks.enableLocalDevAuth.mockReturnValue(true)
+    apiMocks.isLocalDevAuthAllowed.mockReset()
+    apiMocks.isLocalDevAuthAllowed.mockReturnValue(true)
     apiMocks.login.mockReset()
     apiMocks.login.mockResolvedValue('token')
   })
@@ -69,6 +77,32 @@ describe('renderLoginPage React island compatibility', () => {
 
     expect(apiMocks.login).toHaveBeenCalledWith('secret-pass')
     expect(root.querySelector<HTMLButtonElement>('#login-btn')?.disabled).toBe(false)
+  })
+
+  it('allows local dev access without sending a password to the auth API', async () => {
+    const root = document.createElement('section')
+    const onLoginSuccess = vi.fn()
+    document.body.appendChild(root)
+
+    renderLoginPage(root, { onLoginSuccess })
+    const devButton = root.querySelector<HTMLButtonElement>('#login-dev-btn')
+    expect(devButton).toBeInstanceOf(HTMLButtonElement)
+    devButton!.click()
+    await waitFor(() => onLoginSuccess.mock.calls.length === 1)
+
+    expect(apiMocks.login).not.toHaveBeenCalled()
+    expect(apiMocks.enableLocalDevAuth).toHaveBeenCalledOnce()
+  })
+
+  it('does not show local dev access when the auth helper disallows it', () => {
+    const root = document.createElement('section')
+    const onLoginSuccess = vi.fn()
+    apiMocks.isLocalDevAuthAllowed.mockReturnValue(false)
+    document.body.appendChild(root)
+
+    renderLoginPage(root, { onLoginSuccess })
+
+    expect(root.querySelector('#login-dev-btn')).toBeNull()
   })
 
   it('shows an authentication error without calling the success callback', async () => {
