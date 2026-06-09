@@ -3,10 +3,10 @@
  */
 import '../style.css'
 
-import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
+import { useEffect, useMemo, useState, type ReactElement } from 'react'
 import { mountFooter } from '../components/Footer.ts'
 import { mountHeader } from '../components/Header.ts'
-import { mountMasonryGallery } from '../components/MasonryGallery.ts'
+import { MasonryGalleryIsland } from '../components/MasonryGalleryIsland.tsx'
 import { artworks as builtInArtworks } from '../data/artworks.ts'
 import { getMergedArtworks, initPublicContent } from '../shared/content/publicContent.ts'
 import { mountPublicPage } from '../site/react/mountPublicPage.tsx'
@@ -26,7 +26,6 @@ function IllustrationsPage(): ReactElement {
     () => artworks.filter(artwork => artwork.category === 'illustrations'),
     [artworks],
   )
-  const contentRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const reloadContent = async () => {
@@ -37,15 +36,6 @@ function IllustrationsPage(): ReactElement {
 
     return () => window.removeEventListener('admin-data-changed', reloadContent)
   }, [])
-
-  useEffect(() => {
-    const content = contentRef.current
-    if (!content) return
-    content.innerHTML = ''
-    const cleanup = mountMasonryGallery(content, illustrationWorks, { title: '' })
-
-    return cleanup
-  }, [illustrationWorks])
 
   return (
     <div className="works-container">
@@ -89,7 +79,9 @@ function IllustrationsPage(): ReactElement {
         )}
       </p>
 
-      <div className="works-content" ref={contentRef} />
+      <div className="works-content">
+        {illustrationWorks.length > 0 ? <MasonryGalleryIsland artworks={illustrationWorks} title="" /> : null}
+      </div>
     </div>
   )
 }
