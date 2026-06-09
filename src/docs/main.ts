@@ -14,6 +14,7 @@ import { fetchDocFolders, fetchPublicDocument, getPublicDocument, getPublicDocum
 import { getLang, setLang } from '../data/i18n.ts'
 import { t, sectionLabel, sectionDesc, unitLabel } from './i18n.ts'
 import { KNOWN_SECTIONS, parseDocsRoute } from './routing.ts'
+import { buildSearchHref, getSearchSectionCounts, searchDocs } from './search.ts'
 
 const MAIN_SITE = 'https://menggekkd.me'
 
@@ -618,23 +619,8 @@ async function init(): Promise<void> {
 
     const publicDocs = getPublicDocuments().filter(d => d.visibility === 'public')
 
-    // Search function
-    function searchDocs(q: string, sec: string) {
-      const lower = q.toLowerCase()
-      return publicDocs.filter(d => {
-        if (sec && d.section !== sec) return false
-        const title = typeof d.meta.title === 'string' ? d.meta.title : (d.meta.title?.en || '')
-        const summary = typeof d.meta.summary === 'string' ? d.meta.summary : (d.meta.summary?.en || '')
-        return title.toLowerCase().includes(lower) ||
-               d.slug.toLowerCase().includes(lower) ||
-               summary.toLowerCase().includes(lower)
-      })
-    }
-
-    const results = query ? searchDocs(query, filterSection) : []
-    const sectionCounts = (KNOWN_SECTIONS as readonly string[]).map(s => ({
-      id: s, count: searchDocs(query, s).length
-    }))
+    const results = query ? searchDocs(publicDocs, query, filterSection) : []
+    const sectionCounts = getSearchSectionCounts(publicDocs, query, KNOWN_SECTIONS)
 
     const totalAll = results.length
 
@@ -653,7 +639,7 @@ async function init(): Promise<void> {
           </div>
           <!-- Pre-selection bar -->
           <div class="dp-search-filters" id="dp-search-filters">
-            <button class="dp-filter-chip${!filterSection ? ' is-active' : ''}" data-section="">${t('search.all')}<span class="dp-filter-count">${publicDocs.filter(d => searchDocs(query, '').includes(d)).length}</span></button>
+            <button class="dp-filter-chip${!filterSection ? ' is-active' : ''}" data-section="">${t('search.all')}<span class="dp-filter-count">${searchDocs(publicDocs, query, '').length}</span></button>
             ${sectionCounts.map(s => `
             <button class="dp-filter-chip${filterSection === s.id ? ' is-active' : ''}" data-section="${s.id}">
               <i class="${sectionIconFA(s.id)}"></i> ${sectionLabel(s.id)}<span class="dp-filter-count">${s.count}</span>
@@ -703,10 +689,7 @@ async function init(): Promise<void> {
       chip.addEventListener('click', () => {
         const sec = (chip as HTMLElement).dataset.section || ''
         const q = (document.getElementById('dp-search-input-lg') as HTMLInputElement).value.trim()
-        const newParams = new URLSearchParams()
-        if (q) newParams.set('q', q)
-        if (sec) newParams.set('section', sec)
-        window.location.href = `/search${newParams.toString() ? '?' + newParams.toString() : ''}`
+        window.location.href = buildSearchHref({ query: q, section: sec })
       })
     })
 
@@ -714,18 +697,13 @@ async function init(): Promise<void> {
     document.getElementById('dp-search-input-lg')?.addEventListener('keydown', (e) => {
       if ((e as KeyboardEvent).key === 'Enter') {
         const q = (e.target as HTMLInputElement).value.trim()
-        const newParams = new URLSearchParams()
-        if (q) newParams.set('q', q)
-        if (filterSection) newParams.set('section', filterSection)
-        window.location.href = `/search${newParams.toString() ? '?' + newParams.toString() : ''}`
+        window.location.href = buildSearchHref({ query: q, section: filterSection })
       }
     })
 
     // Clear button
     document.getElementById('dp-search-clear')?.addEventListener('click', () => {
-      const newParams = new URLSearchParams()
-      if (filterSection) newParams.set('section', filterSection)
-      window.location.href = `/search${newParams.toString() ? '?' + newParams.toString() : ''}`
+      window.location.href = buildSearchHref({ query: '', section: filterSection })
     })
 
     return

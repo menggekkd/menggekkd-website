@@ -164,13 +164,13 @@ git commit -m "Extract docs route parsing"
 - Create: `src/docs/search.test.ts`
 - Modify: `src/docs/main.ts`
 
-- [ ] Write failing tests for `searchDocs()`, `getSearchSectionCounts()`, and `buildSearchHref()`.
+- [x] Write failing tests for `searchDocs()`, `getSearchSectionCounts()`, and `buildSearchHref()`.
 
-- [ ] Preserve current matching behavior: query matches title, slug, or summary; section filter excludes other sections.
+- [x] Preserve current matching behavior: query matches title, slug, or summary; section filter excludes other sections.
 
-- [ ] Replace the inline search helper in `src/docs/main.ts` with the extracted pure functions.
+- [x] Replace the inline search helper in `src/docs/main.ts` with the extracted pure functions.
 
-- [ ] Run:
+- [x] Run:
 
 ```bash
 npx tsc --noEmit
@@ -178,7 +178,7 @@ npm test -- src/docs/search.test.ts src/docs/routing.test.ts
 npm run build:docs
 ```
 
-- [ ] Commit with message `Extract docs search model`.
+- [x] Commit with message `Extract docs search model`.
 
 ---
 
