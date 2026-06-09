@@ -1,81 +1,59 @@
+import { createElement } from 'react'
 import { backToTopConfig } from '../data/back-to-top.ts'
+import { mountReactRoot, type ReactRootCleanup } from '../shared/react/mountReactRoot.tsx'
+import { BackToTopIsland } from './BackToTopIsland.tsx'
 
 export class BackToTop {
-  private el: HTMLElement
-  private isVisible: boolean = false
+  private host: HTMLElement
+  private cleanup: ReactRootCleanup
 
   constructor() {
-    this.el = this.build()
-    document.body.appendChild(this.el)
-
-    // Bind scroll handler
-    this.checkScroll = this.checkScroll.bind(this)
-    window.addEventListener('scroll', this.checkScroll, { passive: true })
-    
-    // Initial check
-    this.checkScroll()
+    this.host = document.createElement('div')
+    this.host.dataset.reactIsland = 'back-to-top'
+    document.body.appendChild(this.host)
+    this.cleanup = mountReactRoot(this.host, createElement(BackToTopIsland))
   }
 
-  private build(): HTMLElement {
-    const btn = document.createElement('button')
-    btn.className = 'back-to-top-btn'
-    btn.setAttribute('aria-label', 'Back to top')
-    btn.style.zIndex = backToTopConfig.zIndex.toString()
-    
-    const icon = document.createElement('i')
-    icon.className = backToTopConfig.iconClass
-    icon.setAttribute('aria-hidden', 'true')
-    
-    btn.appendChild(icon)
-
-    // Smooth scroll to top on click
-    btn.addEventListener('click', () => {
-      window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
-      })
-    })
-
-    return btn
+  get mounted(): boolean {
+    return this.host.isConnected
   }
 
-  private checkScroll(): void {
-    const shouldBeVisible = window.scrollY > backToTopConfig.scrollThreshold
-    
-    if (shouldBeVisible && !this.isVisible) {
-      this.el.classList.add('visible')
-      this.isVisible = true
-    } else if (!shouldBeVisible && this.isVisible) {
-      this.el.classList.remove('visible')
-      this.isVisible = false
-    }
+  destroy(): void {
+    this.cleanup()
+    this.host.remove()
   }
 }
 
-// Global instance to prevent duplicates
 let instance: BackToTop | null = null
+
+function resetDetachedInstance(): void {
+  if (!instance || instance.mounted) return
+
+  instance.destroy()
+  instance = null
+}
+
+function isBackToTopEnabled(pathname: string): boolean {
+  const { enabledPaths } = backToTopConfig
+
+  return enabledPaths.includes('*') || enabledPaths.some(path => {
+    if (path === '/' && (pathname === '/' || pathname === '/index.html')) {
+      return true
+    }
+
+    return pathname === path
+  })
+}
 
 /**
  * Checks the configuration and mounts the Back to Top button if the current page is enabled.
  * Designed to be called safely on every page load.
  */
 export function mountBackToTop(): void {
-  // If already mounted, skip
+  resetDetachedInstance()
+
   if (instance) return
+  if (!isBackToTopEnabled(window.location.pathname)) return
 
-  const currentPath = window.location.pathname
-  const { enabledPaths } = backToTopConfig
-  
-  // Check if button should be rendered on this page
-  const isEnabled = enabledPaths.includes('*') || enabledPaths.some(path => {
-    // Handle root vs /index.html logic
-    if (path === '/' && (currentPath === '/' || currentPath === '/index.html')) {
-      return true
-    }
-    return currentPath === path
-  })
-
-  if (isEnabled) {
-    instance = new BackToTop()
-  }
+  instance = new BackToTop()
 }
