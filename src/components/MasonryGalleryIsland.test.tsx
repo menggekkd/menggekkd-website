@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 
 import { act } from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Artwork } from '../data/artworks.ts'
-import { mountMasonryGallery } from './MasonryGallery.ts'
+import { MasonryGalleryIsland } from './MasonryGalleryIsland.tsx'
 
 const lightboxMocks = vi.hoisted(() => ({
   openLightbox: vi.fn(),
@@ -20,28 +21,37 @@ vi.mock('./Lightbox.ts', () => ({
   openLightbox: lightboxMocks.openLightbox,
 }))
 
-describe('mountMasonryGallery', () => {
+describe('MasonryGalleryIsland', () => {
+  let host: HTMLElement
+  let root: Root
+
   beforeEach(() => {
     document.body.innerHTML = '<div id="gallery-host"></div>'
+    host = document.querySelector<HTMLElement>('#gallery-host')!
+    root = createRoot(host)
     lightboxMocks.openLightbox.mockClear()
     setInnerWidth(1024)
   })
 
-  it('returns cleanup that removes the resize listener and mounted section', async () => {
+  afterEach(async () => {
+    await act(async () => {
+      root.unmount()
+    })
+  })
+
+  it('removes the resize listener when unmounted', async () => {
     const addSpy = vi.spyOn(window, 'addEventListener')
     const removeSpy = vi.spyOn(window, 'removeEventListener')
-    const host = document.querySelector<HTMLElement>('#gallery-host')!
-    let cleanup = () => {}
 
     await act(async () => {
-      cleanup = mountMasonryGallery(host, [createArtwork()])
+      root.render(<MasonryGalleryIsland artworks={[createArtwork()]} />)
     })
 
     expect(host.querySelector('.masonry-section')).not.toBeNull()
     expect(addSpy).toHaveBeenCalledWith('resize', expect.any(Function))
 
     await act(async () => {
-      cleanup()
+      root.unmount()
     })
 
     const resizeHandler = addSpy.mock.calls.find(call => call[0] === 'resize')?.[1]
@@ -49,21 +59,16 @@ describe('mountMasonryGallery', () => {
     expect(host.querySelector('.masonry-section')).toBeNull()
   })
 
-  it('does not mount an empty gallery section', async () => {
-    const host = document.querySelector<HTMLElement>('#gallery-host')!
-    let cleanup = () => {}
-
+  it('renders an empty gallery structure without items', async () => {
     await act(async () => {
-      cleanup = mountMasonryGallery(host, [], { title: 'Gallery' })
+      root.render(<MasonryGalleryIsland artworks={[]} title="Gallery" />)
     })
 
-    expect(host.querySelector('.masonry-section')).toBeNull()
-
-    cleanup()
+    expect(host.querySelector('.masonry-section-title')?.textContent).toBe('Gallery')
+    expect(host.querySelectorAll('.masonry-item')).toHaveLength(0)
   })
 
   it('renders title, columns, image metadata, and opens the lightbox', async () => {
-    const host = document.querySelector<HTMLElement>('#gallery-host')!
     const artworks = [
       createArtwork({ id: 'artwork-1', aspectRatio: 1 }),
       createArtwork({ id: 'artwork-2', aspectRatio: 2, title: 'Wide' }),
@@ -71,7 +76,7 @@ describe('mountMasonryGallery', () => {
     ]
 
     await act(async () => {
-      mountMasonryGallery(host, artworks, { title: 'Featured' })
+      root.render(<MasonryGalleryIsland artworks={artworks} title="Featured" />)
     })
 
     expect(host.querySelector('.masonry-section-title')?.textContent).toBe('Featured')
@@ -90,10 +95,8 @@ describe('mountMasonryGallery', () => {
   })
 
   it('opens the lightbox from keyboard activation', async () => {
-    const host = document.querySelector<HTMLElement>('#gallery-host')!
-
     await act(async () => {
-      mountMasonryGallery(host, [createArtwork()])
+      root.render(<MasonryGalleryIsland artworks={[createArtwork()]} />)
     })
     await act(async () => {
       host.querySelector<HTMLElement>('.masonry-item')?.dispatchEvent(new KeyboardEvent('keydown', {
@@ -106,10 +109,8 @@ describe('mountMasonryGallery', () => {
   })
 
   it('marks images as loaded when they load', async () => {
-    const host = document.querySelector<HTMLElement>('#gallery-host')!
-
     await act(async () => {
-      mountMasonryGallery(host, [createArtwork()])
+      root.render(<MasonryGalleryIsland artworks={[createArtwork()]} />)
     })
     const img = host.querySelector<HTMLImageElement>('.masonry-img')
     const inner = host.querySelector<HTMLElement>('.masonry-item-inner')
@@ -126,13 +127,11 @@ describe('mountMasonryGallery', () => {
   })
 
   it('switches between desktop and mobile column counts on resize', async () => {
-    const host = document.querySelector<HTMLElement>('#gallery-host')!
-
     await act(async () => {
-      mountMasonryGallery(host, [
+      root.render(<MasonryGalleryIsland artworks={[
         createArtwork({ id: 'artwork-1' }),
         createArtwork({ id: 'artwork-2' }),
-      ])
+      ]} />)
     })
 
     expect(host.querySelectorAll('.masonry-col')).toHaveLength(3)

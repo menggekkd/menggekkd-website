@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 
 import { act } from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Artwork } from '../data/artworks.ts'
-import { mountCarousel } from './Carousel.ts'
+import { CarouselIsland } from './CarouselIsland.tsx'
 
 const carouselMocks = vi.hoisted(() => ({
   openLightbox: vi.fn(),
@@ -20,29 +21,35 @@ vi.mock('./Lightbox.ts', () => ({
   openLightbox: carouselMocks.openLightbox,
 }))
 
-describe('mountCarousel', () => {
+describe('CarouselIsland', () => {
+  let host: HTMLElement
+  let root: Root
+
   beforeEach(() => {
     document.body.innerHTML = '<div id="carousel-host"></div>'
+    host = document.querySelector<HTMLElement>('#carousel-host')!
+    root = createRoot(host)
     carouselMocks.openLightbox.mockClear()
   })
 
-  it('returns cleanup that clears autoplay and removes the mounted section', async () => {
+  afterEach(async () => {
+    await act(async () => {
+      root.unmount()
+    })
+  })
+
+  it('clears autoplay when unmounted', async () => {
     vi.useFakeTimers()
     const clearIntervalSpy = vi.spyOn(window, 'clearInterval')
-    const host = document.querySelector<HTMLElement>('#carousel-host')!
-    let cleanup = () => {}
 
     await act(async () => {
-      cleanup = mountCarousel(host, createArtworks(), createArtworks(), {
-        autoplay: true,
-        autoplayInterval: 1000,
-      })
+      root.render(<CarouselIsland allArtworks={createArtworks()} artworks={createArtworks()} autoplay autoplayInterval={1000} />)
     })
 
     expect(host.querySelector('.carousel-section')).not.toBeNull()
 
     await act(async () => {
-      cleanup()
+      root.unmount()
     })
 
     expect(clearIntervalSpy).toHaveBeenCalledOnce()
@@ -50,21 +57,18 @@ describe('mountCarousel', () => {
     vi.useRealTimers()
   })
 
-  it('does not mount when there are no featured artworks', async () => {
-    const host = document.querySelector<HTMLElement>('#carousel-host')!
-    let cleanup = () => {}
-
+  it('does not render when there are no featured artworks', async () => {
     await act(async () => {
-      cleanup = mountCarousel(host, [createArtwork('artwork-1', { featured: false })], createArtworks())
+      root.render(<CarouselIsland
+        allArtworks={createArtworks()}
+        artworks={[createArtwork('artwork-1', { featured: false })]}
+      />)
     })
 
     expect(host.querySelector('.carousel-section')).toBeNull()
-
-    cleanup()
   })
 
   it('renders featured slides, metadata, and opens the lightbox', async () => {
-    const host = document.querySelector<HTMLElement>('#carousel-host')!
     const artworks = [
       createArtwork('artwork-1'),
       createArtwork('artwork-2', { featured: false }),
@@ -72,7 +76,7 @@ describe('mountCarousel', () => {
     ]
 
     await act(async () => {
-      mountCarousel(host, artworks, artworks, { title: 'Featured' })
+      root.render(<CarouselIsland allArtworks={artworks} artworks={artworks} title="Featured" />)
     })
 
     expect(host.querySelector('.carousel-section-title')?.textContent).toBe('Featured')
@@ -91,10 +95,8 @@ describe('mountCarousel', () => {
   })
 
   it('navigates with buttons and dots', async () => {
-    const host = document.querySelector<HTMLElement>('#carousel-host')!
-
     await act(async () => {
-      mountCarousel(host, createArtworks(), createArtworks())
+      root.render(<CarouselIsland allArtworks={createArtworks()} artworks={createArtworks()} />)
     })
 
     await act(async () => {
@@ -116,10 +118,8 @@ describe('mountCarousel', () => {
   })
 
   it('navigates with touch swipes', async () => {
-    const host = document.querySelector<HTMLElement>('#carousel-host')!
-
     await act(async () => {
-      mountCarousel(host, createArtworks(), createArtworks())
+      root.render(<CarouselIsland allArtworks={createArtworks()} artworks={createArtworks()} />)
     })
     const viewport = host.querySelector<HTMLElement>('.carousel-viewport')!
 
@@ -133,13 +133,14 @@ describe('mountCarousel', () => {
 
   it('advances with autoplay', async () => {
     vi.useFakeTimers()
-    const host = document.querySelector<HTMLElement>('#carousel-host')!
 
     await act(async () => {
-      mountCarousel(host, createArtworks(), createArtworks(), {
-        autoplay: true,
-        autoplayInterval: 1000,
-      })
+      root.render(<CarouselIsland
+        allArtworks={createArtworks()}
+        artworks={createArtworks()}
+        autoplay
+        autoplayInterval={1000}
+      />)
     })
 
     await act(async () => {
