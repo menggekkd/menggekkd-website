@@ -13,6 +13,8 @@ export interface DocumentPageOptions {
   section?: string
 }
 
+export type DocumentPageCleanup = () => void
+
 const SECTION_ICONS: Record<string, string> = {
   docs: 'fa-solid fa-file-lines', blog: 'fa-solid fa-pen-to-square',
   wiki: 'fa-solid fa-book', lab: 'fa-solid fa-flask', projects: 'fa-solid fa-cubes',
@@ -118,7 +120,15 @@ export function initDocumentPage(data: IDocumentData, options: DocumentPageOptio
   const app = document.getElementById('app')!
   app.className = 'doc-page'
   app.innerHTML = ''
+  renderDocumentPageContent(app, data, options)
+}
 
+export function renderDocumentPageContent(
+  container: HTMLElement,
+  data: IDocumentData,
+  options: DocumentPageOptions = {},
+): DocumentPageCleanup {
+  container.innerHTML = ''
   const shell = document.createElement('div')
   shell.className = 'doc-shell'
 
@@ -166,9 +176,9 @@ export function initDocumentPage(data: IDocumentData, options: DocumentPageOptio
 
   contentRow.append(main, sidebar)
   shell.append(metaSection, divider, contentRow)
-  app.appendChild(shell)
+  container.appendChild(shell)
 
-  new DocumentTOC(markdownBody, sidebar)
+  const toc = new DocumentTOC(markdownBody, sidebar)
 
   updateSEO({
     title: localText(data.meta.title),
@@ -177,4 +187,9 @@ export function initDocumentPage(data: IDocumentData, options: DocumentPageOptio
     type: data.seo?.type ?? 'article',
     image: data.seo?.image,
   })
+
+  return () => {
+    toc.destroy()
+    container.innerHTML = ''
+  }
 }
