@@ -163,6 +163,50 @@ describe('image upload validation', () => {
 })
 
 describe('Worker contract validation', () => {
+  it('allows localhost admin origins through CORS preflight', async () => {
+    const response = await worker.fetch(new Request('http://localhost:8787/api/stats', {
+      method: 'OPTIONS',
+      headers: { Origin: 'http://127.0.0.1:5174' },
+    }), createEnv() as never)
+
+    expect(response.status).toBe(204)
+    expect(response.headers.get('Access-Control-Allow-Origin')).toBe('http://127.0.0.1:5174')
+  })
+
+  it('accepts the local dev token only on local Worker requests', async () => {
+    let putCalled = false
+    const baseEnv = createEnv()
+    const env = {
+      ...baseEnv,
+      DATA_KV: {
+        ...baseEnv.DATA_KV,
+        async get() { return null },
+        async put() {
+          putCalled = true
+        },
+      },
+    }
+    const init = {
+      method: 'PUT',
+      headers: {
+        Authorization: 'Bearer dev-local-admin',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify([]),
+    }
+
+    const localResponse = await worker.fetch(new Request('http://localhost:8787/api/artworks', init), env as never)
+    expect(localResponse.status).toBe(200)
+    expect(await localResponse.json()).toEqual({ ok: true, count: 0 })
+    expect(putCalled).toBe(true)
+
+    putCalled = false
+    const remoteResponse = await worker.fetch(new Request('https://api.menggekkd.me/api/artworks', init), env as never)
+    expect(remoteResponse.status).toBe(401)
+    expect(await remoteResponse.json()).toEqual({ error: 'Unauthorized' })
+    expect(putCalled).toBe(false)
+  })
+
   it('rejects cookie-only auth for state-changing requests', async () => {
     const token = await createToken()
     let putCalled = false

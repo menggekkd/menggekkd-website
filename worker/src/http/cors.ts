@@ -4,8 +4,18 @@ const ALLOWED_ORIGINS = [
   'https://docs.menggekkd.me',
 ]
 
+function isLocalDevOrigin(origin: string): boolean {
+  try {
+    const { hostname } = new URL(origin)
+    const normalizedHostname = hostname.replace(/^\[|\]$/g, '')
+    return normalizedHostname === 'localhost' || normalizedHostname === '127.0.0.1' || normalizedHostname === '::1'
+  } catch {
+    return false
+  }
+}
+
 export function corsHeaders(origin: string | null): HeadersInit {
-  const allowOrigin = origin && ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0]
+  const allowOrigin = origin && (ALLOWED_ORIGINS.includes(origin) || isLocalDevOrigin(origin)) ? origin : ALLOWED_ORIGINS[0]
   return {
     'Access-Control-Allow-Origin': allowOrigin,
     'Access-Control-Allow-Credentials': 'true',
