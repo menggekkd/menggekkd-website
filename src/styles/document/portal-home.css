@@ -1,0 +1,162 @@
+/* ── Docs site standalone ────────────────────────────────────────────── */
+
+.docs-loading,
+.docs-state {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 60vh; flex-direction: column; gap: 16px;
+  color: var(--color-text-secondary); text-align: center;
+}
+.docs-loading i,
+.docs-state i { font-size: 2.5rem; opacity: 0.6; }
+.docs-state h2 { margin: 0; font-size: 1.25rem; color: var(--color-text-primary); }
+.docs-state p { font-size: 0.88rem; }
+.docs-state code {
+  background: rgba(255,255,255,0.06); padding: 2px 8px; border-radius: 4px;
+  font-family: var(--font-mono, monospace); font-size: 0.82rem;
+}
+
+/* ── Language toggle buttons (docs site) ─────────────────────────────── */
+
+.doc-lang-btn {
+  padding: 4px 10px; border-radius: var(--radius-sm);
+  border: none; background: rgba(255,255,255,0.06);
+  color: var(--color-text-secondary); font-size: 0.72rem;
+  font-weight: 600; cursor: pointer; font-family: inherit;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+.doc-lang-btn.active {
+  background: var(--color-accent); color: #fff;
+}
+.doc-lang-btn:hover:not(.active) {
+  background: rgba(255,255,255,0.1);
+}
+
+/* ── Docs Portal Homepage ────────────────────────────────────────────── */
+
+.doc-portal {
+  width: 100%; margin: 0 auto;
+  padding: 0;
+  display: flex; flex-direction: column;
+}
+
+/* ── Full-width Hero Banner ──────────────────────────────────────────── */
+.dp-hero-banner {
+  width: 100%;
+  padding: calc(var(--header-height) + 48px) var(--space-5) 44px;
+}
+.dp-hero-banner-inner {
+  max-width: 1200px; margin: 0 auto;
+}
+.dp-hero { text-align: center; padding: 48px 0 32px; }
+.dp-hero-inner { max-width: 720px; margin: 0 auto; }
+.dp-hero-title {
+  font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; color: var(--color-text-primary);
+  letter-spacing: -0.03em; margin: 0 0 14px; line-height: 1.2;
+}
+.dp-hero-sub {
+  font-size: 1.05rem; color: var(--color-text-secondary); line-height: 1.65; margin: 0 0 28px;
+}
+.dp-hero-search {
+  position: relative; display: flex; align-items: center;
+  background: var(--glass-bg); border-radius: var(--radius-lg);
+  padding: 14px 18px; gap: 12px;
+}
+.dp-hero-search i { color: var(--color-text-disabled); font-size: 1rem; flex-shrink: 0; }
+.dp-search-input {
+  flex: 1; background: none; border: none; outline: none;
+  font-size: 0.95rem; color: var(--color-text-primary); font-family: inherit;
+}
+.dp-search-input::placeholder { color: var(--color-text-disabled); }
+.dp-search-hint {
+  font-size: 0.72rem; color: var(--color-text-disabled); flex-shrink: 0;
+}
+.dp-search-hint kbd {
+  background: rgba(255,255,255,0.08); border-radius: 3px; padding: 1px 5px;
+  font-family: var(--font-mono, monospace);
+}
+
+/* ── Content shell (constrained width, centered) ─────────────────────── */
+.dp-content-shell {
+  max-width: 1200px; width: 100%; margin: 0 auto;
+  padding: var(--space-6) var(--space-5) var(--space-9);
+  display: flex; flex-direction: column; gap: 44px;
+}
+
+/* Sections */
+.dp-section { display: flex; flex-direction: column; gap: 18px; }
+.dp-section-header {
+  display: flex; align-items: baseline; justify-content: space-between;
+  flex-wrap: wrap; gap: 10px;
+}
+.dp-section-header h2 {
+  font-size: 1.15rem; font-weight: 700; color: var(--color-text-primary);
+  letter-spacing: -0.01em; margin: 0;
+}
+.dp-section-count { font-size: 0.8rem; color: var(--color-text-disabled); }
+
+/* Portal cards — 3 columns on PC, 2 on tablet, 1 on mobile */
+.dp-portal-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.dp-portal-card {
+  display: flex; align-items: flex-start; gap: 16px;
+  padding: 20px; background: var(--glass-bg);
+  border-radius: var(--radius-lg); text-decoration: none;
+  color: var(--color-text-primary);
+  transition: background var(--transition-fast);
+}
+.dp-portal-card:hover { background: var(--glass-bg-h, rgba(255,255,255,0.08)); }
+.dp-portal-card--empty { opacity: 0.4; pointer-events: none; }
+.dp-portal-card-icon {
+  width: 44px; height: 44px; border-radius: var(--radius-md);
+  background: rgba(255,255,255,0.06); display: flex;
+  align-items: center; justify-content: center; flex-shrink: 0;
+  font-size: 1.15rem; color: var(--color-accent);
+}
+.dp-portal-card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.dp-portal-card-title { font-weight: 650; font-size: 1rem; }
+.dp-portal-card-desc { font-size: 0.82rem; color: var(--color-text-secondary); line-height: 1.45; }
+.dp-portal-card-meta {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.74rem; color: var(--color-text-disabled); margin-top: 6px;
+}
+.dp-portal-card-arrow { }
+.dp-portal-card:hover .dp-portal-card-arrow { }
+
+/* Recent cards — 3 columns on PC */
+.dp-recent-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.dp-recent-card {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 14px 16px; background: var(--glass-bg);
+  border-radius: var(--radius-md); text-decoration: none;
+  transition: background var(--transition-fast);
+}
+.dp-recent-card:hover { background: var(--glass-bg-h, rgba(255,255,255,0.08)); }
+.dp-recent-section {
+  font-size: 0.72rem; color: var(--color-accent); font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.04em;
+  display: flex; align-items: center; gap: 5px;
+}
+.dp-recent-title { font-size: 0.9rem; color: var(--color-text-primary); font-weight: 500; }
+.dp-recent-date { font-size: 0.72rem; color: var(--color-text-disabled); }
+
+/* Empty state */
+.dp-empty {
+  text-align: center; padding: 56px 16px;
+  color: var(--color-text-secondary);
+}
+.dp-empty i { font-size: 2.8rem; color: var(--color-accent); margin-bottom: 14px; opacity: 0.5; }
+.dp-empty h3 { font-size: 1.15rem; color: var(--color-text-primary); margin: 0 0 10px; }
+.dp-empty p { font-size: 0.92rem; line-height: 1.65; margin: 0; }
+
+/* Footer note */
+.dp-footer-note {
+  text-align: center; padding: 24px 0 0;
+}
+.dp-footer-note p { font-size: 0.76rem; color: var(--color-text-disabled); margin: 0; }
+.dp-footer-note a { color: var(--color-accent); text-decoration: none; }
+

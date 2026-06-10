@@ -1,0 +1,53 @@
+/* ==========================================================================
+   Admin Panel — menggekkd-website
+   Aligned with site design language: glassmorphism, no borders,
+   deep-teal accent (#266980), MiSans + JetBrains Mono typography.
+   ========================================================================== */
+
+@import url('https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css');
+
+/* ══════════════════════════════════════════════════════════════════════
+   Design Tokens — aliased from site variables.css (imported in admin.ts)
+   Only admin-layout–specific values are defined directly.
+   ══════════════════════════════════════════════════════════════════════ */
+.admin-mode {
+  /* ── Colors (site ◆) ──────────────────────────────────────────────── */
+  --a-bg:            var(--color-bg-base);
+  --a-surface:       var(--color-bg-surface);
+  --a-elevated:      var(--color-bg-elevated);
+  --a-overlay:       var(--color-bg-overlay);
+  --a-accent:        var(--color-accent);
+  --a-accent-h:      var(--color-accent-hover);
+  --a-accent-subtle: var(--color-accent-subtle);
+  --a-text:          var(--color-text-primary);
+  --a-text-2:        var(--color-text-secondary);
+  --a-text-3:        var(--color-text-disabled);
+  --a-danger:        var(--color-danger);
+  --a-warning:       var(--color-warning);
+  --a-success:       var(--color-success);
+  --a-divider:       var(--color-divider);
+
+  /* ── Solid surfaces (replaces glassmorphism) ─────────────────────── */
+  --a-glass:   #0f0f0fff;
+  --a-glass-h: #151515ff;
+  --a-glass-s: #181818ff;
+  --a-shadow:  0 4px 24px rgba(0, 0, 0, 0.5);
+
+  /* ── Radii & transitions (site ◆) ─────────────────────────────────── */
+  --a-radius:    var(--radius-md);
+  --a-radius-lg: var(--radius-lg);
+  --a-radius-xl: var(--radius-xl);
+  --a-trans:     var(--transition-fast);
+
+  /* ── Admin-layout only ────────────────────────────────────────────── */
+  --a-shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+  --a-sidebar:   240px;
+  --a-sidebar-collapsed: 56px;
+  --a-topbar:    64px;
+
+  font-family: var(--font-body, 'MiSans', sans-serif);
+  font-variant-numeric: tabular-nums;
+  background: var(--a-bg);
+  color: var(--a-text);
+}
+

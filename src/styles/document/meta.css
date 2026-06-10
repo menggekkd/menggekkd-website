@@ -1,0 +1,110 @@
+/* ══════════════════════════════════════════════════════════════════════
+   SECTION 1 — IDocumentMeta (full-width, no background)
+   ══════════════════════════════════════════════════════════════════════ */
+.doc-meta-section {
+  padding-top: var(--space-7);
+  padding-bottom: var(--space-6);
+  /* intentionally no background — text sits on the page bg */
+}
+
+.doc-eyebrow {
+  margin-bottom: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent-hover);
+}
+
+.doc-title {
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  padding-bottom: 4px; /* prevent MiSans descender clipping */
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-4);
+}
+
+.doc-summary {
+  font-size: 1rem;
+  color: var(--color-text-secondary);
+  line-height: 1.7;
+  max-width: 72ch;
+  margin-bottom: var(--space-4);
+}
+
+.doc-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.78rem;
+  color: var(--color-text-disabled);
+  font-family: var(--font-mono);
+}
+
+.doc-meta-label {
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.doc-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.doc-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-text-secondary);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.doc-meta-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+  max-width: 760px;
+  margin-top: var(--space-4);
+}
+
+.doc-meta-item {
+  min-width: 0;
+  padding-block: var(--space-2);
+  border-top: 1px solid var(--color-divider);
+}
+
+.doc-meta-item-label {
+  margin-bottom: 4px;
+  color: var(--color-text-disabled);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.doc-meta-item-value {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   SECTION DIVIDER
+   ══════════════════════════════════════════════════════════════════════ */
+.doc-section-divider {
+  width: 100%;
+  height: 1px;
+  background: var(--color-divider);
+  /* Acts as the sticky top anchor for the TOC */
+}
+

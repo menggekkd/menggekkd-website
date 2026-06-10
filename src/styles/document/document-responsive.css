@@ -1,0 +1,21 @@
+/* ══════════════════════════════════════════════════════════════════════
+   Responsive
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ≤ 1024 px: collapse to single column, hide TOC */
+@media (max-width: 1024px) {
+  .doc-content-row {
+    grid-template-columns: 1fr;
+  }
+  .doc-sidebar { display: none; }
+}
+
+@media (max-width: 768px) {
+  .doc-shell { padding-inline: var(--space-4); }
+}
+
+@media (max-width: 480px) {
+  .doc-shell  { padding-inline: var(--space-3); }
+  .doc-title  { font-size: 1.5rem; }
+}
+
