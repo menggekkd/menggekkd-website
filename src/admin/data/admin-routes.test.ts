@@ -2,14 +2,6 @@
 
 import { describe, expect, it, vi } from 'vitest'
 
-const navMocks = vi.hoisted(() => ({
-  adminNavigate: vi.fn(),
-}))
-
-vi.mock('../admin.ts', () => ({
-  adminNavigate: navMocks.adminNavigate,
-}))
-
 vi.mock('../components/AssetManager.ts', () => ({
   renderAssetManager: vi.fn(),
 }))

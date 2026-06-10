@@ -33,8 +33,8 @@ Migrate the site toward TypeScript React in small slices while preserving the cu
 
 ### Phase 1: Stabilize Admin Islands
 
-- Finish converting `src/admin/components/*.ts` renderers into thin compatibility wrappers that mount `src/admin/react/*.tsx` islands.
-- Keep exported admin functions such as `renderLoginPage`, `renderDashboard`, and manager renderers stable for `src/admin/admin.ts`.
+- Keep remaining `src/admin/components/*.ts` manager renderers as thin compatibility wrappers that mount `src/admin/react/*.tsx` islands.
+- Auth and layout now mount through `src/admin/react/AdminApp.tsx`; `src/admin/admin.ts` is only CSS imports plus the root mount.
 - Keep `mountReactIsland` as the admin compatibility bridge for lifecycle cleanup and repeated renders. Internally it should delegate to the shared `src/shared/react/mountReactRoot.tsx` helper so React root ownership is consistent across future entries.
 - Add or keep jsdom tests next to each migrated admin component to verify wrapper behavior, auth callbacks, navigation hooks, and unmount-safe rerenders.
 
@@ -43,8 +43,8 @@ Migrate the site toward TypeScript React in small slices while preserving the cu
 - Extract the navigation and page metadata from `src/admin/admin.ts` into a typed route module before changing runtime behavior.
 - Stop mutating `NavItem.onClick` in-place. Model admin pages as route records with `id`, `title`, `icon`, and a component or loader.
 - Break the dashboard-to-entry dependency by replacing `AdminDashboardIsland` imports of `adminNavigate` with an `onNavigate` prop or a narrow React context.
-- Convert `AdminLayoutIsland` toward a controlled shell that receives `activeId`, `title`, `sections`, `onNavigate`, `onLogout`, and `children`.
-- Add `src/admin/react/AdminApp.tsx` only after those route and navigation seams are in place. `src/admin/admin.ts` should then become CSS imports plus a root mount.
+- Convert `AdminLayoutIsland` toward a controlled shell that receives `activeId`, `title`, `sections`, and `onLogout`.
+- Add `src/admin/react/AdminApp.tsx` only after those route and navigation seams are in place. `src/admin/admin.ts` should then become CSS imports plus a root mount. Completed by the admin root migration.
 
 ### Phase 2: Extract Shared React Primitives
 
@@ -121,7 +121,7 @@ npm run visual:compare
 For targeted work, use direct Vitest commands before the full gate:
 
 ```bash
-npx vitest run src/admin/components/AdminAuth.test.ts
+npx vitest run src/admin/react/AdminApp.test.tsx
 npx vitest run src/utils/markdown.test.ts
 ```
 

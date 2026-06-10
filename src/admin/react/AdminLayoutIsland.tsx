@@ -1,6 +1,6 @@
 import { forwardRef, useImperativeHandle, useRef, useState, type ReactElement } from 'react'
 import { logout } from '../utils/api.ts'
-import type { NavSection } from '../components/AdminLayout.ts'
+import type { AdminNavSection } from '../data/admin-routes.ts'
 
 type SidebarState = 'expanded' | 'collapsed' | 'hidden'
 
@@ -15,7 +15,7 @@ export interface AdminLayoutIslandHandle {
 export type AdminLayoutNavigateHandler = (id: string) => void
 
 export interface AdminLayoutIslandProps {
-  sections: NavSection[]
+  sections: AdminNavSection[]
   onLogout: () => void
   activeId?: string
   title?: string

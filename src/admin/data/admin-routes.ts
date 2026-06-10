@@ -1,4 +1,3 @@
-import type { NavSection } from '../components/AdminLayout.ts'
 import { renderAssetManager } from '../components/AssetManager.ts'
 import { renderArtworkManager } from '../components/ArtworkManager.ts'
 import { renderDashboard } from '../components/AdminDashboard.ts'
@@ -19,6 +18,18 @@ export type AdminRouteId =
   | 'assets'
 
 export type AdminNavigateHandler = (navId: string) => void
+
+export interface AdminNavItem {
+  id: string
+  label: string
+  icon: string
+  onClick: () => void
+}
+
+export interface AdminNavSection {
+  heading?: string
+  items: AdminNavItem[]
+}
 
 export interface AdminPageRenderOptions {
   onNavigate?: AdminNavigateHandler
@@ -111,8 +122,8 @@ export function getAdminRoute(navId: string): AdminRoute | undefined {
   return adminRoutes.find(route => route.id === navId)
 }
 
-export function createAdminNavSections(onNavigate: AdminNavigateHandler): NavSection[] {
-  const sections = new Map<string, NavSection>()
+export function createAdminNavSections(onNavigate: AdminNavigateHandler): AdminNavSection[] {
+  const sections = new Map<string, AdminNavSection>()
 
   adminRoutes.forEach(route => {
     const section = sections.get(route.section) || { heading: route.section, items: [] }

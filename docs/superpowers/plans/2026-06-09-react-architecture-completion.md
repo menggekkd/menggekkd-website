@@ -222,11 +222,11 @@ Completed in `b797779 Harden lightbox lifecycle`.
 
 - [x] Decide whether `src/docs/main.ts` should remain imperative for now or be migrated to React.
 
-- [ ] If migrating, split docs portal into small React islands for section listing, search, filters, and document view.
+- [x] Split docs portal into small React islands for home, section listing, search, filters, and document view.
 
 - [x] Preserve `initDocumentPage()` compatibility until docs portal no longer imports it.
 
-- [ ] Run:
+- [x] Run:
 
 ```bash
 npx tsc --noEmit
@@ -235,7 +235,7 @@ npm run build:docs
 
 Expected: docs build passes and docs browser smoke has no console errors.
 
-Decision: keep `src/docs/main.ts` imperative in this completion pass. The docs portal remains an 800-line section/search/listing SPA with string-rendered home, search results, section layouts, folder sidebars, and blog timeline behavior. The document-view path is already covered by the React-backed `initDocumentPage()` compatibility seam from Phase 4, so converting the entire docs portal now would be a new high-risk slice rather than a cleanup follow-up. A future docs migration should follow `docs/react-migration-plan.md`: preserve `docs/index.html`, `vite.docs.config.ts`, and `dist-docs`, then split home, section listing, search/filter chips, folder sidebar, timeline, and document view into small React islands with visual parity coverage.
+Follow-up completed: `src/docs/main.ts` now mounts `DocsApp` for home, search, section, and document routes. Document routes render `DocumentPageIsland` directly inside the docs React tree; the temporary document-route bridge was removed after focused tests, docs build, visual parity, and browser smoke passed.
 
 ## Phase 7: Admin Work Process Preview
 

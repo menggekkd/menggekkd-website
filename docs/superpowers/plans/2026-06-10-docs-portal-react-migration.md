@@ -291,7 +291,7 @@ npm run build:docs
 
 ---
 
-## Task 7: React Docs Bootstrap And Document Route Bridge
+## Task 7: React Docs Bootstrap And Document Routes
 
 **Files:**
 
@@ -299,11 +299,11 @@ npm run build:docs
 - Create: `src/docs/react/DocsApp.test.tsx`
 - Modify: `src/docs/main.ts`
 
-- [x] Make `src/docs/main.ts` a narrow bootstrap that initializes public content and renders `DocsApp` or invokes the existing `initDocumentPage()` bridge for document routes.
+- [x] Make `src/docs/main.ts` a narrow bootstrap that initializes public content and renders `DocsApp` for all docs routes.
 
 - [x] Preserve language-change behavior for listing/search and document routes.
 
-- [x] Keep `initDocumentPage()` compatibility until a separate document-route migration explicitly removes it.
+- [x] Render document routes through `DocumentPageIsland` inside `DocsApp` and remove the temporary document-route bridge.
 
 - [x] Run:
 

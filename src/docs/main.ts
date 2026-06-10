@@ -12,7 +12,6 @@ import { mountHeader } from '../components/Header.ts'
 import { mountFooter } from '../components/Footer.ts'
 import { mountReactRoot } from '../shared/react/mountReactRoot.tsx'
 import { initPublicContent } from '../shared/content/publicContent.ts'
-import { renderDocumentRoute } from './documentBridge.ts'
 import { parseDocsRoute } from './routing.ts'
 import { DocsApp } from './react/DocsApp.tsx'
 
@@ -36,15 +35,7 @@ async function init(): Promise<void> {
 
   const route = parseDocsRoute(window.location.pathname)
 
-  if (route.kind === 'document') {
-    await renderDocumentRoute({
-      app,
-      fixNavLinks,
-      route,
-    })
-    return
-  }
-
+  app.className = route.kind === 'document' ? 'doc-page' : ''
   mountHeader()
   mountFooter()
   setTimeout(fixNavLinks, 0)
