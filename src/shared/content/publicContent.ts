@@ -11,7 +11,7 @@ import {
   initDataBridge,
   type AdminDocument,
   type DocFolder,
-} from '../../admin/data/bridge.ts'
+} from './contentBridge.ts'
 
 export type { AdminDocument as PublicDocument, DocFolder }
 
