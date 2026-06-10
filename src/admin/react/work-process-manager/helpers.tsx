@@ -2,11 +2,21 @@ import type { ReactElement } from 'react'
 import { WorkProcessViewIsland, type IProcessLayer } from '../../../components/WorkProcessViewIsland.tsx'
 import { workProcesses as builtInWorkProcesses } from '../../../data/work-process.ts'
 import type { IWorkProcess } from '../../../data/work-process.ts'
+import { getVisibleCatalogItems, removeCatalogItemWithTombstone } from '../../../shared/content/catalogTombstones.ts'
 import { getAdminWorkProcesses } from '../../data/bridge.ts'
 
 export function currentProcesses(): IWorkProcess[] {
   const adminProcesses = getAdminWorkProcesses()
+  return getVisibleCatalogItems(adminProcesses.length > 0 ? adminProcesses : builtInWorkProcesses)
+}
+
+export function storedProcesses(): IWorkProcess[] {
+  const adminProcesses = getAdminWorkProcesses()
   return adminProcesses.length > 0 ? adminProcesses : builtInWorkProcesses
+}
+
+export function removeProcessFromCatalog(id: string): IWorkProcess[] {
+  return removeCatalogItemWithTombstone(storedProcesses(), builtInWorkProcesses, id)
 }
 
 export function localizedText(text: IWorkProcess['title']): string {

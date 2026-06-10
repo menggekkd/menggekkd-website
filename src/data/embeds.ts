@@ -19,6 +19,7 @@ export interface EmbedItem {
   title: LocalizedString
   description?: LocalizedString
   aspectRatio: number   // width ÷ height
+  hidden?: boolean      // admin tombstone for suppressing built-in fallback items
 }
 
 export const embeds: EmbedItem[] = [

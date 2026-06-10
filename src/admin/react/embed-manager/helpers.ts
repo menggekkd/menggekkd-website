@@ -1,12 +1,22 @@
 import { embeds as builtInEmbeds } from '../../../data/embeds.ts'
 import type { EmbedItem, EmbedType } from '../../../data/embeds.ts'
+import { getVisibleCatalogItems, removeCatalogItemWithTombstone } from '../../../shared/content/catalogTombstones.ts'
 import { getAdminEmbeds } from '../../data/bridge.ts'
 
 export const EMBED_TYPES: EmbedType[] = ['youtube', 'bilibili', 'sketchfab', 'generic']
 
 export function currentEmbeds(): EmbedItem[] {
   const adminEmbeds = getAdminEmbeds()
+  return getVisibleCatalogItems(adminEmbeds.length > 0 ? adminEmbeds : builtInEmbeds)
+}
+
+export function storedEmbeds(): EmbedItem[] {
+  const adminEmbeds = getAdminEmbeds()
   return adminEmbeds.length > 0 ? adminEmbeds : builtInEmbeds
+}
+
+export function removeEmbedFromCatalog(id: string): EmbedItem[] {
+  return removeCatalogItemWithTombstone(storedEmbeds(), builtInEmbeds, id)
 }
 
 export function embedTitle(embed: EmbedItem): string {

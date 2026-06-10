@@ -25,6 +25,7 @@ export const artworkSchema = v.looseObject({
   featured: v.boolean(),
   tags: v.optional(stringListSchema),
   externalUrl: v.optional(externalUrlSchema),
+  hidden: v.optional(v.boolean()),
 })
 
 export const artworkListSchema = v.array(artworkSchema)
@@ -40,6 +41,7 @@ export const embedItemSchema = v.pipe(
     title: localizedStringSchema,
     description: v.optional(localizedStringSchema),
     aspectRatio: v.number(),
+    hidden: v.optional(v.boolean()),
   }),
   v.check(item => getSafeEmbedUrl(item.type, item.iframeUrl) !== null, 'Unsafe embed iframe URL'),
   v.transform(item => ({
@@ -64,6 +66,7 @@ export const workProcessSchema = v.looseObject({
   category: portfolioCategorySchema,
   tags: v.optional(stringListSchema),
   layers: v.array(processLayerSchema),
+  hidden: v.optional(v.boolean()),
 })
 
 export const workProcessListSchema = v.array(workProcessSchema)

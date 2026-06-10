@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactElement } from 'react'
 import { showToast } from '../components/Toast.ts'
 import { downloadAsJSON, saveAdminWorkProcesses } from '../data/bridge.ts'
-import { currentProcesses } from './work-process-manager/helpers.tsx'
+import { currentProcesses, removeProcessFromCatalog } from './work-process-manager/helpers.tsx'
 import { WorkProcessList } from './work-process-manager/WorkProcessList.tsx'
 import { WorkProcessModal } from './work-process-manager/WorkProcessModal.tsx'
 
@@ -35,7 +35,7 @@ export function WorkProcessManagerIsland(): ReactElement {
   async function deleteProcess(id: string): Promise<void> {
     if (!window.confirm(`Delete "${id}"?`)) return
     try {
-      await saveAdminWorkProcesses(currentProcesses().filter(process => process.id !== id))
+      await saveAdminWorkProcesses(removeProcessFromCatalog(id))
       showToast('Deleted', 'success')
       refresh()
     } catch (error) {

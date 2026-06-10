@@ -3,7 +3,7 @@ import { showToast } from '../components/Toast.ts'
 import { downloadAsJSON, saveAdminEmbeds } from '../data/bridge.ts'
 import { EmbedList } from './embed-manager/EmbedList.tsx'
 import { EmbedModal } from './embed-manager/EmbedModal.tsx'
-import { currentEmbeds } from './embed-manager/helpers.ts'
+import { currentEmbeds, removeEmbedFromCatalog } from './embed-manager/helpers.ts'
 
 export function EmbedManagerIsland(): ReactElement {
   const [version, setVersion] = useState(0)
@@ -30,7 +30,7 @@ export function EmbedManagerIsland(): ReactElement {
   async function deleteEmbed(id: string): Promise<void> {
     if (!window.confirm(`Delete "${id}"?`)) return
     try {
-      await saveAdminEmbeds(currentEmbeds().filter(embed => embed.id !== id))
+      await saveAdminEmbeds(removeEmbedFromCatalog(id))
       showToast('Embed deleted', 'success')
       refresh()
     } catch (error) {

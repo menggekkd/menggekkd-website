@@ -1,12 +1,22 @@
 import { artworks as builtInArtworks } from '../../../data/artworks.ts'
 import type { Artwork } from '../../../data/artworks.ts'
+import { getVisibleCatalogItems, removeCatalogItemWithTombstone } from '../../../shared/content/catalogTombstones.ts'
 import { getAdminArtworks } from '../../data/bridge.ts'
 
 export const CATEGORIES: Artwork['category'][] = ['illustrations', '3d', 'videos']
 
 export function currentArtworks(): Artwork[] {
   const adminArtworks = getAdminArtworks()
+  return getVisibleCatalogItems(adminArtworks.length > 0 ? adminArtworks : builtInArtworks)
+}
+
+export function storedArtworks(): Artwork[] {
+  const adminArtworks = getAdminArtworks()
   return adminArtworks.length > 0 ? adminArtworks : builtInArtworks
+}
+
+export function removeArtworkFromCatalog(id: string): Artwork[] {
+  return removeCatalogItemWithTombstone(storedArtworks(), builtInArtworks, id)
 }
 
 export function localizedText(text: Artwork['title']): string {

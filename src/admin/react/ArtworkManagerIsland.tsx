@@ -4,7 +4,7 @@ import { downloadAsJSON, saveAdminArtworks } from '../data/bridge.ts'
 import { showToast } from '../components/Toast.ts'
 import { ArtworkEditorModal } from './artwork-manager/ArtworkEditorModal.tsx'
 import { ArtworkList } from './artwork-manager/ArtworkList.tsx'
-import { currentArtworks } from './artwork-manager/helpers.ts'
+import { currentArtworks, removeArtworkFromCatalog } from './artwork-manager/helpers.ts'
 
 export function ArtworkManagerIsland(): ReactElement {
   const [version, setVersion] = useState(0)
@@ -36,7 +36,7 @@ export function ArtworkManagerIsland(): ReactElement {
   async function deleteArtwork(id: string): Promise<void> {
     if (!window.confirm(`Delete artwork "${id}"?`)) return
     try {
-      await saveAdminArtworks(currentArtworks().filter(artwork => artwork.id !== id))
+      await saveAdminArtworks(removeArtworkFromCatalog(id))
       showToast('Artwork deleted', 'success')
       refresh()
     } catch (error) {

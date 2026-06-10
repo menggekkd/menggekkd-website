@@ -12,4 +12,5 @@ export interface Artwork {
   featured: boolean     // shown in the hero Carousel
   tags?: string[]
   externalUrl?: string | string[]
+  hidden?: boolean      // admin tombstone for suppressing built-in fallback items
 }

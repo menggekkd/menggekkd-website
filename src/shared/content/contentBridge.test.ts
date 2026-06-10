@@ -2,6 +2,8 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Artwork } from '../../data/artworks.ts'
+import type { EmbedItem } from '../../data/embeds.ts'
+import type { IWorkProcess } from '../../data/work-process.ts'
 import type { AdminDocument } from '../contracts/index.ts'
 
 const artwork: Artwork = {
@@ -30,6 +32,23 @@ const documentRecord: AdminDocument = {
   },
   createdAt: '2026-06-10T00:00:00.000Z',
   updatedAt: '2026-06-10T00:00:00.000Z',
+}
+
+const embed: EmbedItem = {
+  id: 'built-in-embed',
+  type: 'youtube',
+  iframeUrl: 'https://www.youtube.com/embed/aQeS11u-OvQ',
+  title: { en: 'Built-in Embed', zh: '內建嵌入' },
+  aspectRatio: 16 / 9,
+}
+
+const workProcess: IWorkProcess = {
+  id: 'built-in-process',
+  title: { en: 'Built-in Process', zh: '內建過程' },
+  description: { en: 'Process', zh: '過程' },
+  date: '2026-06-11',
+  category: '3d',
+  layers: [],
 }
 
 function jsonResponse(data: unknown): Response {
@@ -158,5 +177,41 @@ describe('contentBridge resilient public reads', () => {
     const writeCall = fetchMock.mock.calls.find(call => String(call[0]).includes('/api/documents/handoff'))
     expect(writeCall?.[1]).toMatchObject({ method: 'DELETE' })
     expect(bridge.getAdminDocuments()).toEqual([])
+  })
+
+  it('uses hidden admin artwork entries as tombstones when merging built-in artwork', async () => {
+    localStorage.setItem('admin_data_artworks', JSON.stringify([{ ...artwork, hidden: true }]))
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      throw new Error('network down')
+    }))
+
+    const bridge = await loadBridge()
+    await bridge.initDataBridge()
+
+    expect(bridge.getMergedArtworks([artwork])).toEqual([])
+  })
+
+  it('uses hidden admin embed entries as tombstones when merging built-in embeds', async () => {
+    localStorage.setItem('admin_data_embeds', JSON.stringify([{ ...embed, hidden: true }]))
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      throw new Error('network down')
+    }))
+
+    const bridge = await loadBridge()
+    await bridge.initDataBridge()
+
+    expect(bridge.getMergedEmbeds([embed])).toEqual([])
+  })
+
+  it('uses hidden admin work process entries as tombstones when merging built-in processes', async () => {
+    localStorage.setItem('admin_data_workProcesses', JSON.stringify([{ ...workProcess, hidden: true }]))
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      throw new Error('network down')
+    }))
+
+    const bridge = await loadBridge()
+    await bridge.initDataBridge()
+
+    expect(bridge.getMergedWorkProcesses([workProcess])).toEqual([])
   })
 })

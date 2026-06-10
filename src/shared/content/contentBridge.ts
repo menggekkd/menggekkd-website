@@ -33,6 +33,7 @@ import {
 } from '../contracts/index.ts'
 import { API_BASE, AUTH_TOKEN_KEY } from '../api/config.ts'
 import { authHeaders, getAuthToken } from '../api/authToken.ts'
+import { mergeCatalogItems } from './catalogTombstones.ts'
 
 export type { AdminDocument, DocFolder } from '../contracts/index.ts'
 
@@ -278,9 +279,7 @@ export async function saveAdminArtworks(data: Artwork[]): Promise<void> {
 
 export function getMergedArtworks(builtIn: Artwork[]): Artwork[] {
   const admin = cache.artworks
-  if (admin.length === 0) return builtIn
-  const adminIds = new Set(admin.map(a => a.id))
-  return [...admin, ...builtIn.filter(a => !adminIds.has(a.id))]
+  return mergeCatalogItems(admin, builtIn)
 }
 
 export function getAdminEmbeds(): EmbedItem[] {
@@ -293,9 +292,7 @@ export async function saveAdminEmbeds(data: EmbedItem[]): Promise<void> {
 
 export function getMergedEmbeds(builtIn: EmbedItem[]): EmbedItem[] {
   const admin = cache.embeds
-  if (admin.length === 0) return builtIn
-  const adminIds = new Set(admin.map(e => e.id))
-  return [...admin, ...builtIn.filter(e => !adminIds.has(e.id))]
+  return mergeCatalogItems(admin, builtIn)
 }
 
 export function getAdminWorkProcesses(): IWorkProcess[] {
@@ -308,9 +305,7 @@ export async function saveAdminWorkProcesses(data: IWorkProcess[]): Promise<void
 
 export function getMergedWorkProcesses(builtIn: IWorkProcess[]): IWorkProcess[] {
   const admin = cache.workProcesses
-  if (admin.length === 0) return builtIn
-  const adminIds = new Set(admin.map(w => w.id))
-  return [...admin, ...builtIn.filter(w => !adminIds.has(w.id))]
+  return mergeCatalogItems(admin, builtIn)
 }
 
 export function getAdminDocuments(): AdminDocument[] {

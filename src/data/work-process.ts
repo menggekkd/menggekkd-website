@@ -15,6 +15,7 @@ export interface IWorkProcess {
   category: 'illustrations' | '3d' | 'videos'
   tags?: string[]
   layers: IProcessLayer[]
+  hidden?: boolean      // admin tombstone for suppressing built-in fallback items
 }
 
 export const workProcesses: IWorkProcess[] = [
