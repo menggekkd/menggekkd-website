@@ -39,6 +39,9 @@ where to make changes and which checks to run.
   visual capture to avoid unrelated YouTube, Bilibili, or Sketchfab diffs.
 - Document, document-folder, and image-folder full replacement writes now use
   D1 `batch` calls before cache invalidation.
+- Local Admin live testing now works against Wrangler dev: Worker CORS accepts
+  localhost origins, and the `dev-local-admin` token is accepted only when the
+  Worker request URL is local (`localhost`, `127.0.0.1`, or `::1`).
 - `workers/` is explicitly documented as legacy so the active `worker/`
   deployment path is harder to confuse.
 
@@ -59,6 +62,27 @@ Use `npm run visual:baseline` only when accepting intentional visual output for
 the current machine. After that, `npm run visual:compare` should report 24
 passing screenshots. The comparison allows up to 100 changed pixels per
 screenshot for tiny webfont/icon antialiasing noise.
+
+## Admin Live Smoke
+
+For a browser-level admin check, run the Worker and Admin Vite app together:
+
+```bash
+cd worker && npx wrangler dev --ip 127.0.0.1 --port 8787
+npx vite --config vite.admin.config.ts --host 127.0.0.1 --port 5174 --strictPort
+```
+
+Open `http://127.0.0.1:5174/admin.html`, use **Local Dev Access**, then verify:
+
+- Dashboard loads without page errors.
+- Image Hosting opens and shows the upload zone.
+- Document Pages opens, can create and save a document through the Worker API.
+- Markdown Editor updates the preview as text is typed.
+- Sign Out returns to the login screen.
+
+If local D1 was created before the current document schema, `schema.sql` may
+fail partway because it is not idempotent. Reset the local Wrangler D1 state or
+apply the missing document columns/tables before testing document APIs.
 
 ## Notes For Future Work
 

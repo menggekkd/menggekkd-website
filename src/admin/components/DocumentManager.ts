@@ -3,7 +3,6 @@ import { DocumentManagerIsland, fetchDocumentFolders } from '../react/DocumentMa
 import { mountReactIsland } from '../react/mountReactIsland.tsx'
 
 export async function renderDocumentManager(container: HTMLElement): Promise<void> {
-  mountReactIsland(container, createElement(DocumentManagerIsland, { initialFolders: [] }))
-  const folders = await fetchDocumentFolders('docs')
+  const folders = await fetchDocumentFolders('docs').catch(() => [])
   mountReactIsland(container, createElement(DocumentManagerIsland, { initialFolders: folders }))
 }

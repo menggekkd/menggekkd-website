@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
 import { initDataBridge } from '../data/bridge.ts'
 import {
   createAdminNavSections,
@@ -54,23 +54,30 @@ export function AdminApp(): ReactElement {
     return () => window.removeEventListener('admin-auth-expired', expireAuth)
   }, [])
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (!isReady || !authenticated) return undefined
 
     const content = layoutRef.current?.getContentArea()
     if (!content) return undefined
 
-    unmountReactIsland(content)
-    content.innerHTML = '<div class="admin-loading-overlay"><span class="admin-spinner"></span></div>'
-
     let cancelled = false
-    Promise.resolve(activeRoute.render(content, { onNavigate: navigate })).catch(error => {
+
+    const renderTimer = window.setTimeout(() => {
+      unmountReactIsland(content)
       if (cancelled) return
-      content.replaceChildren(createRouteErrorElement(error))
-    })
+      content.replaceChildren(createRouteLoadingElement())
+
+      Promise.resolve(activeRoute.render(content, { onNavigate: navigate })).catch(error => {
+        if (cancelled) return
+        unmountReactIsland(content)
+        content.replaceChildren(createRouteErrorElement(error))
+      })
+    }, 0)
 
     return () => {
       cancelled = true
+      window.clearTimeout(renderTimer)
+      window.setTimeout(() => unmountReactIsland(content), 0)
     }
   }, [activeRoute, authenticated, isReady, navigate])
 
@@ -122,6 +129,17 @@ export function AdminApp(): ReactElement {
       title={activeRoute.title}
     />
   )
+}
+
+function createRouteLoadingElement(): HTMLElement {
+  const root = document.createElement('div')
+  root.className = 'admin-loading-overlay'
+
+  const spinner = document.createElement('span')
+  spinner.className = 'admin-spinner'
+
+  root.append(spinner)
+  return root
 }
 
 function createRouteErrorElement(error: unknown): HTMLElement {
