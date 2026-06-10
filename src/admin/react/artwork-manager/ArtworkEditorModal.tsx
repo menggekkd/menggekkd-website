@@ -5,8 +5,11 @@ import type { Artwork } from '../../../data/artworks.ts'
 import { getLang } from '../../../data/i18n.ts'
 import { getAdminArtworks, saveAdminArtworks } from '../../data/bridge.ts'
 import { showToast } from '../../components/Toast.ts'
-import { ArtworkLibraryPicker } from './ArtworkLibraryPicker.tsx'
-import { CATEGORIES, createEmptyArtwork, currentArtworks, normalizeExternalUrls } from './helpers.ts'
+import { ArtworkExternalUrlsField } from './ArtworkExternalUrlsField.tsx'
+import { ArtworkLocalizedFields } from './ArtworkLocalizedFields.tsx'
+import { ArtworkMetadataFields } from './ArtworkMetadataFields.tsx'
+import { ArtworkPreviewPane } from './ArtworkPreviewPane.tsx'
+import { createEmptyArtwork, currentArtworks, normalizeExternalUrls } from './helpers.ts'
 
 interface ArtworkEditorModalProps {
   existing: Artwork | null
@@ -129,123 +132,45 @@ export function ArtworkEditorModal({ existing, onClose, onSaved }: ArtworkEditor
         </div>
         <div className="admin-modal-body" style={{ display: 'flex', gap: 20 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ display: 'flex', gap: 4, marginBottom: 8 }}>
-              <button
-                className={`admin-btn admin-btn-sm admin-btn-secondary aw-lang-tab${activeLang === 'en' ? ' active' : ''}`}
-                type="button"
-                data-lang="en"
-                onClick={() => setActiveLang('en')}
-              >
-                EN
-              </button>
-              <button
-                className={`admin-btn admin-btn-sm admin-btn-secondary aw-lang-tab${activeLang === 'zh' ? ' active' : ''}`}
-                type="button"
-                data-lang="zh"
-                onClick={() => setActiveLang('zh')}
-              >
-                中文
-              </button>
-            </div>
-            <div className="aw-lang-panel" data-lang="en" style={{ display: activeLang === 'en' ? '' : 'none' }}>
-              <div className="admin-modal-grid">
-                <div className="admin-input-group">
-                  <label htmlFor="aw-tEn">Title (EN)</label>
-                  <input className="admin-input" id="aw-tEn" value={titleEn} onInput={event => setTitleEn(event.currentTarget.value)} />
-                </div>
-                <div className="admin-input-group">
-                  <label htmlFor="aw-url">Image URL</label>
-                  <div style={{ display: 'flex', gap: 6 }}>
-                    <input className="admin-input" id="aw-url" value={url} style={{ flex: 1 }} onInput={event => setUrl(event.currentTarget.value)} />
-                    <button
-                      className="admin-btn admin-btn-sm admin-btn-secondary"
-                      id="aw-pick-img"
-                      type="button"
-                      title={lang === 'zh' ? '从图库选择' : 'Pick from Library'}
-                      onClick={() => setPickerOpen(true)}
-                    >
-                      <i className="fa-solid fa-images" />
-                    </button>
-                  </div>
-                </div>
-                <div id="aw-picker-container">
-                  {pickerOpen ? <ArtworkLibraryPicker onSelect={chooseImage} onClose={() => setPickerOpen(false)} /> : null}
-                </div>
-              </div>
-              <div className="admin-input-group">
-                <label htmlFor="aw-dEn">Description (EN)</label>
-                <textarea className="admin-input" id="aw-dEn" rows={2} value={descriptionEn} onInput={event => setDescriptionEn(event.currentTarget.value)} />
-              </div>
-            </div>
-            <div className="aw-lang-panel" data-lang="zh" style={{ display: activeLang === 'zh' ? '' : 'none' }}>
-              <div className="admin-modal-grid">
-                <div className="admin-input-group">
-                  <label htmlFor="aw-tZh">标题 (中文)</label>
-                  <input className="admin-input" id="aw-tZh" value={titleZh} onInput={event => setTitleZh(event.currentTarget.value)} />
-                </div>
-                <div className="admin-input-group">
-                  <label htmlFor="aw-url-zh">图片 URL</label>
-                  <input className="admin-input" id="aw-url-zh" value={url} readOnly style={{ opacity: 0.55 }} />
-                </div>
-              </div>
-              <div className="admin-input-group">
-                <label htmlFor="aw-dZh">描述 (中文)</label>
-                <textarea className="admin-input" id="aw-dZh" rows={2} value={descriptionZh} onInput={event => setDescriptionZh(event.currentTarget.value)} />
-              </div>
-            </div>
-            <div className="admin-modal-grid">
-              <div className="admin-input-group">
-                <label htmlFor="aw-id">ID</label>
-                <input className="admin-input" id="aw-id" value={id} onInput={event => setId(event.currentTarget.value)} />
-              </div>
-              <div className="admin-input-group">
-                <label htmlFor="aw-cat">{lang === 'zh' ? '分类' : 'Category'}</label>
-                <select className="admin-input" id="aw-cat" value={category} onChange={event => setCategory(event.currentTarget.value as Artwork['category'])}>
-                  {CATEGORIES.map(item => <option key={item} value={item}>{item}</option>)}
-                </select>
-              </div>
-              <div className="admin-input-group">
-                <label htmlFor="aw-thumb">Thumbnail URL</label>
-                <input className="admin-input" id="aw-thumb" value={thumbnail} onInput={event => setThumbnail(event.currentTarget.value)} />
-              </div>
-              <div className="admin-input-group">
-                <label htmlFor="aw-date">Date</label>
-                <input type="date" className="admin-input" id="aw-date" value={date} onInput={event => setDate(event.currentTarget.value)} />
-              </div>
-              <div className="admin-input-group">
-                <label htmlFor="aw-ratio">Aspect Ratio</label>
-                <input type="number" step="0.01" className="admin-input" id="aw-ratio" value={aspectRatio} onInput={event => setAspectRatioValue(event.currentTarget.value)} />
-              </div>
-            </div>
-            <div className="admin-input-group" style={{ marginTop: 4 }}>
-              <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span>External URLs</span>
-                <button className="admin-btn admin-btn-xs admin-btn-secondary" id="aw-ext-add" type="button" onClick={addExternalUrl}>
-                  <i className="fa-solid fa-plus" />
-                </button>
-              </label>
-              <div id="aw-ext-list" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                {externalUrls.map((externalUrl, index) => (
-                  <div className="aw-ext-row" key={index} style={{ display: 'flex', gap: 6 }}>
-                    <input
-                      className="admin-input aw-ext-input"
-                      value={externalUrl}
-                      placeholder="https://..."
-                      style={{ flex: 1 }}
-                      onInput={event => updateExternalUrl(index, event.currentTarget.value)}
-                    />
-                    <button
-                      className="admin-btn admin-btn-danger admin-btn-xs aw-ext-remove"
-                      type="button"
-                      title={lang === 'zh' ? '移除' : 'Remove'}
-                      onClick={() => removeExternalUrl(index)}
-                    >
-                      <i className="fa-solid fa-minus" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <ArtworkLocalizedFields
+              activeLang={activeLang}
+              descriptionEn={descriptionEn}
+              descriptionZh={descriptionZh}
+              lang={lang}
+              pickerOpen={pickerOpen}
+              titleEn={titleEn}
+              titleZh={titleZh}
+              url={url}
+              onChooseImage={chooseImage}
+              onClosePicker={() => setPickerOpen(false)}
+              onOpenPicker={() => setPickerOpen(true)}
+              onSetActiveLang={setActiveLang}
+              onSetDescriptionEn={setDescriptionEn}
+              onSetDescriptionZh={setDescriptionZh}
+              onSetTitleEn={setTitleEn}
+              onSetTitleZh={setTitleZh}
+              onSetUrl={setUrl}
+            />
+            <ArtworkMetadataFields
+              aspectRatio={aspectRatio}
+              category={category}
+              date={date}
+              id={id}
+              lang={lang}
+              thumbnail={thumbnail}
+              onSetAspectRatio={setAspectRatioValue}
+              onSetCategory={setCategory}
+              onSetDate={setDate}
+              onSetId={setId}
+              onSetThumbnail={setThumbnail}
+            />
+            <ArtworkExternalUrlsField
+              externalUrls={externalUrls}
+              lang={lang}
+              onAdd={addExternalUrl}
+              onRemove={removeExternalUrl}
+              onUpdate={updateExternalUrl}
+            />
             <div className="admin-checkbox" style={{ marginTop: 12, cursor: 'pointer' }} id="aw-feat-wrap" onClick={() => setFeaturedValue(value => !value)}>
               <div className={`admin-table-check${featured ? ' checked' : ''}`} id="aw-feat">
                 <i className="fa-solid fa-circle-check" />
@@ -253,40 +178,7 @@ export function ArtworkEditorModal({ existing, onClose, onSaved }: ArtworkEditor
               <label style={{ cursor: 'pointer' }}>{lang === 'zh' ? '在首页轮播展示' : 'Featured in Carousel'}</label>
             </div>
           </div>
-          <div style={{ flex: '0 0 260px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--a-text-3)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-              Preview
-            </div>
-            <div
-              id="aw-preview"
-              style={{
-                flex: 1,
-                borderRadius: 'var(--a-radius)',
-                overflow: 'hidden',
-                background: 'var(--a-glass)',
-                minHeight: 200,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: url ? 'pointer' : 'default',
-              }}
-              onClick={previewLightbox}
-            >
-              {url ? (
-                <img
-                  src={url}
-                  style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
-                  onError={event => {
-                    event.currentTarget.style.display = 'none'
-                  }}
-                  title="Click to open lightbox"
-                  alt=""
-                />
-              ) : (
-                <span style={{ color: 'var(--a-text-3)', fontSize: '0.8rem' }}>Enter image URL to preview</span>
-              )}
-            </div>
-          </div>
+          <ArtworkPreviewPane url={url} onPreview={previewLightbox} />
         </div>
         <div className="admin-modal-actions">
           <button className="admin-btn admin-btn-secondary" id="aw-modal-cancel" type="button" onClick={onClose}>
