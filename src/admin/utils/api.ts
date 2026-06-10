@@ -34,6 +34,9 @@ import {
   type ImageFolder,
   type ImageRecord,
 } from '../../shared/contracts/index.ts'
+import { API_BASE, AUTH_TOKEN_KEY } from '../../shared/api/config.ts'
+import { clearAuthToken, getAuthToken, setAuthToken } from '../../shared/api/authToken.ts'
+import { ApiError, apiRequest } from '../../shared/api/httpClient.ts'
 
 export type {
   AdminStats,
@@ -43,32 +46,24 @@ export type {
   ImageRecord,
 } from '../../shared/contracts/index.ts'
 
+export { ApiError } from '../../shared/api/httpClient.ts'
+
 // ══════════════════════════════════════════════════════════════════════════════
 // API Configuration
 // ══════════════════════════════════════════════════════════════════════════════
 
-const API_BASE = import.meta.env.PROD
-  ? 'https://api.menggekkd.me'  // Production Worker URL
-  : 'http://localhost:8787'       // Dev: local wrangler
-
-const AUTH_TOKEN_KEY = 'admin_auth_token'
-const AUTH_COOKIE_KEY = 'admin_auth'
 const LOCAL_DEV_AUTH_TOKEN = 'dev-local-admin'
 
 function getToken(): string | null {
-  return localStorage.getItem(AUTH_TOKEN_KEY)
+  return getAuthToken()
 }
 
 function setToken(token: string): void {
-  localStorage.setItem(AUTH_TOKEN_KEY, token)
-  // Also set a cross-subdomain cookie for docs.menggekkd.me access
-  document.cookie = `${AUTH_COOKIE_KEY}=1; domain=.menggekkd.me; path=/; max-age=86400; SameSite=Lax; Secure`
+  setAuthToken(token)
 }
 
 function clearToken(): void {
-  localStorage.removeItem(AUTH_TOKEN_KEY)
-  // Clear the cross-subdomain cookie
-  document.cookie = `${AUTH_COOKIE_KEY}=; domain=.menggekkd.me; path=/; max-age=0; SameSite=Lax; Secure`
+  clearAuthToken()
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -81,45 +76,7 @@ async function request<T>(
   body?: unknown,
   parser?: (input: unknown) => T,
 ): Promise<T> {
-  const token = getToken()
-  const headers: Record<string, string> = {}
-  if (token) headers['Authorization'] = `Bearer ${token}`
-  if (body && !(body instanceof FormData)) {
-    headers['Content-Type'] = 'application/json'
-  }
-
-  // Abort slow requests (Worker not running locally or network issue)
-  const controller = new AbortController()
-  const timeoutId = setTimeout(() => controller.abort(), 3000)
-
-  try {
-    const res = await fetch(`${API_BASE}${path}`, {
-      method,
-      headers,
-      body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined,
-      signal: controller.signal,
-      credentials: 'include',
-    })
-
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({ message: res.statusText }))
-      throw new ApiError(res.status, err.message || 'Request failed')
-    }
-
-    const data = await res.json()
-    return parser ? parser(data) : data as T
-  } finally {
-    clearTimeout(timeoutId)
-  }
-}
-
-export class ApiError extends Error {
-  status: number
-  constructor(status: number, message: string) {
-    super(message)
-    this.name = 'ApiError'
-    this.status = status
-  }
+  return apiRequest({ method, path, body, parser })
 }
 
 // ══════════════════════════════════════════════════════════════════════════════

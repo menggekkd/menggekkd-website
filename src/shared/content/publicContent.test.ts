@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { describe, expect, it, vi } from 'vitest'
+import publicContentSource from './publicContent.ts?raw'
 import * as publicContent from './publicContent.ts'
 
 const bridgeMocks = vi.hoisted(() => ({
@@ -15,7 +16,7 @@ const bridgeMocks = vi.hoisted(() => ({
   initDataBridge: vi.fn(async () => undefined),
 }))
 
-vi.mock('../../admin/data/bridge.ts', () => ({
+vi.mock('./contentBridge.ts', () => ({
   adminDocToIDocumentData: bridgeMocks.adminDocToIDocumentData,
   fetchAdminDocument: bridgeMocks.fetchAdminDocument,
   fetchDocFolders: bridgeMocks.fetchDocFolders,
@@ -28,6 +29,10 @@ vi.mock('../../admin/data/bridge.ts', () => ({
 }))
 
 describe('public content adapter', () => {
+  it('does not depend on the admin implementation module', () => {
+    expect(publicContentSource).not.toContain('../../admin/')
+  })
+
   it('exposes only public read/init helpers at runtime', () => {
     expect(Object.keys(publicContent).sort()).toEqual([
       'fetchDocFolders',
