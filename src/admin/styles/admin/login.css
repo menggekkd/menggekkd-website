@@ -8,7 +8,7 @@
 .admin-login-card {
   width: 100%; max-width: 380px; padding: 44px 40px;
   background: var(--a-glass);
-  
+
   border-radius: var(--a-radius-xl);
   box-shadow: var(--a-shadow);
   display: flex; flex-direction: column; gap: 20px;
@@ -35,4 +35,3 @@
   font-family: var(--font-mono, monospace); font-size: 0.68rem;
   box-shadow: inset 0 0 0 1px var(--a-divider);
 }
-

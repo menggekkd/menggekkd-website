@@ -5,7 +5,7 @@
   position: fixed; z-index: 9999; min-width: 180px;
   background: var(--a-elevated); border-radius: var(--a-radius-lg);
   box-shadow: var(--a-shadow); padding: 6px;
-  
+
   display: flex; flex-direction: column; gap: 2px;
   animation: ctxFadeIn 120ms ease;
 }
@@ -28,4 +28,3 @@
    Site lightbox z-index override (admin topbar is z=115)
    ══════════════════════════════════════════════════════════════════════ */
 .admin-mode .lightbox-overlay { z-index: 9999; }
-

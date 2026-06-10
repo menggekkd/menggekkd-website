@@ -2,7 +2,7 @@
    Cards & Panels
    ══════════════════════════════════════════════════════════════════════ */
 .admin-card {
-  background: var(--a-glass); 
+  background: var(--a-glass);
   border-radius: var(--a-radius-lg); box-shadow: var(--a-shadow-sm);
   padding: 24px;
 }
@@ -49,7 +49,7 @@
 }
 .admin-input {
   padding: 9px 13px;
-  background: var(--a-glass); 
+  background: var(--a-glass);
   border: none; border-radius: var(--a-radius);
   color: var(--a-text); font-size: 0.88rem; font-family: inherit;
   outline: none; box-shadow: inset 0 0 0 1px var(--a-divider);
@@ -66,4 +66,3 @@ textarea.admin-input { resize: vertical; min-height: 60px; line-height: 1.6; }
 .admin-checkbox { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .admin-checkbox .admin-table-check { margin: 0; }
 .admin-checkbox label { font-size: 0.84rem; color: var(--a-text); text-transform: none; letter-spacing: 0; cursor: pointer; }
-
