@@ -7,6 +7,7 @@
  */
 
 import type { AdminDocument } from '../../shared/contracts/index.ts'
+import { buildDocsDocumentHref } from '../../docs/routing.ts'
 
 export {
   adminDocToIDocumentData,
@@ -52,7 +53,7 @@ export function downloadDocAsMarkdown(doc: AdminDocument): void {
     dateLabel: doc.meta.dateLabel,
     dateDisplay: doc.meta.dateDisplay,
     badges: doc.meta.badges,
-    canonicalPath: `/document?slug=${doc.slug}`,
+    canonicalPath: buildDocsDocumentHref(doc.section, doc.slug),
     type: 'article',
   }, null, 2)
 

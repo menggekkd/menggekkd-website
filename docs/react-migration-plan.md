@@ -2,22 +2,22 @@
 
 ## Goal
 
-Migrate the site toward TypeScript React in small slices while preserving the current Vite multi-page app shape, existing HTML entry files, and current test/build gates.
+Migrate the site toward TypeScript React in small slices while preserving the Vite multi-page app shape, path-based public URLs, and current test/build gates.
 
 ## Current Architecture
 
-- Public pages are Vite HTML entries declared in `vite.config.ts`, with page scripts under `src/main.ts` and `src/pages/*.ts`.
-- Admin has its own Vite build in `vite.admin.config.ts`, uses `admin.html`, and already contains React islands in `src/admin/react/*.tsx`.
-- Docs has its own Vite build in `vite.docs.config.ts`, using `docs/index.html` and `src/docs/main.ts`.
+- Public pages, `/admin/`, and `/docs/` are Vite HTML entries declared in `vite.config.ts` and built into one `dist/` output for a single Cloudflare Pages project.
+- Admin is a React shell mounted at `admin/index.html`; route ownership lives in `src/admin/data/admin-routes.ts` and route UI lives under `src/admin/react/*.tsx`.
+- Docs is a React portal mounted at `docs/index.html`, using `/docs/*` path routing from `src/docs/routing.ts`.
 - Shared data, contracts, utilities, and CSS live under `src/data`, `src/shared`, `src/utils`, `src/components`, `src/styles`, and `src/style.css`.
 - React, React DOM, `@vitejs/plugin-react`, JSX TypeScript config, Vitest, and visual parity scripts are already present.
 
 ## Non-Goals
 
 - Do not replace the Vite MPA with React Router, Next.js, or a single app shell.
-- Do not change public URLs, HTML entry filenames, Cloudflare output directories, or sitemap behavior.
+- Do not change public URLs, path-based admin/docs routes, Cloudflare output directory, or sitemap behavior without an explicit deploy-contract change.
 - Do not rewrite all DOM component factories in one pass.
-- Do not merge the public, admin, docs, or Worker build pipelines.
+- Do not split admin or docs back into separate Cloudflare Pages projects without an explicit deploy-contract change.
 - Do not make visual redesigns during migration slices unless a slice explicitly approves a baseline update.
 
 ## Migration Principles
@@ -33,10 +33,10 @@ Migrate the site toward TypeScript React in small slices while preserving the cu
 
 ### Phase 1: Stabilize Admin Islands
 
-- Keep remaining `src/admin/components/*.ts` manager renderers as thin compatibility wrappers that mount `src/admin/react/*.tsx` islands.
+- Keep new admin page work inside `src/admin/react/*.tsx` route components.
 - Auth and layout now mount through `src/admin/react/AdminApp.tsx`; `src/admin/admin.ts` is only CSS imports plus the root mount.
 - Keep `mountReactIsland` as the admin compatibility bridge for lifecycle cleanup and repeated renders. Internally it should delegate to the shared `src/shared/react/mountReactRoot.tsx` helper so React root ownership is consistent across future entries.
-- Add or keep jsdom tests next to each migrated admin component to verify wrapper behavior, auth callbacks, navigation hooks, and unmount-safe rerenders.
+- Add or keep jsdom tests next to each migrated admin component to verify route behavior, auth callbacks, navigation hooks, and unmount-safe rerenders.
 
 ### Phase 1.5: Prepare Admin App Root
 
@@ -63,9 +63,9 @@ Migrate the site toward TypeScript React in small slices while preserving the cu
 
 ### Phase 3: Migrate Docs Entry
 
-- Convert `src/docs/main.ts` into a React bootstrap only after admin islands are stable.
-- Keep `docs/index.html`, `vite.docs.config.ts`, `docs-public`, and the `dist-docs` build output unchanged.
-- Preserve document routing and markdown behavior behind the same URL and hash/query conventions currently used by docs.
+- Keep `src/docs/main.ts` as the docs React bootstrap.
+- Keep `docs/index.html` in the main Vite build and serve docs from `/docs/`.
+- Preserve document routing and markdown behavior behind the `/docs/*` URL contract.
 - Use visual parity coverage for docs home, section listing, and article screens before replacing existing DOM rendering.
 
 ### Phase 4: Migrate Public Pages Incrementally
@@ -104,7 +104,7 @@ npm test
 npm run build
 ```
 
-Run admin and docs gates when touching those surfaces:
+`build:admin` and `build:docs` are compatibility aliases for the single build:
 
 ```bash
 npm run build:admin

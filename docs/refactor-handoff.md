@@ -6,9 +6,9 @@ where to make changes and which checks to run.
 
 ## Active Entry Points
 
-- Public site: `npm run build`, output in `dist/`
-- Admin app: `npm run build:admin`, output in `dist-admin/`
-- Docs portal: `npm run build:docs`, output in `dist-docs/`
+- Public site, admin app, and docs portal: `npm run build`, output in `dist/`
+- Admin app route: `/admin/`, served from `dist/admin/index.html`
+- Docs portal route: `/docs/`, served from `dist/docs/index.html`
 - Active data API Worker: `worker/`, deployed with `npm run worker:deploy`
 - Legacy admin Worker: `workers/`, retained only for historical context and
   the legacy auth regression test. Do not deploy it for the current site.
@@ -17,9 +17,9 @@ where to make changes and which checks to run.
 
 - `src/site/react/` mounts public React pages without changing the Vite MPA
   HTML-entry model.
-- `src/admin/react/` contains the admin React shell and islands. The older
-  `src/admin/components/*.ts` files are compatibility wrappers where callers
-  still expect renderer functions.
+- `src/admin/react/` contains the admin React shell and route components. New
+  admin surfaces should be React components routed through
+  `src/admin/data/admin-routes.ts`.
 - `src/docs/react/` owns the docs portal UI. Routing helpers stay in
   `src/docs/routing.ts` and data reads go through `src/shared/content/`.
 - `src/shared/contracts/` defines runtime API schemas and exported TypeScript
@@ -52,8 +52,6 @@ Run these before handing off or deploying:
 ```bash
 npm test
 npm run build
-npm run build:admin
-npm run build:docs
 npm run visual:baseline
 npm run visual:compare
 ```
@@ -65,14 +63,14 @@ screenshot for tiny webfont/icon antialiasing noise.
 
 ## Admin Live Smoke
 
-For a browser-level admin check, run the Worker and Admin Vite app together:
+For a browser-level admin check, run the Worker and Vite app together:
 
 ```bash
 cd worker && npx wrangler dev --ip 127.0.0.1 --port 8787
-npx vite --config vite.admin.config.ts --host 127.0.0.1 --port 5174 --strictPort
+npm run dev -- --host 127.0.0.1 --port 5174 --strictPort
 ```
 
-Open `http://127.0.0.1:5174/admin.html`, use **Local Dev Access**, then verify:
+Open `http://127.0.0.1:5174/admin/`, use **Local Dev Access**, then verify:
 
 - Dashboard loads without page errors.
 - Image Hosting opens and shows the upload zone.
@@ -88,9 +86,9 @@ apply the missing document columns/tables before testing document APIs.
 
 - Public visual baselines are stored under ignored `test-artifacts/visual/`.
   They are local verification artifacts, not committed source files.
-- The public, admin, and docs apps still share the same Vite repository. Avoid
-  replacing the MPA setup with a client router unless URL and deploy contracts
-  are intentionally redesigned.
+- The public, admin, and docs apps now share one Cloudflare Pages project and
+  one Vite output. Keep admin/docs on path routes unless URL and deploy
+  contracts are intentionally redesigned.
 - If `workers/` is no longer needed, remove it in a separate cleanup change
   after confirming no Cloudflare dashboard project still points at
   `workers/wrangler.toml`.

@@ -1,9 +1,6 @@
 const SAME_SITE_HOSTS = new Set([
   'menggekkd.me',
   'www.menggekkd.me',
-  'admin.menggekkd.me',
-  'docs.menggekkd.me',
-  'api.menggekkd.me',
 ])
 
 export function getSafeNavigationUrl(rawTarget: string | null, baseHref = window.location.href): string | null {

@@ -1,5 +1,7 @@
 type LocalizedText = string | { en?: string; zh?: string }
 
+import { buildDocsDocumentHref } from './routing.ts'
+
 export interface SectionModelDoc {
   slug: string
   section: string
@@ -162,5 +164,5 @@ export function buildHomeSectionSummaries<TDoc extends SectionModelDoc>(
 }
 
 export function getRecentDocHref(doc: SectionModelDoc): string {
-  return `/${doc.section !== 'docs' ? `${doc.section}/` : ''}${doc.slug}`
+  return buildDocsDocumentHref(doc.section, doc.slug)
 }

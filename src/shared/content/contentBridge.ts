@@ -11,6 +11,7 @@ import type { Artwork } from '../../data/artworks.ts'
 import type { EmbedItem } from '../../data/embeds.ts'
 import type { IWorkProcess } from '../../data/work-process.ts'
 import type { IDocumentData } from '../../data/document.ts'
+import { buildDocsDocumentHref } from '../../docs/routing.ts'
 import { markdownToHtml } from '../../utils/markdown.ts'
 import {
   adminDocumentSchema,
@@ -35,20 +36,41 @@ import { authHeaders, getAuthToken } from '../api/authToken.ts'
 
 export type { AdminDocument, DocFolder } from '../contracts/index.ts'
 
+const API_TIMEOUT_MS = 3000
+
 function getToken(): string | null {
   return getAuthToken()
 }
 
+function withCacheBust(path: string): string {
+  const separator = path.includes('?') ? '&' : '?'
+  return `${API_BASE}${path}${separator}t=${Date.now()}`
+}
+
+async function fetchWithTimeout(path: string, init: RequestInit = {}, timeoutMs = API_TIMEOUT_MS): Promise<Response> {
+  const controller = new AbortController()
+  const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs)
+
+  try {
+    return await fetch(path, {
+      ...init,
+      signal: controller.signal,
+    })
+  } finally {
+    window.clearTimeout(timeoutId)
+  }
+}
+
 async function apiGet<T>(path: string, parser: (input: unknown) => T[]): Promise<T[]> {
   const headers = authHeaders()
-  const res = await fetch(`${API_BASE}${path}?t=${Date.now()}`, { headers, credentials: 'include' })
+  const res = await fetchWithTimeout(withCacheBust(path), { headers, credentials: 'include' })
   if (!res.ok) throw new Error(`API ${res.status}`)
   return parser(await res.json())
 }
 
 async function apiGetOne<T>(path: string, parser: (input: unknown) => T): Promise<T> {
   const headers = authHeaders()
-  const res = await fetch(`${API_BASE}${path}?t=${Date.now()}`, { headers, credentials: 'include' })
+  const res = await fetchWithTimeout(withCacheBust(path), { headers, credentials: 'include' })
   if (!res.ok) throw new Error(`API ${res.status}`)
   return parser(await res.json())
 }
@@ -97,8 +119,42 @@ const LS_KEYS = {
   documents: 'admin_data_documents',
 } as const
 
+function hasLocalStorage(): boolean {
+  return typeof localStorage !== 'undefined'
+    && typeof localStorage.getItem === 'function'
+    && typeof localStorage.setItem === 'function'
+}
+
 function lsSet<T>(key: string, data: T[]): void {
-  localStorage.setItem(key, JSON.stringify(data))
+  if (!hasLocalStorage()) return
+  try {
+    localStorage.setItem(key, JSON.stringify(data))
+  } catch {
+    // Storage can be unavailable in private or constrained browser contexts.
+  }
+}
+
+function lsGet<T>(key: string, parser: (input: unknown) => T[]): T[] {
+  if (!hasLocalStorage()) return []
+  try {
+    const raw = localStorage.getItem(key)
+    if (!raw) return []
+    return parser(JSON.parse(raw))
+  } catch {
+    return []
+  }
+}
+
+function hydrateCacheFromLocalStorage(): void {
+  const artworks = lsGet<Artwork>(LS_KEYS.artworks, input => parseArtworkList(input) as Artwork[])
+  const embeds = lsGet<EmbedItem>(LS_KEYS.embeds, input => parseEmbedItemList(input) as EmbedItem[])
+  const workProcesses = lsGet<IWorkProcess>(LS_KEYS.workProcesses, input => parseWorkProcessList(input) as IWorkProcess[])
+  const documents = lsGet<AdminDocument>(LS_KEYS.documents, parseAdminDocumentList)
+
+  if (artworks.length) cache.artworks = artworks
+  if (embeds.length) cache.embeds = embeds
+  if (workProcesses.length) cache.workProcesses = workProcesses
+  if (documents.length) cache.documents = documents
 }
 
 function dispatchChange(key: string): void {
@@ -106,25 +162,30 @@ function dispatchChange(key: string): void {
 }
 
 export async function initDataBridge(): Promise<void> {
-  try {
-    const [artworks, embeds, workProcesses, documents] = await Promise.all([
-      apiGet<Artwork>('/api/artworks', input => parseArtworkList(input) as Artwork[]),
-      apiGet<EmbedItem>('/api/embeds', input => parseEmbedItemList(input) as EmbedItem[]),
-      apiGet<IWorkProcess>('/api/work-processes', input => parseWorkProcessList(input) as IWorkProcess[]),
-      apiGet<AdminDocument>('/api/documents', parseAdminDocumentList),
-    ])
+  hydrateCacheFromLocalStorage()
 
-    cache.artworks = artworks
-    cache.embeds = embeds
-    cache.workProcesses = workProcesses
-    cache.documents = documents
+  const [artworks, embeds, workProcesses, documents] = await Promise.allSettled([
+    apiGet<Artwork>('/api/artworks', input => parseArtworkList(input) as Artwork[]),
+    apiGet<EmbedItem>('/api/embeds', input => parseEmbedItemList(input) as EmbedItem[]),
+    apiGet<IWorkProcess>('/api/work-processes', input => parseWorkProcessList(input) as IWorkProcess[]),
+    apiGet<AdminDocument>('/api/documents', parseAdminDocumentList),
+  ])
 
-    lsSet(LS_KEYS.artworks, artworks)
-    lsSet(LS_KEYS.embeds, embeds)
-    lsSet(LS_KEYS.workProcesses, workProcesses)
-    lsSet(LS_KEYS.documents, documents)
-  } catch {
-    // API unreachable: preserve current in-memory cache.
+  if (artworks.status === 'fulfilled') {
+    cache.artworks = artworks.value
+    lsSet(LS_KEYS.artworks, artworks.value)
+  }
+  if (embeds.status === 'fulfilled') {
+    cache.embeds = embeds.value
+    lsSet(LS_KEYS.embeds, embeds.value)
+  }
+  if (workProcesses.status === 'fulfilled') {
+    cache.workProcesses = workProcesses.value
+    lsSet(LS_KEYS.workProcesses, workProcesses.value)
+  }
+  if (documents.status === 'fulfilled') {
+    cache.documents = documents.value
+    lsSet(LS_KEYS.documents, documents.value)
   }
 }
 
@@ -230,7 +291,7 @@ export async function deleteAdminDocument(slug: string): Promise<void> {
 
 export async function fetchDocFolders(section: string): Promise<DocFolder[]> {
   try {
-    const res = await fetch(`${API_BASE}/api/doc-folders?section=${encodeURIComponent(section)}`, { credentials: 'include' })
+    const res = await fetchWithTimeout(withCacheBust(`/api/doc-folders?section=${encodeURIComponent(section)}`), { credentials: 'include' })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     return parseDocFolderList(await res.json())
   } catch {
@@ -283,7 +344,7 @@ export function adminDocToIDocumentData(doc: AdminDocument, _lang: 'en' | 'zh'):
     },
     rawContent: doc.rawContent,
     seo: {
-      canonicalPath: `/document?slug=${doc.slug}`,
+      canonicalPath: buildDocsDocumentHref(doc.section, doc.slug),
       type: 'article',
     },
   }

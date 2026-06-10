@@ -1,21 +1,23 @@
 import { type KeyboardEvent, type ReactElement } from 'react'
 import { t, sectionDesc, sectionLabel, unitLabel } from '../../i18n.ts'
 import { sectionIconFA } from '../../presentation.ts'
+import { buildDocsPath, buildDocsSectionHref } from '../../routing.ts'
+import { buildSearchHref } from '../../search.ts'
 
 export function SectionHeader({ section, subtitle }: { section: string; subtitle: string }): ReactElement {
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
     if (event.key !== 'Enter') return
     const query = event.currentTarget.value.trim()
-    if (query) window.location.href = `/search?q=${encodeURIComponent(query)}&section=${section}`
+    if (query) window.location.href = buildSearchHref({ query, section }).replace(/\+/g, '%20')
   }
 
   return (
     <div className="dp-hero-banner">
       <div className="dp-hero-banner-inner">
         <div className="dp-section-back-nav">
-          <a href="/" className="doc-back-btn"><i className="fa-solid fa-house" /> <span>{t('nav.home')}</span></a>
+          <a href={buildDocsPath()} className="doc-back-btn"><i className="fa-solid fa-house" /> <span>{t('nav.home')}</span></a>
           <i className="fa-solid fa-chevron-right doc-back-arrow" />
-          <a href={`/${section}`} className="doc-back-btn is-current"><i className={sectionIconFA(section)} /> <span>{sectionLabel(section)}</span></a>
+          <a href={buildDocsSectionHref(section)} className="doc-back-btn is-current"><i className={sectionIconFA(section)} /> <span>{sectionLabel(section)}</span></a>
         </div>
         <div className="dp-section-hero">
           <div className="dp-section-hero-icon"><i className={sectionIconFA(section)} /></div>
@@ -34,7 +36,7 @@ export function SectionHeader({ section, subtitle }: { section: string; subtitle
 }
 
 export function SectionFooter({ section }: { section: string }): ReactElement {
-  return <footer className="dp-footer-note"><p><a href="/"><i className="fa-solid fa-house" /> {t('nav.home')}</a> · {sectionLabel(section)}</p></footer>
+  return <footer className="dp-footer-note"><p><a href={buildDocsPath()}><i className="fa-solid fa-house" /> {t('nav.home')}</a> · {sectionLabel(section)}</p></footer>
 }
 
 export function EmptyState({ section }: { section: string }): ReactElement {

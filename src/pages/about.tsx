@@ -4,7 +4,7 @@
 import '../style.css'
 import '../styles/pages.css'
 
-import { useEffect, useMemo, useState, type ReactElement, type SyntheticEvent } from 'react'
+import { useMemo, type ReactElement, type SyntheticEvent } from 'react'
 import { mountFooter } from '../components/Footer.ts'
 import { mountHeader } from '../components/Header.ts'
 import { MasonryGalleryIsland } from '../components/MasonryGalleryIsland.tsx'
@@ -12,10 +12,11 @@ import platformsBg from '../assets/ui/background/BG_WarmthFromMiku.webp'
 import { artworks as builtInArtworks } from '../data/artworks.ts'
 import { getLocalized, type Lang, type LocalizedString } from '../data/i18n.ts'
 import { heroSocialLinks, publishingPlatforms, skillTags, software2D, software3D, softwareOther, type TagItem } from '../data/skills.ts'
-import { getMergedArtworks, initPublicContent } from '../shared/content/publicContent.ts'
+import { getMergedArtworks } from '../shared/content/publicContent.ts'
 import { mountPublicPage } from '../site/react/mountPublicPage.tsx'
 import { SeoEffect } from '../site/react/seo.tsx'
 import { useLang } from '../site/react/useLang.ts'
+import { usePublicContentVersion } from '../site/react/usePublicContentVersion.ts'
 import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
 import { getPlatformIcon } from '../utils/platform.ts'
 
@@ -27,22 +28,12 @@ mountFooter()
 
 function AboutPage(): ReactElement {
   const lang = useLang()
-  const [contentVersion, setContentVersion] = useState(0)
+  const contentVersion = usePublicContentVersion()
   const artworks = useMemo(() => getMergedArtworks(builtInArtworks), [contentVersion])
   const featuredWorks = useMemo(() => {
     const featured = artworks.filter(artwork => artwork.featured)
     return featured.length ? featured : artworks.slice(0, 6)
   }, [artworks])
-
-  useEffect(() => {
-    const reloadContent = async () => {
-      await initPublicContent()
-      setContentVersion(version => version + 1)
-    }
-    window.addEventListener('admin-data-changed', reloadContent)
-
-    return () => window.removeEventListener('admin-data-changed', reloadContent)
-  }, [])
 
   const paragraphs = lang === 'zh'
     ? [
@@ -63,7 +54,7 @@ function AboutPage(): ReactElement {
       <SeoEffect
         title={lang === 'zh' ? '关于萌哥' : 'About MengGe'}
         description={lang === 'zh' ? '关于萌哥 —— 只是个插画师、3D 建模师与视频作者。' : 'About MengGe — Illustrator, 3D Modeler & Video Creator.'}
-        canonicalPath="/about.html"
+        canonicalPath="/about"
         type="profile"
       />
       <div className="about-shell">
@@ -126,10 +117,10 @@ function AboutPage(): ReactElement {
           </div>
 
           <div className="page-cta-group">
-            <a className="btn-primary page-cta-primary" href="/portfolio.html">
+            <a className="btn-primary page-cta-primary" href="/portfolio">
               <i className="fa-solid fa-photo-film" aria-hidden="true" /> {lang === 'zh' ? '看看我的作品' : 'View My Works'}
             </a>
-            <a className="btn-ghost page-cta-ghost" href="/contact.html">
+            <a className="btn-ghost page-cta-ghost" href="/contact">
               <i className="fa-solid fa-envelope" aria-hidden="true" /> {lang === 'zh' ? '和我聊天' : 'Contact Me'}
             </a>
           </div>
@@ -255,8 +246,7 @@ function resolveHref(href: LocalizedString, lang: Lang): string {
   return getLocalized(href, lang)
 }
 
-async function init(): Promise<void> {
-  await initPublicContent()
+function init(): void {
   const app = document.getElementById('app')
   if (app) {
     app.className = 'about-page'

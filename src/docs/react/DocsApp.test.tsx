@@ -13,6 +13,7 @@ const contentMocks = vi.hoisted(() => ({
   fetchDocFolders: vi.fn(),
   getPublicDocument: vi.fn(),
   getPublicDocuments: vi.fn(),
+  initPublicContent: vi.fn(async () => undefined),
   publicDocumentToIDocumentData: vi.fn(),
 }))
 
@@ -33,6 +34,7 @@ vi.mock('../../shared/content/publicContent.ts', () => ({
   fetchDocFolders: contentMocks.fetchDocFolders,
   getPublicDocument: contentMocks.getPublicDocument,
   getPublicDocuments: contentMocks.getPublicDocuments,
+  initPublicContent: contentMocks.initPublicContent,
   publicDocumentToIDocumentData: contentMocks.publicDocumentToIDocumentData,
 }))
 
@@ -159,9 +161,9 @@ describe('DocsApp', () => {
     expect(host.querySelector('.dp-hero-title')?.textContent).toBe('en docs home')
     expect(host.querySelector('.dp-section-count')?.textContent).toContain('3 documents across 3 sections')
     expect([...host.querySelectorAll<HTMLAnchorElement>('.dp-recent-card')].map(card => card.getAttribute('href'))).toEqual([
-      '/intro',
-      '/blog/devlog',
-      '/wiki/character',
+      '/docs/intro',
+      '/docs/blog/devlog',
+      '/docs/wiki/character',
     ])
 
     langState.lang = 'zh'
@@ -179,7 +181,7 @@ describe('DocsApp', () => {
 
     expect(host.querySelector<HTMLInputElement>('#dp-search-input-lg')?.value).toBe('render')
     expect(host.querySelector('.dp-filter-chip.is-active')?.getAttribute('data-section')).toBe('blog')
-    expect(host.querySelector<HTMLAnchorElement>('.dp-search-result-card')?.getAttribute('href')).toBe('/blog/devlog')
+    expect(host.querySelector<HTMLAnchorElement>('.dp-search-result-card')?.getAttribute('href')).toBe('/docs/blog/devlog')
   })
 
   it('fetches section folders and renders section routes', async () => {
@@ -240,9 +242,10 @@ describe('DocsApp', () => {
       await Promise.resolve()
     })
 
-    expect(contentMocks.fetchPublicDocument).toHaveBeenCalledWith('missing')
-    expect(host.querySelector('.docs-state')?.textContent).toContain('"missing" does not exist.')
-  })
+	    expect(contentMocks.fetchPublicDocument).toHaveBeenCalledWith('missing')
+	    expect(host.querySelector('.docs-state')?.textContent).toContain('"missing" does not exist.')
+	    expect(host.querySelector<HTMLAnchorElement>('.docs-state a')?.getAttribute('href')).toBe('/docs')
+	  })
 })
 
 function createDocs(): PublicDocument[] {

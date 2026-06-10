@@ -119,7 +119,7 @@ describe('renderDocumentPageContent', () => {
     })
 
     const backLinks = Array.from(target.querySelectorAll<HTMLAnchorElement>('.doc-back-btn'))
-    expect(backLinks.map(link => link.getAttribute('href'))).toEqual(['/', '/docs'])
+    expect(backLinks.map(link => link.getAttribute('href'))).toEqual(['/docs', '/docs/docs'])
     expect(target.querySelector('.custom-meta')?.textContent).toBe('Custom meta')
     expect(target.querySelector('.doc-shell')?.children[1]).toBe(target.querySelector('.custom-meta'))
     expect(Array.from(target.querySelector('.doc-shell')?.children ?? []).map(child => child.className)).toEqual([

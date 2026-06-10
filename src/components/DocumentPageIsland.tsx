@@ -5,6 +5,7 @@ import { t, sectionLabel } from '../docs/i18n.ts'
 import type { IDocumentData, IDocumentMeta } from '../data/document.ts'
 import { updateSEO } from '../utils/seo.ts'
 import { setupCodeBlockCopy } from '../utils/codeCopy.ts'
+import { buildDocsPath, buildDocsSectionHref } from '../docs/routing.ts'
 
 export interface DocumentPageIslandProps {
   data: IDocumentData
@@ -121,12 +122,12 @@ function DocumentBackNav({ section }: { section: string }): ReactElement {
 
   return (
     <nav className="doc-back-nav">
-      <a href="/" className="doc-back-btn">
+      <a href={buildDocsPath()} className="doc-back-btn">
         <i className="fa-solid fa-house" />
         <span>{t('nav.home')}</span>
       </a>
       <i className="fa-solid fa-chevron-right doc-back-arrow" />
-      <a href={`/${section}`} className="doc-back-btn">
+      <a href={buildDocsSectionHref(section)} className="doc-back-btn">
         <i className={icon} />
         <span>{sectionLabel(section)}</span>
       </a>

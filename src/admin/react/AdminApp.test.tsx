@@ -14,18 +14,11 @@ const apiMocks = vi.hoisted(() => ({
 }))
 
 const routeMocks = vi.hoisted(() => ({
-  renderDashboard: vi.fn((container: HTMLElement, options?: { onNavigate?: (navId: string) => void }) => {
-    container.innerHTML = '<div id="dashboard-page"><button id="dashboard-go-images" type="button">Images</button></div>'
-    container.querySelector<HTMLButtonElement>('#dashboard-go-images')?.addEventListener('click', () => {
-      options?.onNavigate?.('images')
-    })
-  }),
-  renderImageManager: vi.fn((container: HTMLElement) => {
-    container.innerHTML = '<div id="images-page">Images Page</div>'
-  }),
-  renderNoop: vi.fn((container: HTMLElement) => {
-    container.innerHTML = '<div class="route-page">Route Page</div>'
-  }),
+  fetchDashboardStats: vi.fn(async () => ({ imageCount: 1, contentCount: 2, assetCount: 3, totalStorageBytes: 4 })),
+  fetchDocumentFolders: vi.fn(async () => []),
+  imageShouldThrow: false,
+  imageRenderCount: 0,
+  noopRenderCount: 0,
 }))
 
 vi.mock('../data/bridge.ts', () => ({
@@ -46,36 +39,51 @@ vi.mock('../utils/TableResize.ts', () => ({
   makeColumnsResizable: vi.fn(),
 }))
 
-vi.mock('../components/AdminDashboard.ts', () => ({
-  renderDashboard: routeMocks.renderDashboard,
+vi.mock('./AdminDashboardIsland.tsx', () => ({
+  fetchDashboardStats: routeMocks.fetchDashboardStats,
+  AdminDashboardIsland: ({ onNavigate }: { onNavigate?: (navId: string) => void }) => (
+    <div id="dashboard-page">
+      <button id="dashboard-go-images" type="button" onClick={() => onNavigate?.('images')}>Images</button>
+    </div>
+  ),
 }))
 
-vi.mock('../components/ArtworkManager.ts', () => ({
-  renderArtworkManager: routeMocks.renderNoop,
+vi.mock('./ArtworkManagerIsland.tsx', () => ({
+  ArtworkManagerIsland: () => {
+    routeMocks.noopRenderCount += 1
+    return <div className="route-page">Route Page</div>
+  },
 }))
 
-vi.mock('../components/DocumentManager.ts', () => ({
-  renderDocumentManager: routeMocks.renderNoop,
+vi.mock('./DocumentManagerIsland.tsx', () => ({
+  fetchDocumentFolders: routeMocks.fetchDocumentFolders,
+  DocumentManagerIsland: () => <div className="route-page">Documents Page</div>,
 }))
 
-vi.mock('../components/EmbedManager.ts', () => ({
-  renderEmbedManager: routeMocks.renderNoop,
+vi.mock('./EmbedManagerIsland.tsx', () => ({
+  EmbedManagerIsland: () => <div className="route-page">Embeds Page</div>,
 }))
 
-vi.mock('../components/ImageManager.ts', () => ({
-  renderImageManager: routeMocks.renderImageManager,
+vi.mock('./ImageManagerIsland.tsx', () => ({
+	  ImageManagerIsland: () => {
+	    routeMocks.imageRenderCount += 1
+	    if (routeMocks.imageShouldThrow) {
+	      throw new Error('Failed <img src=x onerror="window.__routeErrorInjected = true">')
+	    }
+	    return <div id="images-page">Images Page</div>
+	  },
 }))
 
-vi.mock('../components/MarkdownEditor.ts', () => ({
-  renderMarkdownEditor: routeMocks.renderNoop,
+vi.mock('./MarkdownEditorIsland.tsx', () => ({
+  MarkdownEditorIsland: () => <div className="route-page">Editor Page</div>,
 }))
 
-vi.mock('../components/WorkProcessManager.ts', () => ({
-  renderWorkProcessManager: routeMocks.renderNoop,
+vi.mock('./WorkProcessManagerIsland.tsx', () => ({
+  WorkProcessManagerIsland: () => <div className="route-page">Work Process Page</div>,
 }))
 
-vi.mock('../components/AssetManager.ts', () => ({
-  renderAssetManager: routeMocks.renderNoop,
+vi.mock('./AssetManagerIsland.tsx', () => ({
+  AssetManagerIsland: () => <div className="route-page">Assets Page</div>,
 }))
 
 function click(element: Element | null): void {
@@ -108,9 +116,11 @@ describe('AdminApp', () => {
     apiMocks.initDataBridge.mockClear()
     apiMocks.initImageStore.mockClear()
     apiMocks.logout.mockClear()
-    routeMocks.renderDashboard.mockClear()
-    routeMocks.renderImageManager.mockClear()
-    routeMocks.renderNoop.mockClear()
+    routeMocks.fetchDashboardStats.mockClear()
+    routeMocks.fetchDocumentFolders.mockClear()
+    routeMocks.imageShouldThrow = false
+    routeMocks.imageRenderCount = 0
+    routeMocks.noopRenderCount = 0
   })
 
   afterEach(async () => {
@@ -147,7 +157,7 @@ describe('AdminApp', () => {
 
     await waitFor(() => rootElement.querySelector('#images-page') !== null)
 
-    expect(routeMocks.renderImageManager).toHaveBeenCalledTimes(1)
+    expect(routeMocks.imageRenderCount).toBe(1)
     expect(rootElement.querySelector('.admin-nav-item.active')?.textContent).toContain('Image Hosting')
     expect(rootElement.querySelector('.admin-topbar h2')?.textContent).toBe('Image Hosting')
 
@@ -158,13 +168,12 @@ describe('AdminApp', () => {
     click(rootElement.querySelector('#dashboard-go-images'))
     await waitFor(() => rootElement.querySelector('#images-page') !== null)
 
-    expect(routeMocks.renderImageManager).toHaveBeenCalledTimes(2)
+    expect(routeMocks.imageRenderCount).toBe(2)
   })
 
   it('renders route load errors as text instead of executable markup', async () => {
-    routeMocks.renderImageManager.mockRejectedValueOnce(
-      new Error('Failed <img src=x onerror="window.__routeErrorInjected = true">'),
-    )
+    routeMocks.imageShouldThrow = true
+    vi.spyOn(console, 'error').mockImplementation(() => {})
 
     await act(async () => {
       root.render(<AdminApp />)

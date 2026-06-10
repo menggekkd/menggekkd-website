@@ -93,7 +93,7 @@ describe('SearchPage', () => {
     await act(async () => {
       host.querySelectorAll<HTMLButtonElement>('.dp-filter-chip')[2].click()
     })
-    expect(window.location.href).toBe('/search?q=weekly+notes&section=blog')
+    expect(window.location.href).toBe('/docs/search?q=weekly+notes&section=blog')
 
     searchInput.value = 'render pass'
     await act(async () => {
@@ -102,12 +102,12 @@ describe('SearchPage', () => {
         key: 'Enter',
       }))
     })
-    expect(window.location.href).toBe('/search?q=render+pass&section=docs')
+    expect(window.location.href).toBe('/docs/search?q=render+pass&section=docs')
 
     await act(async () => {
       host.querySelector<HTMLButtonElement>('#dp-search-clear')?.click()
     })
-    expect(window.location.href).toBe('/search?section=docs')
+    expect(window.location.href).toBe('/docs/search?section=docs')
   })
 })
 

@@ -1,11 +1,14 @@
-import { renderAssetManager } from '../components/AssetManager.ts'
-import { renderArtworkManager } from '../components/ArtworkManager.ts'
-import { renderDashboard } from '../components/AdminDashboard.ts'
-import { renderDocumentManager } from '../components/DocumentManager.ts'
-import { renderEmbedManager } from '../components/EmbedManager.ts'
-import { renderImageManager } from '../components/ImageManager.ts'
-import { renderMarkdownEditor } from '../components/MarkdownEditor.ts'
-import { renderWorkProcessManager } from '../components/WorkProcessManager.ts'
+import { createElement, useEffect, useState, type ComponentType, type ReactElement } from 'react'
+import type { AdminStats } from '../utils/api.ts'
+import { AdminDashboardIsland, fetchDashboardStats } from '../react/AdminDashboardIsland.tsx'
+import { ArtworkManagerIsland } from '../react/ArtworkManagerIsland.tsx'
+import { AssetManagerIsland } from '../react/AssetManagerIsland.tsx'
+import { DocumentManagerIsland, fetchDocumentFolders } from '../react/DocumentManagerIsland.tsx'
+import { EmbedManagerIsland } from '../react/EmbedManagerIsland.tsx'
+import { ImageManagerIsland } from '../react/ImageManagerIsland.tsx'
+import { MarkdownEditorIsland } from '../react/MarkdownEditorIsland.tsx'
+import { WorkProcessManagerIsland } from '../react/WorkProcessManagerIsland.tsx'
+import type { DocFolder } from '../../shared/contracts/index.ts'
 
 export type AdminRouteId =
   | 'dashboard'
@@ -35,10 +38,9 @@ export interface AdminPageRenderOptions {
   onNavigate?: AdminNavigateHandler
 }
 
-export type AdminPageRenderer = (
-  container: HTMLElement,
-  options?: AdminPageRenderOptions,
-) => Promise<void> | void
+export interface AdminRouteComponentProps extends AdminPageRenderOptions {}
+
+export type AdminRouteComponent = ComponentType<AdminRouteComponentProps>
 
 export interface AdminRoute {
   id: AdminRouteId
@@ -46,7 +48,7 @@ export interface AdminRoute {
   label: string
   title: string
   icon: string
-  render: AdminPageRenderer
+  Component: AdminRouteComponent
 }
 
 export const defaultAdminRouteId: AdminRouteId = 'dashboard'
@@ -58,7 +60,7 @@ export const adminRoutes: AdminRoute[] = [
     label: 'Dashboard',
     title: 'Dashboard',
     icon: 'fa-solid fa-gauge-high',
-    render: renderDashboard,
+    Component: DashboardRoute,
   },
   {
     id: 'artworks',
@@ -66,7 +68,7 @@ export const adminRoutes: AdminRoute[] = [
     label: 'Artwork Gallery',
     title: 'Artwork Gallery',
     icon: 'fa-solid fa-paintbrush',
-    render: renderArtworkManager,
+    Component: ArtworkManagerIsland,
   },
   {
     id: 'embeds',
@@ -74,7 +76,7 @@ export const adminRoutes: AdminRoute[] = [
     label: 'Embedded Media',
     title: 'Embedded Media',
     icon: 'fa-solid fa-code',
-    render: renderEmbedManager,
+    Component: EmbedManagerIsland,
   },
   {
     id: 'workproc',
@@ -82,7 +84,7 @@ export const adminRoutes: AdminRoute[] = [
     label: 'Work Process',
     title: 'Work Process',
     icon: 'fa-solid fa-images',
-    render: renderWorkProcessManager,
+    Component: WorkProcessManagerIsland,
   },
   {
     id: 'documents',
@@ -90,7 +92,7 @@ export const adminRoutes: AdminRoute[] = [
     label: 'Document Pages',
     title: 'Document Pages',
     icon: 'fa-solid fa-file-lines',
-    render: renderDocumentManager,
+    Component: DocumentManagerRoute,
   },
   {
     id: 'images',
@@ -98,7 +100,7 @@ export const adminRoutes: AdminRoute[] = [
     label: 'Image Hosting',
     title: 'Image Hosting',
     icon: 'fa-solid fa-file-image',
-    render: renderImageManager,
+    Component: ImageManagerRoute,
   },
   {
     id: 'editor',
@@ -106,7 +108,7 @@ export const adminRoutes: AdminRoute[] = [
     label: 'Markdown Editor',
     title: 'Markdown Editor',
     icon: 'fa-solid fa-file-pen',
-    render: renderMarkdownEditor,
+    Component: MarkdownEditorIsland,
   },
   {
     id: 'assets',
@@ -114,9 +116,55 @@ export const adminRoutes: AdminRoute[] = [
     label: 'Asset Manager',
     title: 'Asset Manager',
     icon: 'fa-solid fa-store',
-    render: renderAssetManager,
+    Component: AssetManagerIsland,
   },
 ]
+
+function DashboardRoute({ onNavigate }: AdminRouteComponentProps): ReactElement {
+  const [stats, setStats] = useState<AdminStats | null>(null)
+
+  useEffect(() => {
+    let active = true
+
+    fetchDashboardStats().then(nextStats => {
+      if (active) setStats(nextStats)
+    })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  return createElement(AdminDashboardIsland, { stats, onNavigate })
+}
+
+function DocumentManagerRoute(): ReactElement {
+  const [folders, setFolders] = useState<DocFolder[] | null>(null)
+
+  useEffect(() => {
+    let active = true
+
+    fetchDocumentFolders('docs')
+      .then(nextFolders => {
+        if (active) setFolders(nextFolders)
+      })
+      .catch(() => {
+        if (active) setFolders([])
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  if (!folders) return createElement('div', { className: 'admin-loading-overlay' }, createElement('span', { className: 'admin-spinner' }))
+
+  return createElement(DocumentManagerIsland, { initialFolders: folders })
+}
+
+function ImageManagerRoute(): ReactElement {
+  return createElement(ImageManagerIsland, { ready: true })
+}
 
 export function getAdminRoute(navId: string): AdminRoute | undefined {
   return adminRoutes.find(route => route.id === navId)

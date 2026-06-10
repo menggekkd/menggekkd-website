@@ -36,7 +36,7 @@ function NotFoundPage(): ReactElement {
       <SeoEffect
         title="404 Not Found"
         description={lang === 'zh' ? '页面未找到。' : 'Page not found.'}
-        canonicalPath="/404.html"
+        canonicalPath="/404"
       />
       <div className="standalone-card">
         <img className="standalone-icon" src={sorryIcon} alt="404" />

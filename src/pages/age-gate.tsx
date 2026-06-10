@@ -90,7 +90,7 @@ function AgeGatePage(): ReactElement | null {
       <SeoEffect
         title={lang === 'zh' ? '年龄验证' : 'Age Verification'}
         description={lang === 'zh' ? '年龄验证页面。' : 'Age verification required.'}
-        canonicalPath="/age-gate.html"
+        canonicalPath="/age-gate"
       />
       <div className="standalone-card">
         <img

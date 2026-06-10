@@ -11,10 +11,10 @@ import { parseMarkdownDocument } from '../data/document.ts'
 import type { Lang } from '../data/i18n.ts'
 import { mountPublicPage } from '../site/react/mountPublicPage.tsx'
 import { useLang } from '../site/react/useLang.ts'
+import { usePublicContentVersion } from '../site/react/usePublicContentVersion.ts'
 import {
   fetchPublicDocument,
   getPublicDocument,
-  initPublicContent,
   publicDocumentToIDocumentData,
   type PublicDocument,
 } from '../shared/content/publicContent.ts'
@@ -40,7 +40,7 @@ mountFooter()
 
 function DocumentPage(): ReactElement {
   const lang = useLang()
-  const [contentVersion, setContentVersion] = useState(0)
+  const contentVersion = usePublicContentVersion()
   const [source, setSource] = useState<DocumentSource>(() => (
     documentSlug ? { kind: 'loading' } : { kind: 'template' }
   ))
@@ -64,29 +64,6 @@ function DocumentPage(): ReactElement {
     }
   }, [contentVersion])
 
-  useEffect(() => {
-    if (!documentSlug) return undefined
-
-    let mounted = true
-
-    const handleAdminDataChanged = () => {
-      void reloadPublicContent()
-    }
-
-    async function reloadPublicContent(): Promise<void> {
-      await initPublicContent()
-      if (!mounted) return
-      setContentVersion(version => version + 1)
-    }
-
-    window.addEventListener('admin-data-changed', handleAdminDataChanged)
-
-    return () => {
-      mounted = false
-      window.removeEventListener('admin-data-changed', handleAdminDataChanged)
-    }
-  }, [])
-
   if (source.kind === 'loading') return <div />
 
   return <DocumentPageIsland data={getDocumentData(source, lang)} />
@@ -100,9 +77,7 @@ function getDocumentData(source: Exclude<DocumentSource, { kind: 'loading' }>, l
   return templateDocument
 }
 
-async function init(): Promise<void> {
-  await initPublicContent()
-
+function init(): void {
   const app = document.getElementById('app')
   if (app) {
     app.className = 'doc-page'

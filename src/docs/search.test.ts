@@ -38,12 +38,12 @@ describe('getSearchSectionCounts', () => {
 
 describe('buildSearchHref', () => {
   it('builds the search URL with query and section when present', () => {
-    expect(buildSearchHref({ query: 'render pass', section: 'docs' })).toBe('/search?q=render+pass&section=docs')
+    expect(buildSearchHref({ query: 'render pass', section: 'docs' })).toBe('/docs/search?q=render+pass&section=docs')
   })
 
   it('omits empty query and section parameters', () => {
-    expect(buildSearchHref({ query: '', section: '' })).toBe('/search')
-    expect(buildSearchHref({ query: '', section: 'blog' })).toBe('/search?section=blog')
+    expect(buildSearchHref({ query: '', section: '' })).toBe('/docs/search')
+    expect(buildSearchHref({ query: '', section: 'blog' })).toBe('/docs/search?section=blog')
   })
 })
 

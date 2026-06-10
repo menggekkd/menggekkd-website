@@ -99,8 +99,8 @@ describe('home section models', () => {
       { id: 'docs', count: 2, slugs: ['doc-one', 'doc-two'] },
       { id: 'blog', count: 1, slugs: ['blog-one'] },
     ])
-    expect(getRecentDocHref(docs[0])).toBe('/doc-one')
-    expect(getRecentDocHref(docs[2])).toBe('/blog/blog-one')
+    expect(getRecentDocHref(docs[0])).toBe('/docs/doc-one')
+    expect(getRecentDocHref(docs[2])).toBe('/docs/blog/blog-one')
   })
 })
 
