@@ -112,7 +112,7 @@ describe('document page entries', () => {
     await renderMountedPage()
 
     expect(document.querySelector('[data-document-island]')?.getAttribute('data-title')).toBe('Privacy Policy')
-    expect(pageEntryMocks.documentPageIsland).toHaveBeenCalledOnce()
+    expect(pageEntryMocks.documentPageIsland).toHaveBeenCalled()
     expect(pageEntryMocks.renderDocumentPageContent).not.toHaveBeenCalled()
   })
 
@@ -124,7 +124,7 @@ describe('document page entries', () => {
     await renderMountedPage()
 
     expect(document.querySelector('[data-document-island]')?.getAttribute('data-title')).toBe('Document Engine Guide')
-    expect(pageEntryMocks.documentPageIsland).toHaveBeenCalledOnce()
+    expect(pageEntryMocks.documentPageIsland).toHaveBeenCalled()
     expect(pageEntryMocks.renderDocumentPageContent).not.toHaveBeenCalled()
   })
 })

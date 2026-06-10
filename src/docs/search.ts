@@ -2,6 +2,8 @@ import type { DocsSection } from './routing.ts'
 
 type LocalizedText = string | { en?: string; zh?: string }
 
+import { buildDocsPath } from './routing.ts'
+
 export interface SearchableDoc {
   slug: string
   section: string
@@ -54,5 +56,5 @@ export function buildSearchHref({ query, section }: SearchHrefOptions): string {
   if (query) params.set('q', query)
   if (section) params.set('section', section)
   const qs = params.toString()
-  return `/search${qs ? `?${qs}` : ''}`
+  return `${buildDocsPath('search')}${qs ? `?${qs}` : ''}`
 }

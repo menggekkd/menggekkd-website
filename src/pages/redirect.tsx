@@ -30,7 +30,7 @@ function RedirectPage(): ReactElement {
       <SeoEffect
         title={lang === 'zh' ? '页面重定向' : 'Redirect'}
         description={lang === 'zh' ? '正在前往外部链接...' : 'Redirecting to external link...'}
-        canonicalPath="/redirect.html"
+        canonicalPath="/redirect"
       />
       <div className="standalone-card">
         <img className="standalone-icon" src={thinkingIcon} alt="Warning" />

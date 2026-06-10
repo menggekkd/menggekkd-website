@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { chromium } from 'playwright'
 import { createServer } from 'node:http'
-import { readFile, mkdir, rename, rm, writeFile } from 'node:fs/promises'
+import { readFile, mkdir, rm, writeFile } from 'node:fs/promises'
 import { createReadStream } from 'node:fs'
 import { extname, join, resolve } from 'node:path'
 import { spawn } from 'node:child_process'
@@ -162,21 +162,21 @@ const targets = [
   {
     id: 'admin-login',
     app: 'admin',
-    path: '/',
+    path: '/admin/',
     state: 'logged-out',
     waitFor: '.admin-login-card',
   },
   {
     id: 'admin-dashboard',
     app: 'admin',
-    path: '/',
+    path: '/admin/',
     state: 'logged-in',
     waitFor: '.admin-content',
   },
   {
     id: 'admin-documents',
     app: 'admin',
-    path: '/',
+    path: '/admin/',
     state: 'logged-in',
     action: async page => navigateAdmin(page, 'documents'),
     waitFor: '#dm-list-container',
@@ -184,7 +184,7 @@ const targets = [
   {
     id: 'admin-images',
     app: 'admin',
-    path: '/',
+    path: '/admin/',
     state: 'logged-in',
     action: async page => navigateAdmin(page, 'images'),
     waitFor: '#im-grid-container',
@@ -192,13 +192,13 @@ const targets = [
   {
     id: 'docs-home',
     app: 'docs',
-    path: '/',
+    path: '/docs/',
     waitFor: '.dp-portal-grid',
   },
   {
     id: 'docs-section',
     app: 'docs',
-    path: '/docs',
+    path: '/docs/docs',
     waitFor: '.dp-docs-layout',
   },
   {
@@ -229,8 +229,6 @@ async function main() {
   await buildApps()
 
   const publicServer = await serve(join(root, 'dist'), 4629)
-  const adminServer = await serve(join(root, 'dist-admin'), 4630)
-  const docsServer = await serve(join(root, 'dist-docs'), 4631)
   const browser = await chromium.launch({ headless: true })
 
   try {
@@ -258,17 +256,11 @@ async function main() {
   } finally {
     await browser.close()
     await publicServer.close()
-    await adminServer.close()
-    await docsServer.close()
   }
 }
 
 async function buildApps() {
-  await run('npx', ['tsc', '--noEmit'])
-  await run('npx', ['vite', 'build', '--base', '/'])
-  await run('npx', ['vite', 'build', '--config', 'vite.admin.config.ts', '--base', '/'])
-  await rename(join(root, 'dist-admin', 'admin.html'), join(root, 'dist-admin', 'index.html'))
-  await run('npm', ['run', 'build:docs'])
+  await run('npm', ['run', 'build'])
 }
 
 function run(command, args) {
@@ -313,6 +305,8 @@ async function resolveStaticPath(directory, pathname) {
   if (await exists(direct)) return direct
   const nestedIndex = join(directory, cleanPath, 'index.html')
   if (await exists(nestedIndex)) return nestedIndex
+  if (cleanPath === 'admin' || cleanPath.startsWith('admin/')) return join(directory, 'admin', 'index.html')
+  if (cleanPath === 'docs' || cleanPath.startsWith('docs/')) return join(directory, 'docs', 'index.html')
   return join(directory, 'index.html')
 }
 
@@ -336,12 +330,7 @@ async function captureTarget(browser, target, viewport, outputDir) {
   await installMockApi(page)
   await prepareState(page, target)
 
-  const baseUrl = {
-    admin: 'http://127.0.0.1:4630',
-    docs: 'http://127.0.0.1:4631',
-    public: 'http://127.0.0.1:4629',
-  }[target.app]
-  const url = `${baseUrl}${target.path}`
+  const url = `http://127.0.0.1:4629${target.path}`
   const filename = `${target.id}-${viewport.name}.png`
   const outputPath = join(outputDir, filename)
 
@@ -399,7 +388,7 @@ function isEmbedFrameUrl(url) {
 
 function isApiUrl(url) {
   return (
-    (url.hostname === 'api.menggekkd.me' || url.hostname === 'localhost' || url.hostname === '127.0.0.1') &&
+    (url.hostname === 'localhost' || url.hostname === '127.0.0.1') &&
     url.pathname.startsWith('/api/')
   )
 }

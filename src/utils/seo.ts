@@ -21,14 +21,22 @@ const DEFAULT_DESC = {
 const SITE_URL = 'https://menggekkd.me'
 const DEFAULT_IMAGE = '/social-preview.webp' // Located in public/
 
+function resolveAbsoluteUrl(value: string, siteUrl = SITE_URL): string {
+  try {
+    return new URL(value, siteUrl).href
+  } catch {
+    return siteUrl
+  }
+}
+
 export function updateSEO({ title, description, canonicalPath = '', type = 'website', image = DEFAULT_IMAGE }: SEOProps = {}): void {
   const lang = getLang()
   const isZh = lang === 'zh'
 
   const finalTitle = title ? `${title} - ${isZh ? '萌哥坑坑哒' : 'MengGe_KKD'}` : (isZh ? DEFAULT_TITLE.zh : DEFAULT_TITLE.en)
   const finalDesc = description || (isZh ? DEFAULT_DESC.zh : DEFAULT_DESC.en)
-  const fullUrl = `${SITE_URL}${canonicalPath.startsWith('/') ? canonicalPath : '/' + canonicalPath}`
-  const fullImage = `${SITE_URL}${image}`
+  const fullUrl = resolveAbsoluteUrl(canonicalPath || '/')
+  const fullImage = resolveAbsoluteUrl(image)
 
   // 1. Update Title and Description
   document.title = finalTitle

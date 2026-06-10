@@ -9,6 +9,7 @@ import { markdownToHtml } from '../../../utils/markdown.ts'
 import { showToast } from '../../components/Toast.ts'
 import { makeDefaultDateDisplay, sectionLabel } from './helpers.tsx'
 import { SECTIONS, type Section } from './types.ts'
+import { buildDocsDocumentHref } from '../../../docs/routing.ts'
 
 interface DocumentEditorModalProps {
   existing: AdminDocument | null
@@ -167,7 +168,7 @@ export function DocumentEditorModal({ existing, currentSection, folders, onClose
               <div className="admin-input-group">
                 <label htmlFor="doc-slug">Slug *</label>
                 <input className="admin-input" id="doc-slug" value={slug} placeholder="my-document" readOnly={!!existing} onInput={event => setSlugValue(event.currentTarget.value)} />
-                <span style={{ fontSize: '0.68rem', color: 'var(--a-text-3)' }}>URL: <b id="doc-slug-prev">docs.menggekkd.me/{section}/{slug || '...'}</b></span>
+                <span style={{ fontSize: '0.68rem', color: 'var(--a-text-3)' }}>URL: <b id="doc-slug-prev">{buildDocsDocumentHref(section, slug || '...')}</b></span>
               </div>
               <div className="admin-input-group"><label htmlFor="doc-date">Date</label><input type="date" className="admin-input" id="doc-date" value={date} onInput={event => setDate(event.currentTarget.value)} /></div>
               <div className="admin-input-group">
@@ -211,7 +212,7 @@ export function DocumentEditorModal({ existing, currentSection, folders, onClose
                 <div id="doc-seo-preview" style={{ marginTop: 8, padding: 10, background: 'var(--a-bg)', borderRadius: 6, fontFamily: 'Arial,sans-serif' }}>
                   <div style={{ fontSize: '0.68rem', color: 'var(--a-text-3)', marginBottom: 4 }}><i className="fa-solid fa-magnifying-glass" /> SEO Preview</div>
                   <div style={{ fontSize: '0.88rem', color: '#1a0dab', fontWeight: 600, marginBottom: 2 }} id="doc-seo-preview-title">{seoTitleEn || titleEn || slug || 'Document Title'}</div>
-                  <div style={{ fontSize: '0.76rem', color: '#006621' }} id="doc-seo-preview-url">docs.menggekkd.me/{section}/{slug || 'your-slug'}</div>
+                  <div style={{ fontSize: '0.76rem', color: '#006621' }} id="doc-seo-preview-url">menggekkd.me{buildDocsDocumentHref(section, slug || 'your-slug')}</div>
                   <div style={{ fontSize: '0.74rem', color: '#545454', lineHeight: 1.4 }} id="doc-seo-preview-desc">{seoDescriptionEn || summaryEn || ''}</div>
                 </div>
               </div>

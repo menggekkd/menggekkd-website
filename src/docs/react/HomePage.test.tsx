@@ -82,13 +82,13 @@ describe('HomePage', () => {
     expect(host.querySelector('#dp-search')).toBeInstanceOf(HTMLInputElement)
     expect(host.querySelectorAll('.dp-portal-card')).toHaveLength(4)
     expect(host.querySelector('.dp-portal-card--empty')).toBeInstanceOf(HTMLElement)
-    expect(host.querySelector<HTMLAnchorElement>('a[href="/docs"]')?.textContent).toContain('Docs')
+    expect(host.querySelector<HTMLAnchorElement>('a[href="/docs/docs"]')?.textContent).toContain('Docs')
     expect(host.querySelector('.dp-section-count')?.textContent).toContain('4 documents across 3 sections')
     expect([...host.querySelectorAll<HTMLAnchorElement>('.dp-recent-card')].map(anchor => anchor.getAttribute('href'))).toEqual([
-      '/intro',
-      '/blog/devlog',
-      '/wiki/character',
-      '/rendering',
+      '/docs/intro',
+      '/docs/blog/devlog',
+      '/docs/wiki/character',
+      '/docs/rendering',
     ])
   })
 
@@ -116,7 +116,7 @@ describe('HomePage', () => {
       }))
     })
 
-    expect(window.location.href).toBe('/search?q=render%20pass')
+    expect(window.location.href).toBe('/docs/search?q=render%20pass')
   })
 })
 

@@ -1,33 +1,41 @@
 // @vitest-environment jsdom
 
+import { readFileSync } from 'fs'
+import { resolve } from 'path'
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('../components/AssetManager.ts', () => ({
-  renderAssetManager: vi.fn(),
+vi.mock('../react/AdminDashboardIsland.tsx', () => ({
+  fetchDashboardStats: vi.fn(async () => ({ imageCount: 0, contentCount: 0, assetCount: 0, totalStorageBytes: 0 })),
+  AdminDashboardIsland: vi.fn(() => null),
 }))
 
-vi.mock('../components/ArtworkManager.ts', () => ({
-  renderArtworkManager: vi.fn(),
+vi.mock('../react/ArtworkManagerIsland.tsx', () => ({
+  ArtworkManagerIsland: vi.fn(() => null),
 }))
 
-vi.mock('../components/DocumentManager.ts', () => ({
-  renderDocumentManager: vi.fn(),
+vi.mock('../react/AssetManagerIsland.tsx', () => ({
+  AssetManagerIsland: vi.fn(() => null),
 }))
 
-vi.mock('../components/EmbedManager.ts', () => ({
-  renderEmbedManager: vi.fn(),
+vi.mock('../react/DocumentManagerIsland.tsx', () => ({
+  fetchDocumentFolders: vi.fn(async () => []),
+  DocumentManagerIsland: vi.fn(() => null),
 }))
 
-vi.mock('../components/ImageManager.ts', () => ({
-  renderImageManager: vi.fn(),
+vi.mock('../react/EmbedManagerIsland.tsx', () => ({
+  EmbedManagerIsland: vi.fn(() => null),
 }))
 
-vi.mock('../components/MarkdownEditor.ts', () => ({
-  renderMarkdownEditor: vi.fn(),
+vi.mock('../react/ImageManagerIsland.tsx', () => ({
+  ImageManagerIsland: vi.fn(() => null),
 }))
 
-vi.mock('../components/WorkProcessManager.ts', () => ({
-  renderWorkProcessManager: vi.fn(),
+vi.mock('../react/MarkdownEditorIsland.tsx', () => ({
+  MarkdownEditorIsland: vi.fn(() => null),
+}))
+
+vi.mock('../react/WorkProcessManagerIsland.tsx', () => ({
+  WorkProcessManagerIsland: vi.fn(() => null),
 }))
 
 import {
@@ -43,7 +51,7 @@ describe('admin route metadata', () => {
 
     expect(defaultRoute?.id).toBe('dashboard')
     expect(defaultRoute?.title).toBe('Dashboard')
-    expect(defaultRoute?.render).toBeInstanceOf(Function)
+    expect(defaultRoute?.Component).toBeInstanceOf(Function)
   })
 
   it('builds fresh layout nav sections from route metadata', () => {
@@ -76,5 +84,14 @@ describe('admin route metadata', () => {
 
     expect(first[0]).not.toBe(second[0])
     expect(first[0]?.items[0]).not.toBe(second[0]?.items[0])
+  })
+
+  it('owns admin pages through React route components instead of legacy DOM renderers', () => {
+    const source = readFileSync(resolve(__dirname, 'admin-routes.ts'), 'utf8')
+
+    expect(source).not.toContain('../components/ArtworkManager')
+    expect(source).not.toContain('../components/DocumentManager')
+    expect(source).not.toContain('../components/ImageManager')
+    expect(adminRoutes.every(route => typeof route.Component === 'function')).toBe(true)
   })
 })

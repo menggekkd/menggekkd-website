@@ -2,11 +2,12 @@ import type { ReactElement } from 'react'
 import { t } from '../../i18n.ts'
 import { inferLabStatus, type SectionModelDoc } from '../../sectionModels.ts'
 import { getLocalizedText, sectionIconFA } from '../../presentation.ts'
+import { buildDocsDocumentHref } from '../../routing.ts'
 import { BadgeList } from './BadgeList.tsx'
 
 export function DocCard({ doc, folderIds, section }: { doc: SectionModelDoc; folderIds?: string[]; section: string }): ReactElement {
   return (
-    <a href={`/${section}/${doc.slug}`} className="dp-doc-card" data-folder-ids={folderIds && folderIds.length > 0 ? folderIds.join(',') : undefined}>
+    <a href={buildDocsDocumentHref(section, doc.slug)} className="dp-doc-card" data-folder-ids={folderIds && folderIds.length > 0 ? folderIds.join(',') : undefined}>
       <div className="dp-doc-card-icon"><i className="fa-solid fa-file-lines" /></div>
       <div className="dp-doc-card-body">
         <h3 className="dp-doc-card-title">{getLocalizedText(doc.meta.title, doc.slug)}</h3>
@@ -22,7 +23,7 @@ export function DocCard({ doc, folderIds, section }: { doc: SectionModelDoc; fol
 
 export function BlogCard({ doc, section }: { doc: SectionModelDoc; section: string }): ReactElement {
   return (
-    <a href={`/${section}/${doc.slug}`} className="dp-blog-card" data-folder-ids={doc.folders ? doc.folders.join(',') : undefined}>
+    <a href={buildDocsDocumentHref(section, doc.slug)} className="dp-blog-card" data-folder-ids={doc.folders ? doc.folders.join(',') : undefined}>
       <div className="dp-blog-card-thumb"><i className="fa-solid fa-newspaper" /></div>
       <div className="dp-blog-card-body">
         <div className="dp-blog-card-header">
@@ -48,7 +49,7 @@ export function WikiCategory({ category, docs, icon = 'fa-solid fa-folder-open',
       </div>
       <div className="dp-wiki-links">
         {docs.map(doc => (
-          <a href={`/${section}/${doc.slug}`} className="dp-wiki-link" key={doc.slug}>
+          <a href={buildDocsDocumentHref(section, doc.slug)} className="dp-wiki-link" key={doc.slug}>
             <span className="dp-wiki-link-bullet" />
             <span className="dp-wiki-link-title">{getLocalizedText(doc.meta.title, doc.slug)}</span>
             {doc.meta.date ? <span className="dp-wiki-link-date">{doc.meta.date}</span> : null}
@@ -64,7 +65,7 @@ export function LabCard({ doc, section }: { doc: SectionModelDoc; section: strin
   const statusLabel = status.key ? t(`lab.status.${status.key}`) : ''
 
   return (
-    <a href={`/${section}/${doc.slug}`} className="dp-lab-card">
+    <a href={buildDocsDocumentHref(section, doc.slug)} className="dp-lab-card">
       <div className="dp-lab-card-header">
         <div className="dp-lab-card-icon"><i className="fa-solid fa-flask" /></div>
         {statusLabel ? <span className={`dp-lab-card-status ${status.className}`}>{statusLabel}</span> : null}
@@ -82,7 +83,7 @@ export function LabCard({ doc, section }: { doc: SectionModelDoc; section: strin
 
 export function ProjectCard({ doc, section }: { doc: SectionModelDoc; section: string }): ReactElement {
   return (
-    <a href={`/${section}/${doc.slug}`} className="dp-project-card">
+    <a href={buildDocsDocumentHref(section, doc.slug)} className="dp-project-card">
       <div className="dp-project-card-cover"><i className={sectionIconFA(section)} style={{ opacity: 0.3 }} /></div>
       <div className="dp-project-card-body">
         <h3 className="dp-project-card-title">{getLocalizedText(doc.meta.title, doc.slug)}</h3>

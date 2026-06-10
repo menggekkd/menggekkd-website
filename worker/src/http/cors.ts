@@ -1,7 +1,5 @@
 const ALLOWED_ORIGINS = [
   'https://menggekkd.me',
-  'https://admin.menggekkd.me',
-  'https://docs.menggekkd.me',
 ]
 
 function isLocalDevOrigin(origin: string): boolean {

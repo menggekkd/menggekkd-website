@@ -3,7 +3,7 @@ export function dbImageRow(row: Record<string, unknown>, folders: string[]): Rec
     id: row.id,
     filename: row.filename,
     r2Key: row.r2_key,
-    url: `https://api.menggekkd.me/api/images/file/${row.id}`,
+    url: `/api/images/file/${row.id}`,
     size: row.size,
     width: row.width,
     height: row.height,

@@ -104,7 +104,7 @@ async function createToken(): Promise<string> {
 }
 
 async function fetchJson(path: string, init?: RequestInit, env = createEnv()) {
-  const response = await worker.fetch(new Request(`https://api.menggekkd.me${path}`, init), env as never)
+  const response = await worker.fetch(new Request(`https://menggekkd.me${path}`, init), env as never)
   return {
     response,
     body: await response.json() as unknown,
@@ -201,7 +201,7 @@ describe('Worker contract validation', () => {
     expect(putCalled).toBe(true)
 
     putCalled = false
-    const remoteResponse = await worker.fetch(new Request('https://api.menggekkd.me/api/artworks', init), env as never)
+    const remoteResponse = await worker.fetch(new Request('https://menggekkd.me/api/artworks', init), env as never)
     expect(remoteResponse.status).toBe(401)
     expect(await remoteResponse.json()).toEqual({ error: 'Unauthorized' })
     expect(putCalled).toBe(false)

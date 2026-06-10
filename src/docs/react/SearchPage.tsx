@@ -3,6 +3,7 @@ import { t, sectionLabel } from '../i18n.ts'
 import { buildSearchHref, getSearchSectionCounts, searchDocs } from '../search.ts'
 import type { SectionModelDoc } from '../sectionModels.ts'
 import { getLocalizedText, sectionIconFA } from '../presentation.ts'
+import { buildDocsDocumentHref, buildDocsPath } from '../routing.ts'
 
 export interface SearchPageProps {
   publicDocs: SectionModelDoc[]
@@ -39,7 +40,7 @@ export function SearchPage({ publicDocs, query, filterSection, sections }: Searc
       <div className="dp-hero-banner">
         <div className="dp-hero-banner-inner" style={{ maxWidth: 900 }}>
           <div className="dp-section-back-nav">
-            <a href="/" className="doc-back-btn"><i className="fa-solid fa-house" /> <span>{t('nav.home')}</span></a>
+            <a href={buildDocsPath()} className="doc-back-btn"><i className="fa-solid fa-house" /> <span>{t('nav.home')}</span></a>
           </div>
           <div className="dp-search-hero">
             <div className="dp-search-bar-lg" id="dp-search-bar-lg">
@@ -93,10 +94,10 @@ export function SearchPage({ publicDocs, query, filterSection, sections }: Searc
             {totalAll > 0 ? (
               <div className="dp-search-results">
                 {results.map(doc => (
-                  <a href={`/${doc.section}/${doc.slug}`} className="dp-search-result-card" key={`${doc.section}-${doc.slug}`}>
+                  <a href={buildDocsDocumentHref(doc.section, doc.slug)} className="dp-search-result-card" key={`${doc.section}-${doc.slug}`}>
                     <div className="dp-sr-header">
                       <span className="dp-sr-section"><i className={sectionIconFA(doc.section)} /> {sectionLabel(doc.section)}</span>
-                      <span className="dp-sr-path">/{doc.section}/{doc.slug}</span>
+                      <span className="dp-sr-path">{buildDocsDocumentHref(doc.section, doc.slug)}</span>
                     </div>
                     <h3 className="dp-sr-title">{getLocalizedText(doc.meta.title, doc.slug)}</h3>
                     <p className="dp-sr-snippet">{getLocalizedText(doc.meta.summary, 'No description')}</p>
@@ -129,7 +130,7 @@ export function SearchPage({ publicDocs, query, filterSection, sections }: Searc
           </div>
         )}
         <footer className="dp-footer-note">
-          <p><a href="/"><i className="fa-solid fa-house" /> {t('nav.home')}</a> · Search</p>
+          <p><a href={buildDocsPath()}><i className="fa-solid fa-house" /> {t('nav.home')}</a> · Search</p>
         </footer>
       </div>
     </div>

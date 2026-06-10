@@ -1,4 +1,4 @@
-import { forwardRef, useImperativeHandle, useRef, useState, type ReactElement } from 'react'
+import { forwardRef, useImperativeHandle, useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { logout } from '../utils/api.ts'
 import type { AdminNavSection } from '../data/admin-routes.ts'
 
@@ -21,6 +21,7 @@ export interface AdminLayoutIslandProps {
   title?: string
   sidebarState?: SidebarState
   onNavigate?: AdminLayoutNavigateHandler
+  children?: ReactNode
 }
 
 export const AdminLayoutIsland = forwardRef<AdminLayoutIslandHandle, AdminLayoutIslandProps>(function AdminLayoutIsland(
@@ -31,6 +32,7 @@ export const AdminLayoutIsland = forwardRef<AdminLayoutIslandHandle, AdminLayout
     title: controlledTitle,
     sidebarState: controlledSidebarState,
     onNavigate,
+    children,
   },
   ref,
 ): ReactElement {
@@ -160,7 +162,7 @@ export const AdminLayoutIsland = forwardRef<AdminLayoutIslandHandle, AdminLayout
           <div className="admin-topbar-spacer" />
           <div className="admin-topbar-actions" />
         </div>
-        <div className="admin-content" ref={contentRef} />
+        <div className="admin-content" ref={contentRef}>{children}</div>
       </main>
     </div>
   )

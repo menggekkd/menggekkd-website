@@ -1,4 +1,14 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
+import {
+  Component,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ErrorInfo,
+  type ReactElement,
+  type ReactNode,
+} from 'react'
 import { initDataBridge } from '../data/bridge.ts'
 import {
   createAdminNavSections,
@@ -8,7 +18,6 @@ import {
 } from '../data/admin-routes.ts'
 import { initImageStore, isAuthenticated } from '../utils/api.ts'
 import { makeColumnsResizable } from '../utils/TableResize.ts'
-import { unmountReactIsland } from './mountReactIsland.tsx'
 import { AdminAuthIsland } from './AdminAuthIsland.tsx'
 import { AdminLayoutIsland, type AdminLayoutIslandHandle } from './AdminLayoutIsland.tsx'
 
@@ -60,33 +69,6 @@ export function AdminApp(): ReactElement {
     const content = layoutRef.current?.getContentArea()
     if (!content) return undefined
 
-    let cancelled = false
-
-    const renderTimer = window.setTimeout(() => {
-      unmountReactIsland(content)
-      if (cancelled) return
-      content.replaceChildren(createRouteLoadingElement())
-
-      Promise.resolve(activeRoute.render(content, { onNavigate: navigate })).catch(error => {
-        if (cancelled) return
-        unmountReactIsland(content)
-        content.replaceChildren(createRouteErrorElement(error))
-      })
-    }, 0)
-
-    return () => {
-      cancelled = true
-      window.clearTimeout(renderTimer)
-      window.setTimeout(() => unmountReactIsland(content), 0)
-    }
-  }, [activeRoute, authenticated, isReady, navigate])
-
-  useEffect(() => {
-    if (!isReady || !authenticated) return undefined
-
-    const content = layoutRef.current?.getContentArea()
-    if (!content) return undefined
-
     const applyResizeHandles = (): void => {
       content.querySelectorAll('.admin-table').forEach(table => {
         if (table.hasAttribute('data-resizable')) return
@@ -117,6 +99,8 @@ export function AdminApp(): ReactElement {
     )
   }
 
+  const ActiveRouteComponent = activeRoute.Component
+
   return (
     <AdminLayoutIsland
       ref={layoutRef}
@@ -127,35 +111,45 @@ export function AdminApp(): ReactElement {
       }}
       activeId={activeId}
       title={activeRoute.title}
-    />
+    >
+      <AdminRouteErrorBoundary key={activeRoute.id}>
+        <ActiveRouteComponent onNavigate={navigate} />
+      </AdminRouteErrorBoundary>
+    </AdminLayoutIsland>
   )
 }
 
-function createRouteLoadingElement(): HTMLElement {
-  const root = document.createElement('div')
-  root.className = 'admin-loading-overlay'
-
-  const spinner = document.createElement('span')
-  spinner.className = 'admin-spinner'
-
-  root.append(spinner)
-  return root
+interface AdminRouteErrorBoundaryProps {
+  children: ReactNode
 }
 
-function createRouteErrorElement(error: unknown): HTMLElement {
-  const root = document.createElement('div')
-  root.className = 'admin-empty-state'
-  root.style.padding = '32px'
+interface AdminRouteErrorBoundaryState {
+  error: unknown
+}
 
-  const icon = document.createElement('i')
-  icon.className = 'fa-solid fa-triangle-exclamation'
+class AdminRouteErrorBoundary extends Component<AdminRouteErrorBoundaryProps, AdminRouteErrorBoundaryState> {
+  state: AdminRouteErrorBoundaryState = { error: null }
 
-  const title = document.createElement('h3')
-  title.textContent = 'Failed to load'
+  static getDerivedStateFromError(error: unknown): AdminRouteErrorBoundaryState {
+    return { error }
+  }
 
-  const message = document.createElement('p')
-  message.textContent = error instanceof Error ? error.message : 'Unknown error'
+  componentDidCatch(_error: unknown, _errorInfo: ErrorInfo): void {
+    // React still logs component stack in development; UI keeps the error inert.
+  }
 
-  root.append(icon, title, message)
-  return root
+  render(): ReactNode {
+    if (this.state.error) return <RouteErrorState error={this.state.error} />
+    return this.props.children
+  }
+}
+
+function RouteErrorState({ error }: { error: unknown }): ReactElement {
+  return (
+    <div className="admin-empty-state" style={{ padding: 32 }}>
+      <i className="fa-solid fa-triangle-exclamation" />
+      <h3>Failed to load</h3>
+      <p>{error instanceof Error ? error.message : 'Unknown error'}</p>
+    </div>
+  )
 }

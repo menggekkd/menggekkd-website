@@ -105,7 +105,7 @@ export function registerImageRoutes(router: Router): void {
 
       newRecords.push({
         id, filename: file.name, r2Key,
-        url: `https://api.menggekkd.me/api/images/file/${id}`,
+        url: `/api/images/file/${id}`,
         size: file.size,
         ...(dims.width ? { width: dims.width, height: dims.height, aspectRatio: dims.aspectRatio } : {}),
         uploadedAt: new Date().toISOString(),

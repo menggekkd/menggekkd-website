@@ -3,15 +3,16 @@
  */
 import '../style.css'
 
-import { useEffect, useMemo, useState, type ReactElement } from 'react'
+import { useMemo, type ReactElement } from 'react'
 import { EmbedsGridIsland } from '../components/EmbedsGridIsland.tsx'
 import { mountFooter } from '../components/Footer.ts'
 import { mountHeader } from '../components/Header.ts'
 import { embeds as builtInEmbeds } from '../data/embeds.ts'
-import { getMergedEmbeds, initPublicContent } from '../shared/content/publicContent.ts'
+import { getMergedEmbeds } from '../shared/content/publicContent.ts'
 import { mountPublicPage } from '../site/react/mountPublicPage.tsx'
 import { SeoEffect } from '../site/react/seo.tsx'
 import { useLang } from '../site/react/useLang.ts'
+import { usePublicContentVersion } from '../site/react/usePublicContentVersion.ts'
 import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
 
 setupExternalLinkInterceptor()
@@ -20,29 +21,19 @@ mountFooter()
 
 function VideosPage(): ReactElement {
   const lang = useLang()
-  const [contentVersion, setContentVersion] = useState(0)
+  const contentVersion = usePublicContentVersion()
   const embeds = useMemo(() => getMergedEmbeds(builtInEmbeds), [contentVersion])
   const videoEmbeds = useMemo(
     () => embeds.filter(embed => lang === 'zh' ? embed.type === 'bilibili' : embed.type === 'youtube'),
     [embeds, lang],
   )
 
-  useEffect(() => {
-    const reloadContent = async () => {
-      await initPublicContent()
-      setContentVersion(version => version + 1)
-    }
-    window.addEventListener('admin-data-changed', reloadContent)
-
-    return () => window.removeEventListener('admin-data-changed', reloadContent)
-  }, [])
-
   return (
     <div className="works-container">
       <SeoEffect
         title={lang === 'zh' ? '视频&动画' : 'Videos & Animation'}
         description={lang === 'zh' ? '萌哥制作的视频和动画。' : 'Videos and animations made by MengGe.'}
-        canonicalPath="/videos.html"
+        canonicalPath="/works/videos"
       />
       <section className="works-header">
         <h1 className="works-title">{lang === 'zh' ? '视频动画' : 'Videos & Animation'}</h1>
@@ -54,7 +45,7 @@ function VideosPage(): ReactElement {
             <i className="fa-solid fa-house" aria-hidden="true" />
             <span>{lang === 'zh' ? '返回主页' : 'Back to Home'}</span>
           </a>
-          <a className="btn-icon-label works-action-btn" href="/portfolio.html">
+          <a className="btn-icon-label works-action-btn" href="/portfolio">
             <i className="fa-solid fa-photo-film" aria-hidden="true" />
             <span>{lang === 'zh' ? '返回作品集' : 'Back to Portfolio'}</span>
           </a>
@@ -86,8 +77,7 @@ function VideosPage(): ReactElement {
   )
 }
 
-async function init(): Promise<void> {
-  await initPublicContent()
+function init(): void {
   const app = document.getElementById('app')
   app?.classList.add('works-page')
   mountPublicPage(<VideosPage />)

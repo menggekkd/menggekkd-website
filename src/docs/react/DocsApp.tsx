@@ -1,6 +1,7 @@
 import { type ReactElement, useEffect, useState } from 'react'
 import { getLang, setLang, type Lang } from '../../data/i18n.ts'
 import { DocumentPageIsland } from '../../components/DocumentPageIsland.tsx'
+import { usePublicContentVersion } from '../../site/react/usePublicContentVersion.ts'
 import {
   fetchDocFolders,
   fetchPublicDocument,
@@ -10,7 +11,7 @@ import {
   type DocFolder,
   type PublicDocument,
 } from '../../shared/content/publicContent.ts'
-import { KNOWN_SECTIONS, type DocsRoute } from '../routing.ts'
+import { buildDocsDocumentHref, KNOWN_SECTIONS, type DocsRoute } from '../routing.ts'
 import { t } from '../i18n.ts'
 import { HomePage } from './HomePage.tsx'
 import { SearchPage } from './SearchPage.tsx'
@@ -28,6 +29,7 @@ type DocumentRouteState =
   | { status: 'ready'; document: PublicDocument }
 
 export function DocsApp({ route, searchParams }: DocsAppProps): ReactElement | null {
+  const contentVersion = usePublicContentVersion()
   const [, setRenderVersion] = useState(0)
   const [folders, setFolders] = useState<DocFolder[]>([])
   const [documentState, setDocumentState] = useState<DocumentRouteState>({ status: 'idle' })
@@ -78,6 +80,7 @@ export function DocsApp({ route, searchParams }: DocsAppProps): ReactElement | n
   }, [route])
 
   const publicDocs = getPublicDocuments().filter(isPublicDocument)
+  void contentVersion
 
   if (route.kind === 'home') {
     return <HomePage publicDocs={publicDocs} sections={KNOWN_SECTIONS} />
@@ -128,14 +131,14 @@ function DocumentRoutePage({
         <i className="fa-solid fa-file-circle-xmark" />
         <h2>Not found</h2>
         <p>&quot;{route.slug}&quot; {t('error.notFound')}</p>
-        <a href="https://menggekkd.me" style={{ color: 'var(--color-accent)' }}>{t('error.back')}</a>
+        <a href="/docs" style={{ color: 'var(--color-accent)' }}>{t('error.back')}</a>
       </div>
     )
   }
 
   if (state.status === 'ready') {
     const data = publicDocumentToIDocumentData(state.document, getLang())
-    const canonicalPath = `https://docs.menggekkd.me/${route.slug}`
+    const canonicalPath = buildDocsDocumentHref(route.section || state.document.section || 'docs', route.slug)
 
     return (
       <DocumentPageIsland

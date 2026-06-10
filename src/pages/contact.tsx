@@ -67,7 +67,7 @@ function ContactPage(): ReactElement {
       <SeoEffect
         title={lang === 'zh' ? '联系萌哥' : 'Contact MengGe'}
         description={lang === 'zh' ? '联系萌哥。' : 'Contact MengGe.'}
-        canonicalPath="/contact.html"
+        canonicalPath="/contact"
         type="profile"
       />
       <div className="contact-header-group">
@@ -111,7 +111,7 @@ function ContactPage(): ReactElement {
       <Divider />
 
       <div className="page-cta-group">
-        <a className="btn-ghost page-cta-ghost" href="/about.html">
+        <a className="btn-ghost page-cta-ghost" href="/about">
           <i className="icon-menggekkd-logo" aria-hidden="true" /> {lang === 'zh' ? '关于萌哥' : 'About MengGe'}
         </a>
       </div>
@@ -251,7 +251,7 @@ function Divider(): ReactElement {
 }
 
 function openRedirect(url: string): void {
-  window.open(`/redirect.html?target=${encodeURIComponent(url)}`, '_blank', 'noopener')
+  window.open(`/redirect?target=${encodeURIComponent(url)}`, '_blank', 'noopener')
 }
 
 document.getElementById('app')?.classList.add('contact-page')

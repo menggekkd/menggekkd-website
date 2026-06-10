@@ -1,8 +1,8 @@
 /**
  * Cloudflare Worker — menggekkd Data API
  * ─────────────────────────────────────────────────────────────────────────────
- * Serves as the shared data layer between menggekkd.me (main site) and
- * admin.menggekkd.me (admin panel). All data is persisted in KV/D1/R2.
+ * Serves /api/* for the public site, /admin, and /docs on menggekkd.me.
+ * All data is persisted in KV/D1/R2.
  */
 
 import { registerAuthRoutes } from './src/handlers/auth.ts'

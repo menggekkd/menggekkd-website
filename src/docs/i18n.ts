@@ -1,5 +1,5 @@
 /**
- * docs.menggekkd.me — Bilingual UI dictionary
+ * /docs — Bilingual UI dictionary
  * All display strings go through here. Layout functions must NOT hard-code text.
  */
 import { getLang, type Lang } from '../data/i18n.ts'

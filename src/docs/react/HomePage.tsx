@@ -2,6 +2,8 @@ import { type KeyboardEvent, type ReactElement } from 'react'
 import { t, sectionDesc, sectionLabel, unitLabel } from '../i18n.ts'
 import { getRecentDocHref, buildHomeSectionSummaries, type SectionModelDoc } from '../sectionModels.ts'
 import { getLocalizedText, sectionIconFA } from '../presentation.ts'
+import { buildDocsSectionHref } from '../routing.ts'
+import { buildSearchHref } from '../search.ts'
 
 export interface HomePageProps {
   publicDocs: SectionModelDoc[]
@@ -17,7 +19,7 @@ export function HomePage({ publicDocs, sections }: HomePageProps): ReactElement 
   function handleSearchKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
     if (event.key !== 'Enter') return
     const query = event.currentTarget.value.trim()
-    if (query) window.location.href = `/search?q=${encodeURIComponent(query)}`
+    if (query) window.location.href = buildSearchHref({ query, section: '' }).replace(/\+/g, '%20')
   }
 
   return (
@@ -54,7 +56,7 @@ export function HomePage({ publicDocs, sections }: HomePageProps): ReactElement 
             {sectionSummaries.map(section => (
               <a
                 className={`dp-portal-card${section.count === 0 ? ' dp-portal-card--empty' : ''}`}
-                href={`/${section.id}`}
+                href={buildDocsSectionHref(section.id)}
                 key={section.id}
               >
                 <div className="dp-portal-card-icon"><i className={sectionIconFA(section.id)} /></div>

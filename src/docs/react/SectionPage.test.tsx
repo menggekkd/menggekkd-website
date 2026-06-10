@@ -98,7 +98,7 @@ describe('SectionPage', () => {
         key: 'Enter',
       }))
     })
-    expect(window.location.href).toBe('/search?q=render%20pass&section=docs')
+    expect(window.location.href).toBe('/docs/search?q=render%20pass&section=docs')
   })
 
   it('renders the blog timeline and cleans up scroll behavior through React', async () => {
@@ -148,8 +148,8 @@ describe('SectionPage', () => {
       ]} folders={[]} />)
     })
     expect([...host.querySelectorAll<HTMLAnchorElement>('.dp-project-card')].map(card => card.getAttribute('href'))).toEqual([
-      '/projects/new-project',
-      '/projects/old-project',
+      '/docs/projects/new-project',
+      '/docs/projects/old-project',
     ])
 
     await act(async () => {

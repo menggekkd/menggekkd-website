@@ -16,6 +16,7 @@ import { FolderTree } from './document-manager/FolderTree.tsx'
 import { sectionIcon, sectionLabel, titleText } from './document-manager/helpers.tsx'
 import { SectionTabs } from './document-manager/SectionTabs.tsx'
 import type { Section } from './document-manager/types.ts'
+import { buildDocsDocumentHref } from '../../docs/routing.ts'
 
 export async function fetchDocumentFolders(section: Section): Promise<DocFolder[]> {
   return fetchDocFolders(section)
@@ -102,7 +103,7 @@ export function DocumentManagerIsland({ initialFolders }: DocumentManagerIslandP
   async function viewDocument(slug: string): Promise<void> {
     const document = getAdminDocuments().find(item => item.slug === slug)
     const section = document?.section || 'docs'
-    window.open(`https://docs.menggekkd.me/${section}/${slug}`, '_blank')
+    window.open(buildDocsDocumentHref(section, slug), '_blank')
   }
 
   function toggleSelected(slug: string): void {
