@@ -1,0 +1,23 @@
+/* Hide on small screens */
+@media (max-width: 900px) {
+  .lightbox-kb-hints { display: none; }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .lightbox-prev { left: var(--space-2); }
+  .lightbox-next { right: var(--space-2); }
+  .lightbox-details { max-width: calc(100vw - var(--space-9)); }
+  .lightbox-info-stack {
+    left: var(--space-4);
+    bottom: var(--space-4);
+  }
+}
+
+@media (max-width: 480px) {
+  .lightbox-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 0.85rem;
+  }
+}
