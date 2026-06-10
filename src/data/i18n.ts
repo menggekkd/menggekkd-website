@@ -131,16 +131,31 @@ export const i18n: Record<Lang, I18nDict> = {
 // ── Active language state ───────────────────────────────────────────────────
 const LANG_STORAGE_KEY = 'site-language'
 
+function getLanguageStorage(): Storage | null {
+  if (
+    typeof globalThis.localStorage === 'undefined'
+    || typeof globalThis.localStorage.getItem !== 'function'
+    || typeof globalThis.localStorage.setItem !== 'function'
+  ) {
+    return null
+  }
+
+  return globalThis.localStorage
+}
+
 // Initialize language from localStorage or browser preference
 function initializeLanguage(): Lang {
   // Check localStorage first
-  const stored = localStorage.getItem(LANG_STORAGE_KEY) as Lang | null
+  const storage = getLanguageStorage()
+  const stored = storage?.getItem(LANG_STORAGE_KEY) as Lang | null
   if (stored && (stored === 'en' || stored === 'zh')) {
     return stored
   }
 
   // Check browser language preference
-  const browserLang = navigator.language.toLowerCase()
+  const browserLang = typeof globalThis.navigator?.language === 'string'
+    ? globalThis.navigator.language.toLowerCase()
+    : ''
   if (browserLang.startsWith('zh')) {
     return 'zh'
   }
@@ -153,10 +168,12 @@ export let currentLang: Lang = initializeLanguage()
 export function setLang(lang: Lang): void {
   if (lang === currentLang) return
   currentLang = lang
-  localStorage.setItem(LANG_STORAGE_KEY, lang)
+  getLanguageStorage()?.setItem(LANG_STORAGE_KEY, lang)
   
   // Dispatch custom event for components to listen
-  window.dispatchEvent(new CustomEvent('language-changed', { detail: { lang } }))
+  if (typeof globalThis.window !== 'undefined' && typeof globalThis.window.dispatchEvent === 'function') {
+    globalThis.window.dispatchEvent(new CustomEvent('language-changed', { detail: { lang } }))
+  }
 }
 
 export function getLang(): Lang {
