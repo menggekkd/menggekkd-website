@@ -4,7 +4,7 @@ import { act, createRef } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AdminLayoutIsland, type AdminLayoutIslandHandle } from './AdminLayoutIsland.tsx'
-import type { NavSection } from '../components/AdminLayout.ts'
+import type { AdminNavSection } from '../data/admin-routes.ts'
 
 const apiMocks = vi.hoisted(() => ({
   logout: vi.fn(),
@@ -14,7 +14,7 @@ vi.mock('../utils/api.ts', () => ({
   logout: apiMocks.logout,
 }))
 
-function makeSections(onDashboard = vi.fn(), onImages = vi.fn()): NavSection[] {
+function makeSections(onDashboard = vi.fn(), onImages = vi.fn()): AdminNavSection[] {
   return [
     {
       heading: 'Overview',

@@ -9,13 +9,31 @@ import type { PublicDocument } from '../../shared/content/publicContent.ts'
 const langState = vi.hoisted(() => ({ lang: 'en' }))
 
 const contentMocks = vi.hoisted(() => ({
+  fetchPublicDocument: vi.fn(),
   fetchDocFolders: vi.fn(),
+  getPublicDocument: vi.fn(),
   getPublicDocuments: vi.fn(),
+  publicDocumentToIDocumentData: vi.fn(),
+}))
+
+vi.mock('../../data/i18n.ts', () => ({
+  getLang: vi.fn(() => langState.lang),
+  setLang: vi.fn((lang: 'en' | 'zh') => {
+    langState.lang = lang
+  }),
+  getLocalized: vi.fn((value?: string | { en?: string; zh?: string }) => {
+    if (!value) return ''
+    if (typeof value === 'string') return value
+    return value[langState.lang as 'en' | 'zh'] || value.en || value.zh || ''
+  }),
 }))
 
 vi.mock('../../shared/content/publicContent.ts', () => ({
+  fetchPublicDocument: contentMocks.fetchPublicDocument,
   fetchDocFolders: contentMocks.fetchDocFolders,
+  getPublicDocument: contentMocks.getPublicDocument,
   getPublicDocuments: contentMocks.getPublicDocuments,
+  publicDocumentToIDocumentData: contentMocks.publicDocumentToIDocumentData,
 }))
 
 vi.mock('../i18n.ts', () => ({
@@ -54,6 +72,8 @@ vi.mock('../i18n.ts', () => ({
       'search.noQueryDesc': 'Type a query',
       'search.noResults': 'No results found',
       'search.noResultsDesc': 'Try different keywords',
+      'error.notFound': 'does not exist.',
+      'error.back': 'Back to site',
       'unit.document': 'document',
       'unit.documents': 'documents',
       'unit.doc': 'doc',
@@ -84,11 +104,42 @@ describe('DocsApp', () => {
 
   beforeEach(() => {
     ;(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+    class MockIntersectionObserver {
+      observe(): void {}
+      unobserve(): void {}
+      disconnect(): void {}
+    }
+    Object.defineProperty(window, 'IntersectionObserver', {
+      configurable: true,
+      value: MockIntersectionObserver,
+    })
+    Object.defineProperty(globalThis, 'IntersectionObserver', {
+      configurable: true,
+      value: MockIntersectionObserver,
+    })
     document.body.innerHTML = '<div id="host"></div>'
     host = document.querySelector<HTMLElement>('#host')!
     root = createRoot(host)
     langState.lang = 'en'
     contentMocks.getPublicDocuments.mockReturnValue(createDocs())
+    contentMocks.getPublicDocument.mockImplementation((slug: string) => createDocs().find(doc => doc.slug === slug))
+    contentMocks.fetchPublicDocument.mockResolvedValue(null)
+    contentMocks.publicDocumentToIDocumentData.mockImplementation((doc: PublicDocument, lang: 'en' | 'zh') => ({
+      meta: {
+        title: { en: `${doc.meta.title} ${lang}`, zh: `${doc.meta.title} ${lang}` },
+        summary: { en: doc.meta.summary, zh: doc.meta.summary },
+        date: doc.meta.date,
+      },
+      content: {
+        en: '<h2 id="overview">Overview</h2><p>English body</p>',
+        zh: '<h2 id="overview">Overview</h2><p>Chinese body</p>',
+      },
+      seo: {
+        enabled: true,
+        title: { en: doc.meta.title, zh: doc.meta.title },
+        description: { en: doc.meta.summary, zh: doc.meta.summary },
+      },
+    }))
     contentMocks.fetchDocFolders.mockResolvedValue(createFolders())
   })
 
@@ -144,6 +195,53 @@ describe('DocsApp', () => {
     expect(host.querySelector('.dp-docs-layout')).toBeInstanceOf(HTMLElement)
     expect(host.querySelectorAll('.dp-doc-card')).toHaveLength(1)
     expect(host.querySelector('.dp-sidebar-folder-link')?.textContent).toContain('Guides')
+  })
+
+  it('renders document routes inside the docs React app', async () => {
+    await act(async () => {
+      root.render(<DocsApp route={{ kind: 'document', section: 'docs', slug: 'intro' }} searchParams={new URLSearchParams()} />)
+    })
+
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    expect(contentMocks.getPublicDocument).toHaveBeenCalledWith('intro')
+    expect(contentMocks.publicDocumentToIDocumentData).toHaveBeenCalledWith(
+      expect.objectContaining({ slug: 'intro' }),
+      'en',
+    )
+    expect(host.querySelector('.doc-shell')).toBeInstanceOf(HTMLElement)
+    expect(host.querySelector('.doc-back-nav')?.textContent).toContain('Docs')
+    expect(host.querySelector('.doc-title')?.textContent).toBe('Intro en')
+    expect(host.querySelector('.markdown-body')?.innerHTML).toContain('English body')
+
+    langState.lang = 'zh'
+    await act(async () => {
+      window.dispatchEvent(new CustomEvent('language-changed', { detail: { lang: 'zh' } }))
+    })
+
+    expect(contentMocks.publicDocumentToIDocumentData).toHaveBeenLastCalledWith(
+      expect.objectContaining({ slug: 'intro' }),
+      'zh',
+    )
+    expect(host.querySelector('.doc-title')?.textContent).toBe('Intro zh')
+  })
+
+  it('renders a not-found state for missing document routes', async () => {
+    contentMocks.getPublicDocument.mockReturnValue(undefined)
+    contentMocks.fetchPublicDocument.mockResolvedValue(null)
+
+    await act(async () => {
+      root.render(<DocsApp route={{ kind: 'document', section: 'docs', slug: 'missing' }} searchParams={new URLSearchParams()} />)
+    })
+
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    expect(contentMocks.fetchPublicDocument).toHaveBeenCalledWith('missing')
+    expect(host.querySelector('.docs-state')?.textContent).toContain('"missing" does not exist.')
   })
 })
 

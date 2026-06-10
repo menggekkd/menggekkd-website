@@ -1,6 +1,9 @@
 import { useRef, useState, type ReactElement } from 'react'
 import { ApiError, enableLocalDevAuth, isLocalDevAuthAllowed, login } from '../utils/api.ts'
-import type { AuthCallbacks } from '../components/AdminAuth.ts'
+
+export interface AuthCallbacks {
+  onLoginSuccess: () => void
+}
 
 export function AdminAuthIsland({ onLoginSuccess }: AuthCallbacks): ReactElement {
   const [error, setError] = useState('')

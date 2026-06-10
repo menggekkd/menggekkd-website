@@ -16,7 +16,7 @@ export interface QuickAction {
   btnClass?: string
   /** Role-based visibility filter (empty = always visible) */
   roles?: string[]
-  /** Action: nav-target id (e.g. 'images', 'artworks') — navigates using adminNavigate */
+  /** Action: nav-target id (e.g. 'images', 'artworks') — navigates through the active admin app. */
   navTarget?: string
   /** Action: custom click handler (called instead of nav) */
   onClick?: () => void
