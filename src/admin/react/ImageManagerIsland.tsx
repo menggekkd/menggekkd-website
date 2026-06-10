@@ -1,19 +1,8 @@
 import { useMemo, useRef, useState, type ReactElement } from 'react'
 import { showToast } from '../components/Toast.ts'
-import { createContextMenu, type MenuItem } from '../components/ContextMenu.ts'
 import {
-  addLocalFolder,
-  deleteImageViaAPI,
   getCachedFolders,
   getCachedImages,
-  moveImagesToFolder,
-  removeImageFromFolder,
-  removeLocalFolder,
-  removeLocalImage,
-  renameFolderViaAPI,
-  saveFoldersToAPI,
-  updateImageViaAPI,
-  updateLocalImage,
   uploadImagesToAPI,
 } from '../utils/api.ts'
 import { ImageEditorModal } from './image-manager/ImageEditorModal.tsx'
@@ -22,8 +11,10 @@ import { ImageGrid } from './image-manager/ImageGrid.tsx'
 import { ImageList } from './image-manager/ImageList.tsx'
 import { ImageToolbar } from './image-manager/ImageToolbar.tsx'
 import { UploadZone } from './image-manager/UploadZone.tsx'
-import { downloadImage, imageUrl, matchesSearch, openLightboxAdapter } from './image-manager/helpers.ts'
+import { matchesSearch, openLightboxAdapter } from './image-manager/helpers.ts'
 import type { ImageManagerIslandProps, ViewMode } from './image-manager/types.ts'
+import { useFolderActions } from './image-manager/useFolderActions.ts'
+import { useImageActions } from './image-manager/useImageActions.ts'
 
 export function ImageManagerIsland({ ready = true }: ImageManagerIslandProps): ReactElement {
   const [version, setVersion] = useState(0)
@@ -35,7 +26,6 @@ export function ImageManagerIsland({ ready = true }: ImageManagerIslandProps): R
   const [isUploading, setIsUploading] = useState(false)
   const [editingImageId, setEditingImageId] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const contextMenu = useMemo(() => createContextMenu(), [])
 
   function refresh(): void {
     setVersion(value => value + 1)
@@ -59,6 +49,14 @@ export function ImageManagerIsland({ ready = true }: ImageManagerIslandProps): R
   }, [currentFolder, images, searchQuery])
 
   const activeImage = editingImageId ? images.find(image => image.id === editingImageId) ?? null : null
+  const { createFolder, showFolderContextMenu } = useFolderActions({ refresh, setCurrentFolder })
+  const { batchDelete, batchMove, batchRemoveFolder, batchTag, showImageContextMenu } = useImageActions({
+    currentFolder,
+    selectedIds,
+    refresh,
+    setEditingImageId,
+    setSelectedIds,
+  })
 
   function selectFolder(folderName: string): void {
     setCurrentFolder(folderName)
@@ -96,196 +94,6 @@ export function ImageManagerIsland({ ready = true }: ImageManagerIslandProps): R
     } finally {
       setIsUploading(false)
     }
-  }
-
-  async function createFolder(parentId: string | null = null): Promise<void> {
-    const name = window.prompt(parentId ? 'New sub-folder name:' : 'New folder name:')
-    if (!name?.trim()) return
-    addLocalFolder({ id: crypto.randomUUID(), name: name.trim(), parentId, createdAt: new Date().toISOString() })
-    await saveFoldersToAPI(getCachedFolders())
-    showToast(`Folder "${name.trim()}" created`, 'success')
-    refresh()
-  }
-
-  async function renameFolder(folderId: string): Promise<void> {
-    const folder = getCachedFolders().find(item => item.id === folderId)
-    if (!folder) return
-    const newName = window.prompt(`Rename "${folder.name}" to:`, folder.name)
-    if (!newName?.trim() || newName.trim() === folder.name) return
-
-    const oldName = folder.name
-    const trimmed = newName.trim()
-    await renameFolderViaAPI(folderId, { name: trimmed })
-
-    const nextFolders = getCachedFolders().map(item => item.id === folderId ? { ...item, name: trimmed } : item)
-    const cachedImages = getCachedImages()
-    for (const image of cachedImages) {
-      const imageFolders = image.folders || []
-      const index = imageFolders.indexOf(oldName)
-      if (index >= 0) {
-        const nextImageFolders = [...imageFolders]
-        nextImageFolders[index] = trimmed
-        image.folders = nextImageFolders
-      }
-    }
-
-    await saveFoldersToAPI(nextFolders)
-    setCurrentFolder(value => value === oldName ? trimmed : value)
-    showToast(`Renamed to "${trimmed}"`, 'success')
-    refresh()
-  }
-
-  async function deleteFolder(folderId: string): Promise<void> {
-    const folder = getCachedFolders().find(item => item.id === folderId)
-    if (!folder) return
-    if (!window.confirm(`Delete "${folder.name}" and its sub-folders? Images will be kept.`)) return
-    removeLocalFolder(folderId)
-    await saveFoldersToAPI(getCachedFolders())
-    setCurrentFolder(value => value === folder.name ? '' : value)
-    showToast(`"${folder.name}" deleted`, 'success')
-    refresh()
-  }
-
-  function showFolderContextMenu(x: number, y: number, folderId: string): void {
-    const folder = getCachedFolders().find(item => item.id === folderId)
-    if (!folder) return
-    const items: MenuItem[] = [
-      { label: `New sub-folder in "${folder.name}"`, icon: 'fa-folder-plus', action: () => void createFolder(folderId) },
-      { label: 'Rename', icon: 'fa-pen-to-square', action: () => void renameFolder(folderId) },
-      { type: 'divider' },
-      { label: 'Delete Folder', icon: 'fa-trash', danger: true, action: () => void deleteFolder(folderId) },
-    ]
-    contextMenu.show(x, y, items)
-  }
-
-  function promptMoveFolder(ids: string[], anchorX?: number, anchorY?: number): void {
-    const menu = createContextMenu()
-    const options = [{ name: 'Root (no folder)', value: '' }, ...getCachedFolders().map(folder => ({ name: folder.name, value: folder.name }))]
-    const fallbackRect = document.getElementById('im-batch-move')?.getBoundingClientRect() || document.getElementById('im-grid-container')?.getBoundingClientRect()
-    const x = anchorX !== undefined ? anchorX + 190 : fallbackRect?.left ?? 0
-    const y = anchorY !== undefined ? anchorY : (fallbackRect?.bottom ?? 0) + 4
-    const items: MenuItem[] = options.map(option => ({
-      label: option.name,
-      icon: option.value ? 'fa-folder' : 'fa-house',
-      action: () => {
-        moveImagesToFolder(ids, option.value)
-        setSelectedIds(new Set())
-        showToast(`Moved ${ids.length} image(s) to "${option.name}"`, 'success')
-        refresh()
-      },
-    }))
-    menu.show(x, y, items)
-  }
-
-  function showImageContextMenu(x: number, y: number, id: string): void {
-    const image = getCachedImages().find(item => item.id === id)
-    if (!image) return
-    const scopedImages = currentFolder
-      ? getCachedImages().filter(item => (item.folders || []).includes(currentFolder))
-      : getCachedImages()
-    const items: MenuItem[] = [
-      { label: 'Preview', icon: 'fa-magnifying-glass', action: () => openLightboxAdapter(image, scopedImages) },
-      { label: 'Edit Info', icon: 'fa-pen-to-square', action: () => setEditingImageId(id) },
-      {
-        label: 'Copy URL',
-        icon: 'fa-copy',
-        action: () => {
-          navigator.clipboard?.writeText(imageUrl(image)).then(() => showToast('URL copied', 'success')).catch(() => {})
-        },
-      },
-      { type: 'divider' },
-      { label: 'Add to Folder', icon: 'fa-folder-plus', keepOpen: true, action: () => promptMoveFolder([id], x, y) },
-      ...((image.folders || []).map(folderName => ({
-        label: `Remove from "${folderName}"`,
-        icon: 'fa-folder-minus',
-        action: async () => {
-          await removeImageFromFolder(id, folderName)
-          showToast(`Removed from "${folderName}"`, 'success')
-          refresh()
-        },
-      })) as MenuItem[]),
-      { type: 'divider' },
-      { label: 'Download', icon: 'fa-download', action: () => downloadImage(image) },
-      { type: 'divider' },
-      {
-        label: 'Delete',
-        icon: 'fa-trash',
-        danger: true,
-        action: () => {
-          if (!window.confirm(`Delete "${image.filename}"?`)) return
-          removeLocalImage(id)
-          void deleteImageViaAPI(id)
-          setSelectedIds(value => {
-            const next = new Set(value)
-            next.delete(id)
-            return next
-          })
-          showToast('Image deleted', 'success')
-          refresh()
-        },
-      },
-    ]
-    contextMenu.show(x, y, items)
-  }
-
-  function batchDelete(): void {
-    if (selectedIds.size === 0) return
-    if (!window.confirm(`Delete ${selectedIds.size} image(s)?`)) return
-    const count = selectedIds.size
-    for (const id of selectedIds) {
-      removeLocalImage(id)
-      void deleteImageViaAPI(id)
-    }
-    setSelectedIds(new Set())
-    showToast(`Deleted ${count} image(s)`, 'success')
-    refresh()
-  }
-
-  function batchMove(): void {
-    if (selectedIds.size === 0) return
-    promptMoveFolder(Array.from(selectedIds))
-  }
-
-  function batchRemoveFolder(): void {
-    if (selectedIds.size === 0) return
-    const availableFolders = getCachedFolders()
-    if (availableFolders.length === 0) {
-      showToast('No folders exist', 'error')
-      return
-    }
-    const menu = createContextMenu()
-    const rect = document.getElementById('im-batch-rmfolder')?.getBoundingClientRect()
-    const count = selectedIds.size
-    const items: MenuItem[] = availableFolders.map(folder => ({
-      label: folder.name,
-      icon: 'fa-folder-minus',
-      action: async () => {
-        for (const id of selectedIds) await removeImageFromFolder(id, folder.name)
-        setSelectedIds(new Set())
-        showToast(`Removed ${count} image(s) from "${folder.name}"`, 'success')
-        refresh()
-      },
-    }))
-    menu.show(rect?.left ?? 0, (rect?.bottom ?? 0) + 4, items)
-  }
-
-  function batchTag(): void {
-    if (selectedIds.size === 0) return
-    const tag = window.prompt('Add tag to selected images:')
-    if (!tag?.trim()) return
-    const cleanTag = tag.trim()
-    const ids = Array.from(selectedIds)
-    for (const id of ids) {
-      const image = getCachedImages().find(item => item.id === id)
-      if (!image) continue
-      const tags = image.tags || []
-      if (tags.includes(cleanTag)) continue
-      const nextTags = [...tags, cleanTag]
-      updateLocalImage(id, { tags: nextTags })
-      void updateImageViaAPI(id, { tags: nextTags })
-    }
-    showToast(`Tagged ${ids.length} image(s) with "#${cleanTag}"`, 'success')
-    refresh()
   }
 
   const emptyMessage = searchQuery
