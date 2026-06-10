@@ -246,6 +246,23 @@ describe('DocsApp', () => {
 	    expect(host.querySelector('.docs-state')?.textContent).toContain('"missing" does not exist.')
 	    expect(host.querySelector<HTMLAnchorElement>('.docs-state a')?.getAttribute('href')).toBe('/docs')
 	  })
+
+  it('does not render a document from a different section when the route is section-scoped', async () => {
+    contentMocks.publicDocumentToIDocumentData.mockClear()
+    contentMocks.getPublicDocument.mockImplementation((slug: string) => createDocs().find(doc => doc.slug === slug))
+    contentMocks.fetchPublicDocument.mockResolvedValue(createDoc('devlog', 'blog', 'Render Devlog', '2026-01-02', 'public'))
+
+    await act(async () => {
+      root.render(<DocsApp route={{ kind: 'document', section: 'wiki', slug: 'devlog' }} searchParams={new URLSearchParams()} />)
+    })
+
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    expect(contentMocks.publicDocumentToIDocumentData).not.toHaveBeenCalled()
+    expect(host.querySelector('.docs-state')?.textContent).toContain('"devlog" does not exist.')
+  })
 })
 
 function createDocs(): PublicDocument[] {

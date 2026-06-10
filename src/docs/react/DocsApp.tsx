@@ -163,15 +163,28 @@ function DocumentRoutePage({
 
 async function findDocument(route: DocumentRoute): Promise<PublicDocument | undefined> {
   let document = getPublicDocument(route.slug)
-  if (!document && route.section) {
+  if (document && matchesDocumentRoute(document, route)) {
+    return document
+  }
+
+  if (route.section) {
     document = getPublicDocuments().find(candidate => (
-      candidate.section === route.section && candidate.slug === route.slug
+      matchesDocumentRoute(candidate, route)
     ))
+    if (document) return document
   }
-  if (!document) {
-    document = await fetchPublicDocument(route.slug) || undefined
+
+  document = await fetchPublicDocument(route.slug) || undefined
+  if (document && matchesDocumentRoute(document, route)) {
+    return document
   }
-  return document
+
+  return undefined
+}
+
+function matchesDocumentRoute(document: PublicDocument, route: DocumentRoute): boolean {
+  if (document.slug !== route.slug) return false
+  return !route.section || document.section === route.section
 }
 
 function isPublicDocument(doc: PublicDocument): boolean {
