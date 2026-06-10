@@ -23,12 +23,22 @@ interface FolderActions {
 export function useFolderActions({ refresh, setCurrentFolder }: UseFolderActionsOptions): FolderActions {
   const contextMenu = useMemo(() => createContextMenu(), [])
 
+  function hasFolderName(name: string, exceptId?: string): boolean {
+    const normalized = name.trim().toLowerCase()
+    return getCachedFolders().some(folder => folder.id !== exceptId && folder.name.trim().toLowerCase() === normalized)
+  }
+
   async function createFolder(parentId: string | null = null): Promise<void> {
     const name = window.prompt(parentId ? 'New sub-folder name:' : 'New folder name:')
     if (!name?.trim()) return
-    addLocalFolder({ id: crypto.randomUUID(), name: name.trim(), parentId, createdAt: new Date().toISOString() })
+    const trimmed = name.trim()
+    if (hasFolderName(trimmed)) {
+      showToast(`Folder "${trimmed}" already exists`, 'error')
+      return
+    }
+    addLocalFolder({ id: crypto.randomUUID(), name: trimmed, parentId, createdAt: new Date().toISOString() })
     await saveFoldersToAPI(getCachedFolders())
-    showToast(`Folder "${name.trim()}" created`, 'success')
+    showToast(`Folder "${trimmed}" created`, 'success')
     refresh()
   }
 
@@ -40,7 +50,16 @@ export function useFolderActions({ refresh, setCurrentFolder }: UseFolderActions
 
     const oldName = folder.name
     const trimmed = newName.trim()
-    await renameFolderViaAPI(folderId, { name: trimmed })
+    if (hasFolderName(trimmed, folderId)) {
+      showToast(`Folder "${trimmed}" already exists`, 'error')
+      return
+    }
+
+    const renamed = await renameFolderViaAPI(folderId, { name: trimmed })
+    if (!renamed) {
+      showToast('Rename failed', 'error')
+      return
+    }
 
     const nextFolders = getCachedFolders().map(item => item.id === folderId ? { ...item, name: trimmed } : item)
     const cachedImages = getCachedImages()

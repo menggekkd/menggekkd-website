@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState, type KeyboardEvent, type ReactElement } from 'react'
-import { deleteLocalContent, getLocalContent, saveLocalContent } from '../utils/api.ts'
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from 'react'
+import { deleteContent as deleteContentFromAPI, listContent, saveContent } from '../utils/api.ts'
 import type { ContentRecord } from '../utils/api.ts'
 import { showToast } from '../components/Toast.ts'
 
@@ -13,8 +13,8 @@ function renderMD(markdown: string): string {
 }
 
 export function MarkdownEditorIsland(): ReactElement {
-  const [version, setVersion] = useState(0)
-  const items = useMemo(() => getLocalContent(), [version])
+  const [items, setItems] = useState<ContentRecord[]>([])
+  const [isLoading, setIsLoading] = useState(true)
   const [currentSlug, setCurrentSlug] = useState<string | null>(null)
   const [slug, setSlug] = useState('')
   const [title, setTitle] = useState('')
@@ -26,9 +26,31 @@ export function MarkdownEditorIsland(): ReactElement {
   const bodyRef = useRef(body)
   const currentSlugRef = useRef(currentSlug)
 
-  function refresh(): void {
-    setVersion(value => value + 1)
-  }
+  useEffect(() => {
+    let active = true
+
+    async function loadContent(): Promise<void> {
+      setIsLoading(true)
+      try {
+        const nextItems = await listContent()
+        if (active) setItems(nextItems)
+      } catch (error) {
+        console.error('[MarkdownEditor] Load failed:', error)
+        if (active) {
+          setItems([])
+          showToast('Failed to load content', 'error')
+        }
+      } finally {
+        if (active) setIsLoading(false)
+      }
+    }
+
+    void loadContent()
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   function setSlugValue(value: string): void {
     slugRef.current = value
@@ -62,7 +84,7 @@ export function MarkdownEditorIsland(): ReactElement {
   }
 
   function loadDocument(nextSlug: string): void {
-    const doc = getLocalContent().find(content => content.slug === nextSlug)
+    const doc = items.find(content => content.slug === nextSlug)
     if (!doc) return
     setCurrentSlugValue(doc.slug)
     isDirtyRef.current = false
@@ -73,7 +95,7 @@ export function MarkdownEditorIsland(): ReactElement {
     setShowMeta(true)
   }
 
-  function saveDocument(): void {
+  async function saveDocument(): Promise<void> {
     const cleanSlug = (slugRef.current || currentSlugRef.current || '').trim()
     const cleanTitle = titleRef.current.trim()
     if (!cleanSlug) {
@@ -82,7 +104,7 @@ export function MarkdownEditorIsland(): ReactElement {
     }
 
     const existingId = currentSlugRef.current
-      ? getLocalContent().find(content => content.slug === currentSlugRef.current)?.id
+      ? items.find(content => content.slug === currentSlugRef.current)?.id
       : null
     const record: ContentRecord = {
       id: existingId || crypto.randomUUID(),
@@ -92,20 +114,34 @@ export function MarkdownEditorIsland(): ReactElement {
       updatedAt: new Date().toISOString(),
       category: 'page',
     }
-    saveLocalContent(record)
-    setCurrentSlugValue(cleanSlug)
-    isDirtyRef.current = false
-    setShowMeta(true)
-    showToast(`Saved "${cleanTitle || cleanSlug}"`, 'success')
-    refresh()
+    try {
+      const saved = await saveContent(record)
+      setItems(value => {
+        const withoutOldSlug = value.filter(content => content.slug !== currentSlugRef.current && content.slug !== saved.slug)
+        return [saved, ...withoutOldSlug]
+      })
+      setCurrentSlugValue(saved.slug)
+      isDirtyRef.current = false
+      setShowMeta(true)
+      showToast(`Saved "${saved.title || saved.slug}"`, 'success')
+    } catch (error) {
+      console.error('[MarkdownEditor] Save failed:', error)
+      showToast('Save failed', 'error')
+    }
   }
 
-  function deleteDocument(): void {
+  async function deleteDocument(): Promise<void> {
     if (!currentSlugRef.current || !window.confirm(`Delete "${currentSlugRef.current}"?`)) return
-    deleteLocalContent(currentSlugRef.current)
-    showToast('Deleted', 'success')
-    newDocument()
-    refresh()
+    try {
+      const slugToDelete = currentSlugRef.current
+      await deleteContentFromAPI(slugToDelete)
+      setItems(value => value.filter(content => content.slug !== slugToDelete))
+      showToast('Deleted', 'success')
+      newDocument()
+    } catch (error) {
+      console.error('[MarkdownEditor] Delete failed:', error)
+      showToast('Delete failed', 'error')
+    }
   }
 
   function selectDocument(value: string): void {
@@ -119,7 +155,7 @@ export function MarkdownEditorIsland(): ReactElement {
   function handleEditorKeyDown(event: KeyboardEvent<HTMLTextAreaElement>): void {
     if ((event.ctrlKey || event.metaKey) && event.key === 's') {
       event.preventDefault()
-      saveDocument()
+      void saveDocument()
     }
   }
 
@@ -137,12 +173,13 @@ export function MarkdownEditorIsland(): ReactElement {
               onChange={event => selectDocument(event.currentTarget.value)}
             >
               <option value="">- New Document -</option>
+              {isLoading ? <option value="" disabled>Loading...</option> : null}
               {items.map(content => <option key={content.slug} value={content.slug}>{content.title || content.slug}</option>)}
             </select>
             <button className="admin-btn admin-btn-secondary admin-btn-sm" id="md-new-btn" type="button" onClick={newDocument}>
               <i className="fa-solid fa-plus" /> New
             </button>
-            <button className="admin-btn admin-btn-primary admin-btn-sm" id="md-save-btn" type="button" onClick={saveDocument}>
+            <button className="admin-btn admin-btn-primary admin-btn-sm" id="md-save-btn" type="button" onClick={() => void saveDocument()}>
               <i className="fa-solid fa-floppy-disk" /> Save
             </button>
             <button
@@ -150,7 +187,7 @@ export function MarkdownEditorIsland(): ReactElement {
               id="md-del-btn"
               type="button"
               style={{ display: currentSlug ? 'inline-flex' : 'none' }}
-              onClick={deleteDocument}
+              onClick={() => void deleteDocument()}
             >
               <i className="fa-solid fa-trash" />
             </button>

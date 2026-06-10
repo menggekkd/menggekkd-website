@@ -59,9 +59,14 @@ export function EmbedModal({ existing, onClose, onSaved }: EmbedModalProps): Rea
     if (index >= 0) all[index] = updated
     else all.unshift(updated)
 
-    await saveAdminEmbeds(all)
-    showToast('Embed saved', 'success')
-    onSaved()
+    try {
+      await saveAdminEmbeds(all)
+      showToast('Embed saved', 'success')
+      onSaved()
+    } catch (error) {
+      console.error('[EmbedManager] Save failed:', error)
+      showToast('Save failed', 'error')
+    }
   }
 
   const safePreviewUrl = getSafeEmbedUrl(type, iframeUrl)

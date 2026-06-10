@@ -29,9 +29,14 @@ export function EmbedManagerIsland(): ReactElement {
 
   async function deleteEmbed(id: string): Promise<void> {
     if (!window.confirm(`Delete "${id}"?`)) return
-    await saveAdminEmbeds(currentEmbeds().filter(embed => embed.id !== id))
-    showToast('Embed deleted', 'success')
-    refresh()
+    try {
+      await saveAdminEmbeds(currentEmbeds().filter(embed => embed.id !== id))
+      showToast('Embed deleted', 'success')
+      refresh()
+    } catch (error) {
+      console.error('[EmbedManager] Delete failed:', error)
+      showToast('Delete failed', 'error')
+    }
   }
 
   function exportEmbeds(): void {

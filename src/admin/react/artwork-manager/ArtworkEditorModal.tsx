@@ -114,9 +114,14 @@ export function ArtworkEditorModal({ existing, onClose, onSaved }: ArtworkEditor
     if (index >= 0) all[index] = updated
     else all.unshift(updated)
 
-    await saveAdminArtworks(all)
-    showToast(`Artwork "${updated.id}" saved`, 'success')
-    onSaved()
+    try {
+      await saveAdminArtworks(all)
+      showToast(`Artwork "${updated.id}" saved`, 'success')
+      onSaved()
+    } catch (error) {
+      console.error('[ArtworkManager] Save failed:', error)
+      showToast('Save failed', 'error')
+    }
   }
 
   return (

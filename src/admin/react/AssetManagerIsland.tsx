@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState, type ReactElement } from 'react'
-import { deleteLocalAsset, getLocalAssets, saveLocalAsset } from '../utils/api.ts'
+import { useEffect, useRef, useState, type ReactElement } from 'react'
+import { deleteAsset as deleteAssetFromAPI, listAssets, saveAsset as saveAssetToAPI } from '../utils/api.ts'
 import type { AssetRecord } from '../utils/api.ts'
 import { showToast } from '../components/Toast.ts'
 
@@ -8,14 +8,36 @@ function shortUrl(url: string): string {
 }
 
 export function AssetManagerIsland(): ReactElement {
-  const [version, setVersion] = useState(0)
   const [modalName, setModalName] = useState<string | null>(null)
   const [isCreating, setIsCreating] = useState(false)
-  const assets = useMemo(() => getLocalAssets(), [version])
+  const [assets, setAssets] = useState<AssetRecord[]>([])
+  const [isLoading, setIsLoading] = useState(true)
 
-  function refresh(): void {
-    setVersion(value => value + 1)
-  }
+  useEffect(() => {
+    let active = true
+
+    async function loadAssets(): Promise<void> {
+      setIsLoading(true)
+      try {
+        const nextAssets = await listAssets()
+        if (active) setAssets(nextAssets)
+      } catch (error) {
+        console.error('[AssetManager] Load failed:', error)
+        if (active) {
+          setAssets([])
+          showToast('Failed to load assets', 'error')
+        }
+      } finally {
+        if (active) setIsLoading(false)
+      }
+    }
+
+    void loadAssets()
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   function openModal(name?: string): void {
     setModalName(name ?? null)
@@ -27,14 +49,19 @@ export function AssetManagerIsland(): ReactElement {
     setIsCreating(false)
   }
 
-  function deleteAsset(name: string): void {
+  async function deleteAsset(name: string): Promise<void> {
     if (!window.confirm(`Delete "${name}"?`)) return
-    deleteLocalAsset(name)
-    showToast('Deleted', 'success')
-    refresh()
+    try {
+      await deleteAssetFromAPI(name)
+      setAssets(value => value.filter(asset => asset.name !== name))
+      showToast('Deleted', 'success')
+    } catch (error) {
+      console.error('[AssetManager] Delete failed:', error)
+      showToast('Delete failed', 'error')
+    }
   }
 
-  const existing = modalName ? getLocalAssets().find(asset => asset.name === modalName) ?? null : null
+  const existing = modalName ? assets.find(asset => asset.name === modalName) ?? null : null
   const isModalOpen = isCreating || !!existing
 
   return (
@@ -47,7 +74,9 @@ export function AssetManagerIsland(): ReactElement {
           </button>
         </div>
         <div id="ast-table">
-          {assets.length === 0 ? (
+          {isLoading ? (
+            <div className="admin-loading-overlay"><span className="admin-spinner" /></div>
+          ) : assets.length === 0 ? (
             <div className="admin-empty-state">
               <i className="fa-solid fa-folder-open" />
               <h3>No assets yet</h3>
@@ -80,7 +109,7 @@ export function AssetManagerIsland(): ReactElement {
                         <button className="admin-btn admin-btn-secondary admin-btn-xs ast-edit" type="button" data-name={asset.name} onClick={() => openModal(asset.name)}>
                           <i className="fa-solid fa-pen" />
                         </button>
-                        <button className="admin-btn admin-btn-danger admin-btn-xs ast-del" type="button" data-name={asset.name} onClick={() => deleteAsset(asset.name)}>
+                        <button className="admin-btn admin-btn-danger admin-btn-xs ast-del" type="button" data-name={asset.name} onClick={() => void deleteAsset(asset.name)}>
                           <i className="fa-solid fa-trash" />
                         </button>
                       </td>
@@ -92,7 +121,22 @@ export function AssetManagerIsland(): ReactElement {
           )}
         </div>
       </div>
-      {isModalOpen ? <AssetModal existing={existing} onClose={closeModal} onSaved={() => { closeModal(); refresh() }} /> : null}
+      {isModalOpen ? (
+        <AssetModal
+          existing={existing}
+          onClose={closeModal}
+          onSaved={asset => {
+            setAssets(value => {
+              const index = value.findIndex(item => item.name === asset.name)
+              if (index < 0) return [asset, ...value]
+              const next = [...value]
+              next[index] = asset
+              return next
+            })
+            closeModal()
+          }}
+        />
+      ) : null}
     </div>
   )
 }
@@ -100,7 +144,7 @@ export function AssetManagerIsland(): ReactElement {
 interface AssetModalProps {
   existing: AssetRecord | null
   onClose: () => void
-  onSaved: () => void
+  onSaved: (asset: AssetRecord) => void
 }
 
 function AssetModal({ existing, onClose, onSaved }: AssetModalProps): ReactElement {
@@ -126,23 +170,28 @@ function AssetModal({ existing, onClose, onSaved }: AssetModalProps): ReactEleme
     setUrl(value)
   }
 
-  function saveAsset(): void {
+  async function saveAsset(): Promise<void> {
     const cleanName = nameRef.current.trim()
     if (!cleanName) {
       showToast('Name required', 'error')
       return
     }
 
-    saveLocalAsset({
-      id: existing?.id ?? crypto.randomUUID(),
-      name: cleanName,
-      type: typeRef.current,
-      url: urlRef.current,
-      meta: existing?.meta ?? {},
-      updatedAt: new Date().toISOString(),
-    })
-    showToast(`Saved "${cleanName}"`, 'success')
-    onSaved()
+    try {
+      const saved = await saveAssetToAPI({
+        id: existing?.id ?? crypto.randomUUID(),
+        name: cleanName,
+        type: typeRef.current,
+        url: urlRef.current,
+        meta: existing?.meta ?? {},
+        updatedAt: new Date().toISOString(),
+      })
+      showToast(`Saved "${cleanName}"`, 'success')
+      onSaved(saved)
+    } catch (error) {
+      console.error('[AssetManager] Save failed:', error)
+      showToast('Save failed', 'error')
+    }
   }
 
   return (
@@ -177,7 +226,7 @@ function AssetModal({ existing, onClose, onSaved }: AssetModalProps): ReactEleme
         </div>
         <div className="admin-modal-actions">
           <button className="admin-btn admin-btn-secondary" id="ast-cancel" type="button" onClick={onClose}>Cancel</button>
-          <button className="admin-btn admin-btn-primary" id="ast-save" type="button" onClick={saveAsset}>
+          <button className="admin-btn admin-btn-primary" id="ast-save" type="button" onClick={() => void saveAsset()}>
             <i className="fa-solid fa-floppy-disk" /> {existing ? 'Update' : 'Create'}
           </button>
         </div>

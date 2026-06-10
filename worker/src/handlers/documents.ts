@@ -33,9 +33,26 @@ interface DocFolder {
   created_at: string
 }
 
-const DOCS_CACHE_KEY = 'cache:documents'
+const DOCS_LEGACY_CACHE_KEY = 'cache:documents'
 const DOCS_PUBLIC_CACHE_KEY = 'cache:documents:public'
+const DOCS_ALL_CACHE_KEY = 'cache:documents:all'
+const DOCS_PRIVATE_CACHE_KEY = 'cache:documents:private'
+const DOCS_UNLISTED_CACHE_KEY = 'cache:documents:unlisted'
+const DOCS_LIST_CACHE_KEYS = [
+  DOCS_LEGACY_CACHE_KEY,
+  DOCS_PUBLIC_CACHE_KEY,
+  DOCS_ALL_CACHE_KEY,
+  DOCS_PRIVATE_CACHE_KEY,
+  DOCS_UNLISTED_CACHE_KEY,
+]
 type D1Statement = ReturnType<D1Database['prepare']>
+
+function documentListCacheKey(visibility: string | null): string {
+  if (visibility === 'public') return DOCS_PUBLIC_CACHE_KEY
+  if (visibility === 'private') return DOCS_PRIVATE_CACHE_KEY
+  if (visibility === 'unlisted') return DOCS_UNLISTED_CACHE_KEY
+  return DOCS_ALL_CACHE_KEY
+}
 
 function docRowToRecord(row: DocRow): Record<string, unknown> {
   let meta: Record<string, unknown> = {}
@@ -135,7 +152,7 @@ export function registerDocumentRoutes(router: Router): void {
     const section = url.searchParams.get('section')
     const canUseCache = !section
 
-    const cacheKey = visibility === 'public' ? DOCS_PUBLIC_CACHE_KEY : DOCS_CACHE_KEY
+    const cacheKey = documentListCacheKey(visibility)
     const cached = canUseCache ? await env.DATA_KV.get(cacheKey) : null
     if (cached) {
       try { return json(JSON.parse(cached)) } catch { /* fall through */ }
@@ -194,8 +211,7 @@ export function registerDocumentRoutes(router: Router): void {
 
     await env.DB.batch(buildDocumentReplacementStatements(env.DB, data))
 
-    await env.DATA_KV.delete(DOCS_CACHE_KEY)
-    await env.DATA_KV.delete(DOCS_PUBLIC_CACHE_KEY)
+    await Promise.all(DOCS_LIST_CACHE_KEYS.map(key => env.DATA_KV.delete(key)))
 
     return json({ ok: true, count: data.length })
   })

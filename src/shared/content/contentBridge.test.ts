@@ -93,4 +93,18 @@ describe('contentBridge resilient public reads', () => {
       expect((init as RequestInit | undefined)?.signal).toBeInstanceOf(AbortSignal)
     }
   })
+
+  it('does not update memory or localStorage when a write fails', async () => {
+    const fetchMock = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({ error: 'down' }), {
+      status: 503,
+      headers: { 'Content-Type': 'application/json' },
+    }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    const bridge = await loadBridge()
+
+    await expect(bridge.saveAdminArtworks([artwork])).rejects.toThrow('API 503')
+    expect(bridge.getAdminArtworks()).toEqual([])
+    expect(localStorage.getItem('admin_data_artworks')).toBeNull()
+  })
 })

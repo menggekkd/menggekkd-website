@@ -75,7 +75,16 @@ async function apiGetOne<T>(path: string, parser: (input: unknown) => T): Promis
   return parser(await res.json())
 }
 
-async function apiPut<T>(path: string, data: T[], parser: (input: unknown) => T[]): Promise<boolean> {
+function cloneValue<T>(value: T): T {
+  if (typeof structuredClone === 'function') return structuredClone(value)
+  return JSON.parse(JSON.stringify(value)) as T
+}
+
+function cloneList<T>(items: T[]): T[] {
+  return items.map(item => cloneValue(item))
+}
+
+async function apiPut<T>(path: string, data: T[], parser: (input: unknown) => T[]): Promise<void> {
   try {
     const payload = parser(data)
     const token = getToken()
@@ -95,13 +104,12 @@ async function apiPut<T>(path: string, data: T[], parser: (input: unknown) => T[
         document.cookie = 'admin_auth=; domain=.menggekkd.me; path=/; max-age=0; SameSite=Lax; Secure'
         window.dispatchEvent(new CustomEvent('admin-auth-expired'))
       }
-      return false
+      throw new Error(`API ${res.status}`)
     }
     parseResponse(countedOkResponseSchema, await res.json())
-    return true
   } catch (e) {
     console.error(`[Bridge] PUT ${path} network error:`, e)
-    return false
+    throw e
   }
 }
 
@@ -196,17 +204,16 @@ async function saveThroughAPI<T>(
   data: T[],
   parser: (input: unknown) => T[],
 ): Promise<void> {
-  const snapshot = [...data]
+  const snapshot = cloneList(data)
+  await apiPut<T>(apiPath, snapshot, parser)
   cacheRef.length = 0
   cacheRef.push(...snapshot)
   lsSet(lsKey, snapshot)
-  const ok = await apiPut<T>(apiPath, snapshot, parser)
-  if (!ok) console.warn('[Bridge] API unreachable, data saved to localStorage only')
   dispatchChange(lsKey)
 }
 
 export function getAdminArtworks(): Artwork[] {
-  return cache.artworks
+  return cloneList(cache.artworks)
 }
 
 export async function saveAdminArtworks(data: Artwork[]): Promise<void> {
@@ -221,7 +228,7 @@ export function getMergedArtworks(builtIn: Artwork[]): Artwork[] {
 }
 
 export function getAdminEmbeds(): EmbedItem[] {
-  return cache.embeds
+  return cloneList(cache.embeds)
 }
 
 export async function saveAdminEmbeds(data: EmbedItem[]): Promise<void> {
@@ -236,7 +243,7 @@ export function getMergedEmbeds(builtIn: EmbedItem[]): EmbedItem[] {
 }
 
 export function getAdminWorkProcesses(): IWorkProcess[] {
-  return cache.workProcesses
+  return cloneList(cache.workProcesses)
 }
 
 export async function saveAdminWorkProcesses(data: IWorkProcess[]): Promise<void> {
@@ -251,7 +258,7 @@ export function getMergedWorkProcesses(builtIn: IWorkProcess[]): IWorkProcess[] 
 }
 
 export function getAdminDocuments(): AdminDocument[] {
-  return cache.documents
+  return cloneList(cache.documents)
 }
 
 export async function saveAdminDocuments(data: AdminDocument[]): Promise<void> {
@@ -259,7 +266,8 @@ export async function saveAdminDocuments(data: AdminDocument[]): Promise<void> {
 }
 
 export function getAdminDocument(slug: string): AdminDocument | undefined {
-  return cache.documents.find(d => d.slug === slug)
+  const doc = cache.documents.find(d => d.slug === slug)
+  return doc ? cloneValue(doc) : undefined
 }
 
 export async function fetchAdminDocument(slug: string): Promise<AdminDocument | null> {
@@ -278,10 +286,11 @@ export async function fetchAdminDocument(slug: string): Promise<AdminDocument | 
 }
 
 export async function saveAdminDocument(doc: AdminDocument): Promise<void> {
-  const idx = cache.documents.findIndex(d => d.slug === doc.slug)
-  if (idx >= 0) cache.documents[idx] = doc
-  else cache.documents.push(doc)
-  await saveAdminDocuments(cache.documents)
+  const nextDocuments = cloneList(cache.documents)
+  const idx = nextDocuments.findIndex(d => d.slug === doc.slug)
+  if (idx >= 0) nextDocuments[idx] = cloneValue(doc)
+  else nextDocuments.push(cloneValue(doc))
+  await saveAdminDocuments(nextDocuments)
 }
 
 export async function deleteAdminDocument(slug: string): Promise<void> {
@@ -300,7 +309,8 @@ export async function fetchDocFolders(section: string): Promise<DocFolder[]> {
 }
 
 export async function saveDocFolders(section: string, folders: DocFolder[]): Promise<boolean> {
-  return apiPut(`/api/doc-folders?section=${encodeURIComponent(section)}`, folders, input => parseResponse(docFolderListSchema, input))
+  await apiPut(`/api/doc-folders?section=${encodeURIComponent(section)}`, folders, input => parseResponse(docFolderListSchema, input))
+  return true
 }
 
 export async function renameDocFolder(id: string, name: string): Promise<boolean> {

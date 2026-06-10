@@ -55,32 +55,54 @@ export function DocumentManagerIsland({ initialFolders }: DocumentManagerIslandP
     if (!name) return
     const id = crypto.randomUUID()
     const nextFolders = [...folders, { id, section: currentSection, name, parentId, createdAt: new Date().toISOString() }]
-    await saveDocFolders(currentSection, nextFolders)
-    setFolders(nextFolders)
-    showToast(`Folder "${name}" created`, 'success')
+    try {
+      await saveDocFolders(currentSection, nextFolders)
+      setFolders(nextFolders)
+      showToast(`Folder "${name}" created`, 'success')
+    } catch (error) {
+      console.error('[DocumentManager] Create folder failed:', error)
+      showToast('Create folder failed', 'error')
+    }
   }
 
   async function clearFolders(): Promise<void> {
     if (!window.confirm(`Delete ALL folders in ${sectionLabel(currentSection)}? This cannot be undone.`)) return
-    await saveDocFolders(currentSection, [])
-    setFolders([])
-    showToast('All folders cleared', 'success')
+    try {
+      await saveDocFolders(currentSection, [])
+      setFolders([])
+      showToast('All folders cleared', 'success')
+    } catch (error) {
+      console.error('[DocumentManager] Clear folders failed:', error)
+      showToast('Clear folders failed', 'error')
+    }
   }
 
   async function renameFolder(folderId: string): Promise<void> {
     const folder = folders.find(item => item.id === folderId)
     const name = window.prompt('New name:', folder?.name)
     if (!name || name === folder?.name) return
-    await renameDocFolder(folderId, name)
-    setFolders(await fetchDocFolders(currentSection))
-    showToast('Renamed', 'success')
+    try {
+      const renamed = await renameDocFolder(folderId, name)
+      if (!renamed) throw new Error('Rename failed')
+      setFolders(await fetchDocFolders(currentSection))
+      showToast('Renamed', 'success')
+    } catch (error) {
+      console.error('[DocumentManager] Rename folder failed:', error)
+      showToast('Rename failed', 'error')
+    }
   }
 
   async function removeFolder(folderId: string): Promise<void> {
     if (!window.confirm('Delete this folder and its sub-folders?')) return
-    await deleteDocFolder(folderId)
-    setFolders(await fetchDocFolders(currentSection))
-    showToast('Folder deleted', 'success')
+    try {
+      const deleted = await deleteDocFolder(folderId)
+      if (!deleted) throw new Error('Delete failed')
+      setFolders(await fetchDocFolders(currentSection))
+      showToast('Folder deleted', 'success')
+    } catch (error) {
+      console.error('[DocumentManager] Delete folder failed:', error)
+      showToast('Delete folder failed', 'error')
+    }
   }
 
   function openEditor(slug?: string): void {
@@ -95,9 +117,14 @@ export function DocumentManagerIsland({ initialFolders }: DocumentManagerIslandP
 
   async function deleteDocument(slug: string): Promise<void> {
     if (!window.confirm(`Delete "${slug}"?`)) return
-    await deleteAdminDocument(slug)
-    showToast('Deleted', 'success')
-    refresh()
+    try {
+      await deleteAdminDocument(slug)
+      showToast('Deleted', 'success')
+      refresh()
+    } catch (error) {
+      console.error('[DocumentManager] Delete document failed:', error)
+      showToast('Delete failed', 'error')
+    }
   }
 
   async function viewDocument(slug: string): Promise<void> {
@@ -126,24 +153,34 @@ export function DocumentManagerIsland({ initialFolders }: DocumentManagerIslandP
     const folderId = window.prompt('Folder ID (copy from folder tree):')
     if (!folderId || selectedSlugs.size === 0) return
     const docs = getAdminDocuments()
-    for (const slug of selectedSlugs) {
-      const document = docs.find(item => item.slug === slug)
-      if (document && !document.folders.includes(folderId)) {
-        document.folders = [...document.folders, folderId]
-        await saveAdminDocument(document)
+    try {
+      for (const slug of selectedSlugs) {
+        const document = docs.find(item => item.slug === slug)
+        if (document && !document.folders.includes(folderId)) {
+          document.folders = [...document.folders, folderId]
+          await saveAdminDocument(document)
+        }
       }
+      setSelectedSlugs(new Set())
+      showToast('Documents moved', 'success')
+      refresh()
+    } catch (error) {
+      console.error('[DocumentManager] Move documents failed:', error)
+      showToast('Move failed', 'error')
     }
-    setSelectedSlugs(new Set())
-    showToast('Documents moved', 'success')
-    refresh()
   }
 
   async function batchDelete(): Promise<void> {
     if (!window.confirm(`Delete ${selectedSlugs.size} document(s)?`)) return
-    for (const slug of selectedSlugs) await deleteAdminDocument(slug)
-    setSelectedSlugs(new Set())
-    showToast('Deleted', 'success')
-    refresh()
+    try {
+      for (const slug of selectedSlugs) await deleteAdminDocument(slug)
+      setSelectedSlugs(new Set())
+      showToast('Deleted', 'success')
+      refresh()
+    } catch (error) {
+      console.error('[DocumentManager] Batch delete failed:', error)
+      showToast('Delete failed', 'error')
+    }
   }
 
   const filteredFolders = useMemo(() => {

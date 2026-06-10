@@ -66,9 +66,14 @@ export function WorkProcessModal({ existing, onClose, onSaved }: WorkProcessModa
     if (index >= 0) all[index] = updated
     else all.unshift(updated)
 
-    await saveAdminWorkProcesses(all)
-    showToast('Saved', 'success')
-    onSaved()
+    try {
+      await saveAdminWorkProcesses(all)
+      showToast('Saved', 'success')
+      onSaved()
+    } catch (error) {
+      console.error('[WorkProcessManager] Save failed:', error)
+      showToast('Save failed', 'error')
+    }
   }
 
   return (

@@ -34,9 +34,14 @@ export function WorkProcessManagerIsland(): ReactElement {
 
   async function deleteProcess(id: string): Promise<void> {
     if (!window.confirm(`Delete "${id}"?`)) return
-    await saveAdminWorkProcesses(currentProcesses().filter(process => process.id !== id))
-    showToast('Deleted', 'success')
-    refresh()
+    try {
+      await saveAdminWorkProcesses(currentProcesses().filter(process => process.id !== id))
+      showToast('Deleted', 'success')
+      refresh()
+    } catch (error) {
+      console.error('[WorkProcessManager] Delete failed:', error)
+      showToast('Delete failed', 'error')
+    }
   }
 
   const activeProcess = modalId ? currentProcesses().find(process => process.id === modalId) ?? null : null

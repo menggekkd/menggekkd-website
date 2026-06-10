@@ -8,6 +8,20 @@ import type { Router } from '../router.ts'
 
 type D1Statement = ReturnType<D1Database['prepare']>
 
+function normalizedFolderName(name: string): string {
+  return name.trim().toLowerCase()
+}
+
+function hasDuplicateFolderNames(data: Array<{ name: string }>): boolean {
+  const seen = new Set<string>()
+  for (const folder of data) {
+    const name = normalizedFolderName(folder.name)
+    if (!name || seen.has(name)) return true
+    seen.add(name)
+  }
+  return false
+}
+
 function buildImageFolderReplacementStatements(
   db: D1Database,
   data: Array<{ id: string; name: string; parentId: string | null; createdAt: string }>,
@@ -16,7 +30,7 @@ function buildImageFolderReplacementStatements(
     db.prepare(`DELETE FROM folders`),
     ...data.map(folder => db.prepare(
       `INSERT INTO folders (id, name, parent_id, created_at) VALUES (?, ?, ?, ?)`
-    ).bind(folder.id, folder.name, folder.parentId || null, folder.createdAt)),
+    ).bind(folder.id, folder.name.trim(), folder.parentId || null, folder.createdAt)),
   ]
 }
 
@@ -41,6 +55,7 @@ export function registerImageFolderRoutes(router: Router): void {
     const parsed = await parseJsonBody(request, imageFolderListSchema)
     if (!parsed.ok) return parsed.response
     const data = parsed.data
+    if (hasDuplicateFolderNames(data)) return json({ error: 'Duplicate folder name' }, 400)
 
     await env.DB.batch(buildImageFolderReplacementStatements(env.DB, data))
 
@@ -55,10 +70,16 @@ export function registerImageFolderRoutes(router: Router): void {
     const patch = parsed.data
 
     if (patch.name) {
+      const existing = await env.DB.prepare(
+        `SELECT id FROM folders WHERE lower(name) = lower(?) AND id <> ?`
+      ).bind(patch.name.trim(), params.id).first<{ id: string }>()
+      if (existing) return json({ error: 'Duplicate folder name' }, 400)
+
       const old = await env.DB.prepare(`SELECT name FROM folders WHERE id = ?`).bind(params.id).first<{ name: string }>()
       if (old?.name && old.name !== patch.name) {
-        await env.DB.prepare(`UPDATE image_folders SET folder_name = ? WHERE folder_name = ?`).bind(patch.name, old.name).run()
-        await env.DB.prepare(`UPDATE folders SET name = ? WHERE id = ?`).bind(patch.name, params.id).run()
+        const trimmed = patch.name.trim()
+        await env.DB.prepare(`UPDATE image_folders SET folder_name = ? WHERE folder_name = ?`).bind(trimmed, old.name).run()
+        await env.DB.prepare(`UPDATE folders SET name = ? WHERE id = ?`).bind(trimmed, params.id).run()
       }
     }
     if (patch.parentId !== undefined) {

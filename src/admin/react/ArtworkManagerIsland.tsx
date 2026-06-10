@@ -35,9 +35,14 @@ export function ArtworkManagerIsland(): ReactElement {
 
   async function deleteArtwork(id: string): Promise<void> {
     if (!window.confirm(`Delete artwork "${id}"?`)) return
-    await saveAdminArtworks(currentArtworks().filter(artwork => artwork.id !== id))
-    showToast('Artwork deleted', 'success')
-    refresh()
+    try {
+      await saveAdminArtworks(currentArtworks().filter(artwork => artwork.id !== id))
+      showToast('Artwork deleted', 'success')
+      refresh()
+    } catch (error) {
+      console.error('[ArtworkManager] Delete failed:', error)
+      showToast('Delete failed', 'error')
+    }
   }
 
   const activeArtwork: Artwork | null = modalId ? currentArtworks().find(artwork => artwork.id === modalId) ?? null : null

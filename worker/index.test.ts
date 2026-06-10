@@ -133,6 +133,34 @@ describe('document visibility API', () => {
     expect(response.status).toBe(200)
     expect(body).toMatchObject({ slug: 'public-doc', visibility: 'public' })
   })
+
+  it('keeps authenticated document list caches separated by visibility filter', async () => {
+    const token = await createToken()
+    const kvStore = new Map<string, string>()
+    const env = {
+      ...createEnv(),
+      DATA_KV: {
+        async get(key: string) { return kvStore.get(key) || null },
+        async put(key: string, value: string) { kvStore.set(key, value) },
+        async delete(key: string) { kvStore.delete(key) },
+      },
+    }
+
+    const privateList = await fetchJson('/api/documents?visibility=private', {
+      headers: { Authorization: `Bearer ${token}` },
+    }, env)
+    expect(privateList.response.status).toBe(200)
+    expect(privateList.body).toMatchObject([{ slug: 'private-doc', visibility: 'private' }])
+
+    const allList = await fetchJson('/api/documents', {
+      headers: { Authorization: `Bearer ${token}` },
+    }, env)
+    expect(allList.response.status).toBe(200)
+    expect(allList.body).toEqual(expect.arrayContaining([
+      expect.objectContaining({ slug: 'public-doc', visibility: 'public' }),
+      expect.objectContaining({ slug: 'private-doc', visibility: 'private' }),
+    ]))
+  })
 })
 
 describe('image upload validation', () => {
@@ -261,6 +289,46 @@ describe('Worker contract validation', () => {
     expect(putCalled).toBe(false)
   })
 
+  it('rejects duplicate image folder names before replacing folders', async () => {
+    const token = await createToken()
+    let batchCalled = false
+    const env = {
+      ...createEnv(),
+      DB: {
+        prepare(sql: string) {
+          return {
+            sql,
+            bindings: [] as unknown[],
+            bind(...values: unknown[]) {
+              this.bindings = values
+              return this
+            },
+            async all() { return { results: [] } },
+            async first() { return null },
+            async run() { return {} },
+          }
+        },
+        async batch() {
+          batchCalled = true
+          return []
+        },
+      },
+    }
+
+    const { response, body } = await fetchJson('/api/image-folders', {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify([
+        { id: 'folder-a', name: 'References', parentId: null, createdAt: '2026-06-11T00:00:00.000Z' },
+        { id: 'folder-b', name: 'References', parentId: null, createdAt: '2026-06-11T00:00:00.000Z' },
+      ]),
+    }, env)
+
+    expect(response.status).toBe(400)
+    expect(body).toEqual({ error: 'Duplicate folder name' })
+    expect(batchCalled).toBe(false)
+  })
+
   it('writes document replacements through a D1 batch before clearing caches', async () => {
     const token = await createToken()
     const dbEvents: string[] = []
@@ -325,6 +393,9 @@ describe('Worker contract validation', () => {
     expect(cacheEvents).toEqual([
       'delete:cache:documents',
       'delete:cache:documents:public',
+      'delete:cache:documents:all',
+      'delete:cache:documents:private',
+      'delete:cache:documents:unlisted',
     ])
   })
 })
