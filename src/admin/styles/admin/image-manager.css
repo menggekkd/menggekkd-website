@@ -1,0 +1,139 @@
+/* ══════════════════════════════════════════════════════════════════════
+   Image Manager (full-featured)
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── Layout ────────────────────────────────────────────────────────── */
+.admin-im-layout { display: flex; gap: 20px; min-height: calc(100vh - var(--a-topbar) - 56px); }
+.admin-im-sidebar {
+  width: 200px; flex-shrink: 0;
+  background: var(--a-glass); border-radius: var(--a-radius-lg);
+  padding: 16px; display: flex; flex-direction: column; gap: 8px;
+  
+}
+.admin-im-sidebar-header {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.admin-im-sidebar-header h4 { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--a-text-2); }
+.admin-im-sidebar-search {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--a-glass); border-radius: var(--a-radius);
+  padding: 0 10px; height: 30px; margin-bottom: 4px;
+  box-shadow: inset 0 0 0 1px var(--a-divider);
+}
+.admin-im-sidebar-search i { color: var(--a-text-3); font-size: 0.7rem; }
+.admin-im-sidebar-search .admin-search-input { width: 100%; font-size: 0.78rem; }
+.admin-im-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+/* ── Folder Tree ────────────────────────────────────────────────────── */
+.admin-im-folder-tree {
+  list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px;
+}
+.admin-im-folder-item {
+  display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+  border-radius: var(--a-radius); cursor: pointer; font-size: 0.82rem;
+  color: var(--a-text-2); transition: background var(--a-trans), color var(--a-trans);
+}
+.admin-im-folder-item i { font-size: 0.85rem; width: 16px; text-align: center; flex-shrink: 0; }
+.admin-im-folder-item span:first-of-type { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-im-folder-item:hover { background: var(--a-glass-h); color: var(--a-text); }
+.admin-im-folder-item.active { background: var(--a-accent-subtle); color: var(--a-accent); font-weight: 600; }
+.admin-im-folder-count { font-size: 0.68rem; color: var(--a-text-3); background: var(--a-glass); padding: 1px 7px; border-radius: 10px; flex-shrink: 0; font-family: var(--font-mono, 'JetBrains Mono', monospace); }
+.admin-im-folder-item.active .admin-im-folder-count { background: var(--a-accent-subtle); color: var(--a-accent); }
+.admin-im-folder-del {
+  opacity: 0; transition: opacity var(--a-trans);
+  width: 22px; height: 22px; font-size: 0.6rem; flex-shrink: 0;
+}
+.admin-im-folder-item:hover .admin-im-folder-del { opacity: 1; }
+
+/* ── Batch Action Bar ───────────────────────────────────────────────── */
+.admin-im-batch {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 10px 16px; background: var(--a-accent-subtle); border-radius: var(--a-radius);
+  font-size: 0.82rem; color: var(--a-accent);
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+}
+
+/* ── Image Grid ─────────────────────────────────────────────────────── */
+.admin-image-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 180px)); gap: 10px;
+}
+.admin-image-card {
+  background: var(--a-glass); border-radius: var(--a-radius); overflow: hidden;
+  display: flex; flex-direction: column; cursor: pointer; position: relative;
+  box-shadow: var(--a-shadow-sm);
+  transition: box-shadow var(--a-trans);
+  user-select: none;
+}
+.admin-image-card:hover { box-shadow: 0 0 0 2px var(--a-accent), var(--a-shadow); }
+.admin-image-card.selected { box-shadow: 0 0 0 2px var(--a-accent), var(--a-shadow); }
+.admin-image-card img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.admin-image-card-img-wrap {
+  overflow: hidden; background: var(--a-bg);
+  aspect-ratio: 1;
+}
+.admin-image-card .img-info { padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.admin-image-card .img-name { font-size: 0.7rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.admin-image-card .img-meta { font-size: 0.62rem; color: var(--a-text-2); display: flex; justify-content: space-between; font-family: var(--font-mono, 'JetBrains Mono', monospace); }
+
+/* ── Check overlay for multi-select (grid + table) ──────────────────── */
+.admin-image-card-check,
+.admin-table-check {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: rgba(0,0,0,0.45); color: transparent;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 0.8rem; cursor: pointer; flex-shrink: 0;
+  transition: background var(--a-trans), color var(--a-trans);
+}
+.admin-image-card-check { position: absolute; top: 6px; right: 6px; z-index: 2; }
+.admin-table-check { vertical-align: middle; }
+
+.admin-image-card:hover .admin-image-card-check,
+.admin-image-card.selected .admin-image-card-check,
+.admin-table tr:hover .admin-table-check:not(.checked),
+.admin-table-check.checked { color: #fff; }
+.admin-image-card.selected .admin-image-card-check,
+.admin-table-check.checked { background: var(--a-accent); }
+
+/* ── List View (reuses .admin-table) ─────────────────────────────────── */
+.admin-im-table-thumb { width: 40px; height: 40px; object-fit: cover; border-radius: 4px; display: block; }
+.admin-table tr.selected td { background: var(--a-accent-subtle) !important; }
+
+/* Checkbox column: no text truncation */
+.admin-table td:has(.admin-table-check),
+.admin-table th:has(.admin-table-check) {
+  text-overflow: clip; overflow: visible; text-align: center !important;
+}
+
+/* ── Upload Zone ────────────────────────────────────────────────────── */
+.admin-upload-zone {
+  padding: 48px 40px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  cursor: pointer;
+  background: var(--a-glass); border-radius: var(--a-radius-lg);
+  outline: 2px dashed rgba(255,255,255,0.12); outline-offset: -7px;
+  transition: outline-color var(--a-trans), background var(--a-trans);
+}
+.admin-upload-zone:hover, .admin-upload-zone.drag-over {
+  outline-color: var(--a-accent);
+  background: var(--a-accent-subtle);
+}
+.admin-upload-zone.uploading { opacity: 0.6; pointer-events: none; }
+
+/* ── Image Library Picker (Artwork Gallery, Finder-style modal) ──────── */
+.aw-picker-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px;
+  align-content: flex-start;
+}
+.aw-picker-card {
+  background: var(--a-glass); border-radius: var(--a-radius);
+  overflow: hidden; cursor: pointer; text-align: center;
+  transition: box-shadow var(--a-trans);
+  box-shadow: var(--a-shadow-sm);
+}
+.aw-picker-card:hover { box-shadow: 0 0 0 2px var(--a-accent), var(--a-shadow); }
+.aw-picker-card img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.aw-picker-card span {
+  display: block; padding: 4px 6px; font-size: 0.6rem;
+  color: var(--a-text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+

@@ -1,0 +1,109 @@
+/* ══════════════════════════════════════════════════════════════════════   Icon Buttons
+   ══════════════════════════════════════════════════════════════════ */
+.admin-btn-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border-radius: var(--a-radius);
+  border: none; background: none; color: var(--a-text-3); cursor: pointer;
+  font-size: 0.95rem; transition: background var(--a-trans), color var(--a-trans);
+}
+.admin-btn-icon:hover { background: var(--a-glass-h); color: var(--a-text-2); }
+.admin-btn-icon.active { background: var(--a-accent-subtle); color: var(--a-accent); }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Search Bar
+   ══════════════════════════════════════════════════════════════════════ */
+.admin-search-wrap {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--a-glass); border-radius: var(--a-radius);
+  padding: 0 12px; height: 34px;
+  box-shadow: inset 0 0 0 1px var(--a-divider);
+  transition: box-shadow var(--a-trans);
+}
+.admin-search-wrap:focus-within { box-shadow: inset 0 0 0 1.5px var(--a-accent); }
+.admin-search-wrap i { color: var(--a-text-3); font-size: 0.82rem; }
+.admin-search-input {
+  border: none; background: none; color: var(--a-text); font-size: 0.84rem;
+  font-family: inherit; outline: none; width: 180px;
+}
+.admin-search-input::placeholder { color: var(--a-text-3); }
+.admin-search-clear {
+  border: none; background: none; color: var(--a-text-3); cursor: pointer;
+  padding: 0; font-size: 0.75rem; display: flex; align-items: center;
+  transition: color var(--a-trans);
+}
+.admin-search-clear:hover { color: var(--a-text-2); }
+
+/* ══════════════════════════════════════════════════════════════════   Toolbar
+   ══════════════════════════════════════════════════════════════════════ */
+.admin-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Empty State (Cloudflare-dashboard style)
+   ══════════════════════════════════════════════════════════════════════ */
+.admin-empty-state {
+  text-align: center;
+  padding: 64px 32px;
+  color: var(--a-text-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+.admin-empty-state > i {
+  font-size: 2.5rem;
+  color: var(--a-text);
+  display: block;
+  margin-bottom: 20px;
+  opacity: 0.5;
+}
+.admin-empty-state h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--a-text);
+  margin: 0 0 8px;
+}
+.admin-empty-state p {
+  font-size: 0.84rem;
+  color: var(--a-text-2);
+  margin: 0 0 20px;
+  max-width: 380px;
+  line-height: 1.6;
+}
+.admin-empty-state .admin-btn {
+  margin-top: 4px;
+  padding: 10px 24px;
+  font-size: 0.88rem;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Loading
+   ══════════════════════════════════════════════════════════════════════ */
+.admin-spinner {
+  display: inline-block; width: 20px; height: 20px;
+  box-shadow: inset 0 0 0 2px var(--a-divider);
+  border-radius: 50%; position: relative;
+  animation: a-spin 0.7s linear infinite;
+}
+.admin-spinner::after {
+  content: ''; position: absolute; top: -2px; left: -2px;
+  width: 20px; height: 20px; border-radius: 50%;
+  border-top: 2px solid var(--a-accent);
+}
+@keyframes a-spin { to { transform: rotate(360deg); } }
+.admin-loading-overlay {
+  display: flex; align-items: center; justify-content: center;
+  gap: 12px; padding: 40px; color: var(--a-text-2); font-size: 0.88rem;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Tags / Badges
+   ══════════════════════════════════════════════════════════════════════ */
+.admin-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 20px;
+  background: var(--a-glass-s); color: var(--a-text-2);
+  font-size: 0.72rem; font-weight: 600;
+}
+.admin-tag i { font-size: 0.65rem; cursor: pointer; opacity: 0.6; }
+.admin-tag i:hover { opacity: 1; color: var(--a-danger); }
+

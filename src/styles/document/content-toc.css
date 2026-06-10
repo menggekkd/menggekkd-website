@@ -1,0 +1,95 @@
+/* ══════════════════════════════════════════════════════════════════════
+   SECTION 2 — Content row: Markdown (left) + TOC (right)
+   ══════════════════════════════════════════════════════════════════════ */
+.doc-content-row {
+  display: grid;
+  grid-template-columns: 1fr 260px;
+  gap: var(--space-7);
+  align-items: start;
+  padding-top: var(--space-6);
+}
+
+/* ── Markdown column (no background) ─────────────────────────────────── */
+.doc-main {
+  min-width: 0;
+}
+
+/* ── Sidebar column ──────────────────────────────────────────────────── */
+/*
+ * position: sticky keeps the TOC panel between the header and the footer.
+ *   - top:        just below the header (= sticky trigger point)
+ *   - max-height: viewport minus header & bottom breathing room
+ *   - The natural bottom of .doc-content-row acts as the bottom anchor,
+ *     so the panel never overlaps the footer.
+ */
+.doc-sidebar {
+  position: sticky;
+  top: calc(var(--header-height) + var(--space-5));
+  max-height: calc(100vh - var(--header-height) - var(--space-5) - var(--space-6));
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   DocumentTOC panel (glass background retained)
+   ══════════════════════════════════════════════════════════════════════ */
+.doc-toc {
+  padding: var(--space-4);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-radius: var(--radius-md);
+  box-shadow: var(--glass-shadow);
+}
+
+.doc-toc-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-disabled);
+  margin-bottom: var(--space-3);
+}
+
+.doc-toc-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.doc-toc-item { line-height: 1.4; }
+.doc-toc-h2   { padding-left: 10px; }
+.doc-toc-h3   { padding-left: 20px; }
+
+.doc-toc-link {
+  display: block;
+  padding: 4px 6px;
+  font-size: 0.8rem;
+  color: var(--color-text-disabled);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  transition: color var(--transition-fast), background var(--transition-fast);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.doc-toc-link:hover {
+  color: var(--color-text-primary);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.doc-toc-link.active {
+  color: var(--color-accent-hover);
+  background: rgba(38, 105, 128, 0.14);
+  font-weight: 600;
+}
+
+.doc-toc-empty {
+  font-size: 0.8rem;
+  color: var(--color-text-disabled);
+}
+

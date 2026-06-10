@@ -1,0 +1,174 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   Search Page — Google-style results
+   ══════════════════════════════════════════════════════════════════════════ */
+.dp-search-hero { padding: 12px 0 16px; }
+.dp-search-bar-lg {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--glass-bg); border-radius: var(--radius-lg);
+  padding: 14px 18px;
+}
+.dp-search-bar-lg i { color: var(--color-text-disabled); font-size: 1rem; flex-shrink: 0; }
+.dp-search-input-lg {
+  flex: 1; background: none; border: none; outline: none;
+  font-size: 1rem; color: var(--color-text-primary); font-family: inherit;
+}
+.dp-search-input-lg::placeholder { color: var(--color-text-disabled); }
+.dp-search-clear {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: rgba(255,255,255,0.08); color: var(--color-text-disabled);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 0.8rem; flex-shrink: 0; transition: background var(--transition-fast);
+}
+.dp-search-clear:hover { background: rgba(255,255,255,0.15); color: var(--color-text-primary); }
+
+/* Pre-selection filter chips */
+.dp-search-filters {
+  display: flex; flex-wrap: wrap; gap: 8px; padding-top: 14px;
+}
+.dp-filter-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: var(--radius-full);
+  background: var(--glass-bg); color: var(--color-text-secondary);
+  font-size: 0.8rem; font-weight: 500; cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+.dp-filter-chip:hover { background: var(--glass-bg-h, rgba(255,255,255,0.08)); color: var(--color-text-primary); }
+.dp-filter-chip.is-active { background: var(--color-accent-subtle); color: var(--color-accent-hover); font-weight: 600; }
+.dp-filter-chip i { font-size: 0.7rem; }
+.dp-filter-count {
+  font-size: 0.64rem; opacity: 0.7; margin-left: 2px;
+}
+.dp-filter-chip.is-active .dp-filter-count { opacity: 1; }
+
+/* Search stats */
+.dp-search-stats {
+  font-size: 0.82rem; color: var(--color-text-secondary);
+  padding-bottom: 4px;
+}
+
+/* Search result cards — Google-style */
+.dp-search-results {
+  display: flex; flex-direction: column; gap: 2px;
+}
+.dp-search-result-card {
+  display: block; padding: 18px 20px; border-radius: var(--radius-md);
+  text-decoration: none;
+  transition: background var(--transition-fast);
+}
+.dp-search-result-card:hover { background: var(--glass-bg); }
+.dp-sr-header {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 4px;
+}
+.dp-sr-section {
+  font-size: 0.68rem; color: var(--color-accent); font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.04em;
+  display: flex; align-items: center; gap: 4px;
+}
+.dp-sr-path {
+  font-size: 0.68rem; color: var(--color-text-disabled);
+  font-family: var(--font-mono, monospace);
+}
+.dp-sr-title {
+  font-size: 1.05rem; font-weight: 650; color: var(--color-accent-hover);
+  margin: 0 0 4px; line-height: 1.35;
+}
+.dp-search-result-card:hover .dp-sr-title { text-decoration: underline; }
+.dp-sr-snippet {
+  font-size: 0.82rem; color: var(--color-text-secondary);
+  line-height: 1.5; margin: 0;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.dp-sr-footer {
+  display: flex; align-items: center; gap: 10px; margin-top: 6px;
+  font-size: 0.7rem; color: var(--color-text-disabled);
+}
+
+/* ── Wiki layout — 3-column category cards ────────────────────────────── */
+.dp-wiki-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.dp-wiki-category {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 18px; background: var(--glass-bg);
+  border-radius: var(--radius-lg);
+  transition: background var(--transition-fast);
+}
+.dp-wiki-category:hover { background: var(--glass-bg-h, rgba(255,255,255,0.06)); }
+.dp-wiki-cat-header {
+  display: flex; align-items: center; gap: 7px;
+}
+.dp-wiki-cat-header i { font-size: 1rem; color: var(--color-accent); }
+.dp-wiki-cat-title { font-size: 1rem; font-weight: 700; color: var(--color-text-primary); margin: 0; }
+.dp-wiki-cat-count { font-size: 0.72rem; color: var(--color-text-disabled); margin-left: auto; }
+.dp-wiki-links { display: flex; flex-direction: column; gap: 4px; }
+.dp-wiki-link {
+  display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+  background: rgba(255,255,255,0.02); border-radius: var(--radius-sm); text-decoration: none;
+  transition: background var(--transition-fast);
+}
+.dp-wiki-link:hover { background: var(--glass-bg-h, rgba(255,255,255,0.06)); }
+.dp-wiki-link-bullet { width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); flex-shrink: 0; opacity: 0.6; }
+.dp-wiki-link-title { flex: 1; font-size: 0.84rem; color: var(--color-text-primary); font-weight: 500; }
+.dp-wiki-link-date { font-size: 0.68rem; color: var(--color-text-disabled); flex-shrink: 0; }
+
+/* ── Lab layout — 3-column experiment cards with status ───────────────── */
+.dp-lab-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.dp-lab-card {
+  display: flex; flex-direction: column; gap: 12px; padding: 20px;
+  background: var(--glass-bg); border-radius: var(--radius-lg);
+  text-decoration: none;
+  transition: background var(--transition-fast);
+}
+.dp-lab-card:hover { background: var(--glass-bg-h, rgba(255,255,255,0.08)); }
+.dp-lab-card-header { display: flex; align-items: flex-start; gap: 12px; }
+.dp-lab-card-icon {
+  width: 44px; height: 44px; border-radius: var(--radius-md);
+  background: rgba(255,255,255,0.06); display: flex; align-items: center;
+  justify-content: center; flex-shrink: 0; font-size: 1.1rem; color: var(--color-accent);
+}
+.dp-lab-card-status {
+  margin-left: auto; font-size: 0.64rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.06em; padding: 3px 8px; border-radius: 999px;
+  background: rgba(255,255,255,0.05); color: var(--color-text-disabled);
+}
+.dp-lab-card-status--wip { background: rgba(187,187,68,0.15); color: #bbbb44; }
+.dp-lab-card-status--done { background: rgba(64,144,64,0.15); color: #409040; }
+.dp-lab-card-body { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.dp-lab-card-title { font-size: 1rem; font-weight: 650; color: var(--color-text-primary); margin: 0; }
+.dp-lab-card-desc { font-size: 0.8rem; color: var(--color-text-secondary); line-height: 1.5; }
+.dp-lab-card-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.68rem; color: var(--color-text-disabled);
+}
+
+/* ── Projects layout — 2-column portfolio cards ───────────────────────── */
+.dp-projects-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.dp-project-card {
+  display: flex; flex-direction: column;
+  background: var(--glass-bg); border-radius: var(--radius-lg);
+  text-decoration: none; overflow: hidden;
+  transition: background var(--transition-fast);
+}
+.dp-project-card:hover { background: var(--glass-bg-h, rgba(255,255,255,0.08)); }
+.dp-project-card-cover {
+  width: 100%; height: 180px; background: rgba(255,255,255,0.04);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 3rem; color: var(--color-text-disabled);
+}
+.dp-project-card-body { padding: 24px 26px; display: flex; flex-direction: column; gap: 8px; }
+.dp-project-card-title { font-size: 1.15rem; font-weight: 700; color: var(--color-text-primary); margin: 0; letter-spacing: -0.01em; }
+.dp-project-card-desc { font-size: 0.86rem; color: var(--color-text-secondary); line-height: 1.6; }
+.dp-project-card-footer {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 8px; font-size: 0.72rem; color: var(--color-text-disabled);
+  padding-top: 4px;
+}
+.dp-project-card-links { display: flex; gap: 8px; }
+.dp-project-card-links a {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 0.72rem; color: var(--color-accent); text-decoration: none;
+  padding: 3px 10px; border-radius: var(--radius-sm);
+  background: rgba(38,105,128,0.1);
+  transition: background var(--transition-fast);
+}
+.dp-project-card-links a:hover { background: rgba(38,105,128,0.2); }
+

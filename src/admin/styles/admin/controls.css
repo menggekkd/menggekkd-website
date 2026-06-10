@@ -1,0 +1,69 @@
+/* ══════════════════════════════════════════════════════════════════════
+   Cards & Panels
+   ══════════════════════════════════════════════════════════════════════ */
+.admin-card {
+  background: var(--a-glass); 
+  border-radius: var(--a-radius-lg); box-shadow: var(--a-shadow-sm);
+  padding: 24px;
+}
+.admin-card-header {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px;
+  flex-wrap: wrap; gap: 10px;
+}
+.admin-card-header h3 { font-size: 1.25rem; font-weight: 800; color: var(--a-text); }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Buttons
+   ══════════════════════════════════════════════════════════════════════ */
+.admin-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 12px; border-radius: var(--a-radius);
+  font-size: 0.84rem; font-weight: 600; cursor: pointer;
+  border: none; font-family: inherit; transition: background var(--a-trans), color var(--a-trans), opacity var(--a-trans);
+  white-space: nowrap;
+}
+.admin-btn-primary { background: var(--a-accent); color: var(--a-text); }
+.admin-btn-primary:hover { background: var(--a-accent-h); }
+.admin-btn-secondary { background: var(--a-glass-s); color: var(--a-text); }
+.admin-btn-secondary:hover { background: var(--a-glass-h); }
+.admin-btn-secondary.active { background: var(--a-accent); color: #fff; }
+.admin-btn-secondary.active:hover { background: var(--a-accent-h); }
+.admin-btn-danger { background: rgba(170,51,51,0.12); color: var(--a-danger); }
+.admin-btn-danger:hover { background: rgba(170,51,51,0.22); }
+.admin-btn-success { background: rgba(64,144,64,0.12); color: var(--a-success); }
+.admin-btn-success:hover { background: rgba(64,144,64,0.22); }
+.admin-btn-sm { padding: 8px 12px; font-size: 0.76rem; }
+.admin-btn-xs { padding: 0; width: 28px; height: 28px; font-size: 0.7rem; border-radius: var(--a-radius); display: inline-flex; align-items: center; justify-content: center; }
+.aw-ext-row { display: flex; gap: 6px; align-items: center; }
+.aw-ext-row .admin-btn-xs,
+#aw-ext-add { width: 32px; height: 32px; border-radius: var(--a-radius); }
+.admin-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Form Inputs
+   ══════════════════════════════════════════════════════════════════════ */
+.admin-input-group { display: flex; flex-direction: column; gap: 5px; }
+.admin-input-group label {
+  font-size: 0.7rem; font-weight: 700; color: var(--a-text-3);
+  text-transform: uppercase; letter-spacing: 0.07em;
+}
+.admin-input {
+  padding: 9px 13px;
+  background: var(--a-glass); 
+  border: none; border-radius: var(--a-radius);
+  color: var(--a-text); font-size: 0.88rem; font-family: inherit;
+  outline: none; box-shadow: inset 0 0 0 1px var(--a-divider);
+  transition: box-shadow var(--a-trans);
+  width: 100%;
+}
+.admin-input:focus { box-shadow: inset 0 0 0 1.5px var(--a-accent); }
+.admin-input::placeholder { color: var(--a-text-3); }
+select.admin-input { cursor: pointer; appearance: none; padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23a0a0ab' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+}
+textarea.admin-input { resize: vertical; min-height: 60px; line-height: 1.6; }
+.admin-checkbox { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.admin-checkbox .admin-table-check { margin: 0; }
+.admin-checkbox label { font-size: 0.84rem; color: var(--a-text); text-transform: none; letter-spacing: 0; cursor: pointer; }
+

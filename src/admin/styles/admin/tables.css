@@ -1,0 +1,47 @@
+/* ══════════════════════════════════════════════════════════════════════
+   Stats Grid
+   ══════════════════════════════════════════════════════════════════════ */
+.admin-stats-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;
+}
+.admin-stat-card {
+  background: var(--a-glass); 
+  border-radius: var(--a-radius-lg); box-shadow: var(--a-shadow-sm);
+  padding: 20px; display: flex; flex-direction: column; gap: 8px;
+}
+.admin-stat-card .stat-icon { font-size: 1.35rem; color: var(--a-text); opacity: 0.5; }
+.admin-stat-card .stat-value { font-size: 1.75rem; font-weight: 700; font-family: var(--font-mono, 'JetBrains Mono', monospace); }
+.admin-stat-card .stat-label { font-size: 0.75rem; color: var(--a-text-2); text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Table
+   ══════════════════════════════════════════════════════════════════════ */
+.admin-table-wrap {
+  overflow-x: auto; overflow-y: visible;
+  max-width: 100%; border-radius: var(--a-radius);
+  overscroll-behavior-x: contain;
+  contain: layout style;  /* isolate from parent reflow chain */
+}
+.admin-table { width: 100%; border-collapse: collapse; table-layout: fixed; contain: layout style; }
+.admin-table.resizing { will-change: width; }
+.admin-table td {
+  padding: 10px 14px; text-align: left; font-size: 0.84rem;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.admin-table td.col-mono,
+.admin-table code { font-family: var(--font-mono, 'JetBrains Mono', monospace); }
+.admin-table th {
+  padding: 10px 14px; text-align: left; font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  letter-spacing: 0.07em; color: var(--a-text-3); background: var(--a-glass);
+  position: relative; user-select: none;
+}
+.admin-col-handle {
+  position: absolute; right: 0; top: 0; bottom: 0;
+  width: 8px; cursor: col-resize; z-index: 1;
+}
+.admin-hover-handle .admin-col-handle,
+.admin-table th.resizing .admin-col-handle { background: var(--a-accent); }
+.admin-table tr:nth-child(even) td { background: rgba(255, 255, 255, 0.025); }
+.admin-table tr:hover td { background: rgba(255, 255, 255, 0.06); }
+

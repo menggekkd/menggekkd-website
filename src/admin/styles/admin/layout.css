@@ -1,0 +1,117 @@
+/* ══════════════════════════════════════════════════════════════════════
+   Layout
+   ══════════════════════════════════════════════════════════════════════ */
+.admin-layout { display: flex; min-height: 100vh; }
+
+/* ── Sidebar ────────────────────────────────────────────────────────── */
+.admin-sidebar {
+  width: var(--a-sidebar);
+  background: var(--a-glass); 
+  display: flex; flex-direction: column;
+  position: fixed; top: 0; left: 0; bottom: 0; z-index: 110; overflow: hidden;
+  transition: width var(--a-trans);
+}
+.admin-sidebar-mobile-close {
+  display: none;
+  position: absolute; top: 12px; right: 12px;
+  width: 32px; height: 32px; align-items: center; justify-content: center;
+  border-radius: var(--a-radius); color: var(--a-text-2); cursor: pointer;
+  border: none; background: none; font-size: 1rem;
+  transition: background var(--a-trans), color var(--a-trans);
+  z-index: 2;
+}
+.admin-sidebar-mobile-close:hover { background: var(--a-glass-h); color: var(--a-text); }
+.admin-sidebar--collapsed { width: var(--a-sidebar-collapsed); }
+.admin-sidebar--collapsed .admin-sidebar-brand span,
+.admin-sidebar--collapsed .admin-nav-section,
+.admin-sidebar--collapsed .admin-sidebar-collapse-label { display: none; }
+.admin-sidebar--collapsed .admin-sidebar-brand { justify-content: center; padding: 18px 0; }
+.admin-sidebar--collapsed .admin-nav-item { justify-content: center; padding: 12px 0; }
+.admin-sidebar--collapsed .admin-nav-item span { display: none; }
+.admin-sidebar--collapsed .admin-sidebar-footer button { justify-content: center; padding: 10px 0; }
+.admin-sidebar--collapsed .admin-sidebar-footer button span { display: none; }
+.admin-sidebar--collapsed .admin-sidebar-collapse { justify-content: center; }
+.admin-sidebar--collapsed .admin-sidebar-collapse i { transform: rotate(180deg); }
+
+.admin-sidebar-brand {
+  display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+  padding: 20px 20px; font-weight: 900; font-size: 1.25rem;
+  transition: padding var(--a-trans), justify-content var(--a-trans);
+}
+.admin-sidebar-brand i { color: var(--a-text); font-size: 1.25rem; flex-shrink: 0; }
+.admin-sidebar-nav { flex: 1; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; overflow-y: auto; min-height: 0; }
+.admin-nav-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; border-radius: var(--a-radius);
+  color: var(--a-text-2); font-size: 0.85rem; cursor: pointer;
+  border: none; background: none; font-family: inherit; text-align: left; width: 100%;
+  transition: background var(--a-trans), color var(--a-trans), padding var(--a-trans), justify-content var(--a-trans);
+  white-space: nowrap;
+}
+.admin-nav-item:hover { background: var(--a-glass-h); color: var(--a-text); }
+.admin-nav-item.active { background: var(--a-glass-h); color: var(--a-text); }
+.admin-nav-item i { width: 18px; text-align: center; font-size: 1rem; flex-shrink: 0; }
+.admin-nav-section {
+  font-size: 0.65rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--a-text-3); padding: 16px 14px 8px;
+  white-space: nowrap; overflow: hidden;
+  transition: opacity var(--a-trans);
+}
+
+/* ── Sidebar Collapse Handle ───────────────────────────────────────── */
+.admin-sidebar-collapse {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px; cursor: pointer;
+  color: var(--a-text-2); font-size: 0.82rem;
+  border: none; background: none; font-family: inherit; width: 100%;
+  transition: color var(--a-trans), justify-content var(--a-trans), padding var(--a-trans);
+  flex-shrink: 0;
+}
+.admin-sidebar-collapse:hover { color: var(--a-text); background: var(--a-glass-h); }
+.admin-sidebar-collapse i { font-size: 0.85rem; transition: transform var(--a-trans); }
+.admin-sidebar-collapse-label { white-space: nowrap; }
+
+.admin-sidebar-footer {
+  padding: 14px;
+  display: flex; flex-direction: column; gap: 4px; flex-shrink: 0;
+  transition: padding var(--a-trans);
+}
+.admin-sidebar-footer button {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+  border-radius: var(--a-radius); color: var(--a-text-2); font-size: 0.82rem;
+  cursor: pointer; border: none; background: none; font-family: inherit; width: 100%;
+  transition: background var(--a-trans), color var(--a-trans), padding var(--a-trans), justify-content var(--a-trans);
+  white-space: nowrap;
+}
+.admin-sidebar-footer button:hover { background: var(--a-glass-h); color: var(--a-text); }
+.admin-sidebar-footer .logout-btn:hover { background: rgba(170,51,51,0.12); color: var(--a-danger); }
+
+/* ── Main Area ──────────────────────────────────────────────────────── */
+.admin-main {
+  flex: 1; margin-left: var(--a-sidebar); min-width: 0;
+  display: flex; flex-direction: column; min-height: 100vh;
+  transition: margin-left var(--a-trans);
+}
+.admin-main--full { margin-left: 0; }
+.admin-main--collapsed { margin-left: var(--a-sidebar-collapsed); }
+
+.admin-topbar {
+  height: var(--a-topbar);
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 24px;
+  background: var(--a-glass); 
+  position: sticky; top: 0; z-index: 115;
+}
+.admin-topbar-mobile-toggle {
+  display: none;
+  width: 32px; height: 32px; align-items: center; justify-content: center;
+  border-radius: var(--a-radius); color: var(--a-text-2); cursor: pointer;
+  border: none; background: none; font-size: 1.25rem; flex-shrink: 0;
+  transition: background var(--a-trans), color var(--a-trans);
+}
+.admin-topbar-mobile-toggle:hover { background: var(--a-glass-h); color: var(--a-text); }
+.admin-topbar h2 { font-size: 1.75rem; font-weight: 800; }
+.admin-topbar-spacer { flex: 1; }
+.admin-topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.admin-content { flex: 1; padding: 28px; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+

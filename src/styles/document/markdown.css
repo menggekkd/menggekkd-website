@@ -1,0 +1,272 @@
+/* ══════════════════════════════════════════════════════════════════════
+   Markdown body typography (no wrapping card background)
+   ══════════════════════════════════════════════════════════════════════ */
+.markdown-body {
+  font-size: 0.97rem;
+  line-height: 1.78;
+  color: var(--color-text-secondary);
+}
+
+.markdown-body > * + * {
+  margin-top: var(--space-4);
+}
+
+/* Headings */
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4 {
+  font-weight: 700;
+  color: var(--color-text-primary);
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  /* Offset for sticky header so anchor doesn't hide under it */
+  scroll-margin-top: calc(var(--header-height) + 32px);
+}
+
+.markdown-body h1 { font-size: 1.55rem; margin-top: var(--space-7); }
+.markdown-body h2 { font-size: 1.25rem; margin-top: var(--space-6); }
+.markdown-body h3 { font-size: 1.05rem; margin-top: var(--space-5); }
+.markdown-body h4 { font-size: 0.95rem; }
+
+.markdown-body h1:first-child,
+.markdown-body h2:first-child,
+.markdown-body h3:first-child {
+  margin-top: 0;
+}
+
+/* Inline code */
+.markdown-body code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--color-code-canvas-overlay);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--color-text-primary);
+}
+
+/* Code blocks */
+.markdown-body .doc-code-block {
+  overflow: hidden;
+  background: var(--color-code-canvas-default);
+  border: 0px solid var(--color-code-border-default);
+  border-radius: var(--radius-md);
+}
+
+.doc-code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 42px;
+  padding: 0 var(--space-2);
+  background: var(--color-code-canvas-overlay);
+}
+
+.doc-code-type {
+  min-width: 0;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.35;
+  padding: 0 var(--space-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.doc-code-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  min-width: 58px;
+  min-height: 26px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  background: #30363dbf;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.doc-code-copy i {
+  font-size: 12px;
+  line-height: 1;
+}
+
+.doc-code-copy:hover {
+  background: #30363dff;
+}
+
+.doc-code-copy.is-copied {
+  color: #409040;
+  background: #40904030;
+}
+
+.doc-code-copy.is-error {
+  color: var(--color-text-primary);
+  background: #ffffff1f;
+}
+
+.markdown-body pre {
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  overflow-x: auto;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.markdown-body pre code {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  color: #c9d1d9ff;
+}
+
+/* Blockquote — accent left bar via box-shadow (no border rule) */
+.markdown-body blockquote {
+  padding: var(--space-3) var(--space-5);
+  box-shadow: inset 3px 0 0 var(--color-accent);
+  background: #26698014;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+.markdown-body blockquote p { margin-top: 0; }
+
+/* Links */
+.markdown-body a {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color var(--transition-fast);
+}
+
+.markdown-body a:hover { color: var(--color-text-primary); }
+
+/* Lists */
+.markdown-body ul,
+.markdown-body ol {
+  padding-left: var(--space-5);
+  list-style: initial;
+}
+.markdown-body ul { list-style-type: disc; }
+.markdown-body ol { list-style-type: decimal; }
+.markdown-body ul ul { list-style-type: circle; }
+.markdown-body ul ul ul { list-style-type: square; }
+.markdown-body ol ol { list-style-type: lower-alpha; }
+
+.markdown-body li + li { margin-top: var(--space-2); }
+
+/* HR */
+.markdown-body hr {
+  height: 1px;
+  background: var(--color-divider);
+  margin-block: var(--space-6);
+}
+
+/* Images */
+.markdown-body img {
+  max-width: 100%;
+  border-radius: var(--radius-md);
+  display: block;
+}
+
+/* Tables */
+.markdown-body table {
+  overflow: hidden;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  border-radius: var(--radius-md);
+  background: #eeeeee05;
+}
+
+.markdown-body th {
+  background: #eeeeee0f;
+  color: var(--color-text-primary);
+  font-weight: 600;
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+}
+
+.markdown-body td {
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-secondary);
+}
+
+.markdown-body tr:nth-child(even) td {
+  background: #eeeeee07;
+}
+
+/* Strikethrough */
+.markdown-body del,
+.markdown-body s {
+  text-decoration: line-through;
+  color: var(--color-text-disabled);
+}
+
+/* Task list — remove bullet, borderless solid block style */
+.markdown-body li:has(input[type="checkbox"]) {
+  list-style-type: none;
+}
+.markdown-body ul:has(input[type="checkbox"]) {
+  padding-left: var(--space-2); list-style-type: none;
+}
+.markdown-body input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none;
+  width: 16px; height: 16px; margin-right: 8px;
+  vertical-align: middle; cursor: default;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.08);
+  display: inline-flex; align-items: center; justify-content: center;
+  position: relative; flex-shrink: 0;
+}
+.markdown-body input[type="checkbox"]:checked {
+  background: var(--color-accent);
+}
+.markdown-body input[type="checkbox"]:checked::after {
+  content: ''; display: block;
+  width: 5px; height: 9px;
+  border: solid #fff; border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translateY(-1px);
+}
+
+/* Footnotes */
+.doc-footnotes { margin-top: var(--space-7); }
+.doc-footnotes-title {
+  font-size: 1.1rem; font-weight: 700; color: var(--color-text-primary);
+  margin-bottom: var(--space-3);
+}
+.doc-footnotes-list { padding-left: var(--space-5); color: var(--color-text-secondary); font-size: 0.88rem; list-style: decimal; }
+.doc-footnote-item { margin-bottom: var(--space-2); line-height: 1.6; scroll-margin-top: calc(var(--header-height) + 32px); }
+.doc-footnote-item p { margin: 0; display: inline; }
+.doc-footnote-backref { font-size: 0.85rem; text-decoration: none; margin-left: 4px; }
+.doc-footnote-ref { font-size: 0.75rem; line-height: 1; scroll-margin-top: calc(var(--header-height) + 32px); }
+.doc-footnote-ref a {
+  color: var(--color-accent); text-decoration: none; font-weight: 600;
+  padding: 0 2px;
+}
+.doc-footnote-ref a:hover { color: var(--color-accent-hover); text-decoration: underline; }
+
+/* Definition lists */
+.doc-def-list { margin-block: var(--space-4); }
+.doc-def-list dt {
+  font-weight: 700; color: var(--color-text-primary);
+  margin-bottom: var(--space-1);
+}
+.doc-def-list dd {
+  margin-left: var(--space-5); color: var(--color-text-secondary);
+  margin-bottom: var(--space-2); line-height: 1.6;
+}
+

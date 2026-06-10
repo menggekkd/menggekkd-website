@@ -1,0 +1,111 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   Responsive — Tablet (≤ 1024px)
+   ══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+  .dp-hero-banner { padding: calc(var(--header-height) + 36px) var(--space-4) 36px; }
+  .dp-content-shell { max-width: 100%; padding: var(--space-5) var(--space-4); }
+  .dp-portal-grid { grid-template-columns: repeat(2, 1fr); }
+  .dp-recent-grid { grid-template-columns: repeat(2, 1fr); }
+  .dp-hero-title { font-size: 2rem; }
+
+  /* Section listing */
+  .dp-docs-layout { grid-template-columns: 190px 1fr; gap: 18px; }
+  .dp-blog-layout { grid-template-columns: 190px 1fr 50px; gap: 18px; }
+  .dp-blog-grid { grid-template-columns: repeat(2, 1fr); }
+  .dp-section-hero { gap: 16px; }
+  .dp-section-hero-icon { width: 50px; height: 50px; font-size: 1.4rem; }
+  .dp-doc-list { grid-template-columns: repeat(2, 1fr); }
+  .dp-blog-grid { grid-template-columns: 1fr; }
+  .dp-wiki-grid { grid-template-columns: repeat(2, 1fr); }
+  .dp-lab-grid { grid-template-columns: repeat(2, 1fr); }
+  .dp-projects-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Responsive — Mobile (≤ 768px)
+   ══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .dp-hero-banner { padding: calc(var(--header-height) + 24px) var(--space-3) 28px; }
+  .dp-content-shell { padding: var(--space-4) var(--space-3); gap: 32px; }
+  .dp-hero { padding: 32px 0 20px; }
+  .dp-hero-inner { max-width: 100%; }
+  .dp-hero-title { font-size: 1.6rem; }
+  .dp-hero-sub { font-size: 0.92rem; margin-bottom: 20px; }
+  .dp-hero-search { padding: 12px 14px; }
+  .dp-search-hint { display: none; }
+  .dp-portal-grid { grid-template-columns: 1fr; gap: 10px; }
+  .dp-portal-card { padding: 16px; }
+  .dp-portal-card-icon { width: 38px; height: 38px; font-size: 1rem; }
+  .dp-recent-grid { grid-template-columns: 1fr; }
+  .dp-section { gap: 12px; }
+  .dp-section-header h2 { font-size: 1rem; }
+
+  /* Section listing — all single column, sidebar stacks above */
+  .dp-section-hero { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .dp-docs-layout { grid-template-columns: 1fr; gap: 16px; }
+  .dp-blog-layout { grid-template-columns: 1fr; gap: 16px; }
+  .dp-docs-sidebar { position: static; max-height: none; display: flex; flex-direction: row; flex-wrap: wrap; gap: 4px; padding: 8px; background: none; }
+  .dp-sidebar-header { display: none; }
+  .dp-sidebar-tree { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+  .dp-timeline { display: none; }
+  .dp-sidebar-all { display: none; }
+  .dp-sidebar-sub { display: none; }
+  .dp-sidebar-count { display: none; }
+  .dp-section-hero-icon { width: 44px; height: 44px; font-size: 1.2rem; }
+  .dp-section-hero-text h1 { font-size: 1.5rem; }
+  .dp-section-hero-text p { font-size: 0.85rem; }
+  .dp-section-hero-actions { width: 100%; }
+  .dp-doc-list { grid-template-columns: 1fr; }
+  .dp-doc-card { padding: 16px; }
+  .dp-doc-card-title { font-size: 0.9rem; }
+  .dp-blog-grid { grid-template-columns: 1fr; }
+  .dp-wiki-grid { grid-template-columns: 1fr; gap: 14px; }
+  .dp-wiki-category { padding: 16px; }
+  .dp-lab-grid { grid-template-columns: 1fr; }
+  .dp-lab-card { padding: 16px; }
+  .dp-projects-grid { grid-template-columns: 1fr; }
+  .dp-project-card-cover { height: 150px; }
+  .dp-project-card-body { padding: 18px 20px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Responsive — Small Mobile (≤ 480px)
+   ══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 480px) {
+  .dp-hero-banner { padding: calc(var(--header-height) + 16px) var(--space-2) 22px; }
+  .dp-content-shell { padding: var(--space-3) var(--space-2); gap: 24px; }
+  .dp-hero { padding: 24px 0 16px; }
+  .dp-hero-title { font-size: 1.4rem; }
+  .dp-hero-sub { font-size: 0.85rem; }
+  .dp-portal-card { padding: 14px; gap: 12px; }
+  .dp-portal-card-title { font-size: 0.9rem; }
+  .dp-portal-card-desc { font-size: 0.76rem; }
+  .dp-recent-card { padding: 10px 12px; }
+  .dp-recent-title { font-size: 0.84rem; }
+  .dp-empty { padding: 40px 12px; }
+  .dp-empty i { font-size: 2rem; }
+  .dp-empty h3 { font-size: 1rem; }
+  .dp-empty p { font-size: 0.84rem; }
+
+  /* Section listing */
+  .dp-section-hero { gap: 10px; }
+  .dp-section-hero-icon { width: 38px; height: 38px; font-size: 1.05rem; }
+  .dp-section-hero-text h1 { font-size: 1.3rem; }
+  .dp-doc-card { padding: 14px; }
+  .dp-doc-card-title { font-size: 0.84rem; }
+  .dp-doc-card-summary { font-size: 0.74rem; }
+  .dp-blog-card { padding: 14px; gap: 10px; }
+  .dp-blog-card-thumb { width: 40px; height: 40px; }
+  .dp-blog-card-title { font-size: 0.84rem; }
+  .dp-blog-card-summary { font-size: 0.74rem; }
+  .dp-wiki-category { padding: 14px; }
+  .dp-wiki-cat-title { font-size: 0.88rem; }
+  .dp-wiki-link { padding: 8px 10px; }
+  .dp-wiki-link-title { font-size: 0.78rem; }
+  .dp-lab-card { padding: 14px; }
+  .dp-lab-card-title { font-size: 0.88rem; }
+  .dp-project-card-cover { height: 130px; }
+  .dp-project-card-body { padding: 16px; }
+  .dp-project-card-title { font-size: 0.95rem; }
+  .dp-project-card-desc { font-size: 0.8rem; }
+}

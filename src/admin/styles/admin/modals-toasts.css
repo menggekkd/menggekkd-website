@@ -1,0 +1,56 @@
+/* ══════════════════════════════════════════════════════════════════════
+   Modal / Overlay
+   ══════════════════════════════════════════════════════════════════════ */
+.admin-modal-overlay {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55);
+  display: flex; align-items: center; justify-content: center; z-index: 200;
+  animation: a-fade-in 0.2s ease;
+}
+.admin-modal {
+  background: var(--a-surface); border-radius: var(--a-radius-xl);
+  box-shadow: var(--a-shadow); max-width: 680px; width: 92%;
+  max-height: 85vh; overflow-y: auto; padding: 28px 32px;
+  display: flex; flex-direction: column; gap: 20px;
+  animation: a-slide-up 0.25s ease;
+}
+.admin-modal-wide { max-width: 900px; }
+.admin-modal-header { display: flex; align-items: center; justify-content: space-between; }
+.admin-modal-header h3 { font-size: 1.05rem; font-weight: 600; }
+.admin-modal-close {
+  background: none; border: none; color: var(--a-text-2); font-size: 1.3rem;
+  cursor: pointer; padding: 4px 8px; border-radius: 6px; transition: background var(--a-trans);
+}
+.admin-modal-close:hover { background: var(--a-glass-h); color: var(--a-text); }
+.admin-modal-body { display: flex; flex-direction: column; gap: 14px; }
+.admin-modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.admin-modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+@keyframes a-fade-in { from{opacity:0} to{opacity:1} }
+@keyframes a-slide-up { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Toast
+   ══════════════════════════════════════════════════════════════════════ */
+.admin-toast-container {
+  position: fixed; top: 20px; right: 20px; z-index: 300;
+  display: flex; flex-direction: column;
+}
+.admin-toast {
+  padding: 12px 18px; border-radius: var(--a-radius);
+  font-size: 0.84rem; font-weight: 500;
+  
+  animation: a-slide-up 0.25s ease; max-width: 380px;
+  margin-bottom: 8px;
+  max-height: 200px; overflow: hidden;
+  transition: max-height 0.3s ease, opacity 0.3s ease, margin-bottom 0.3s ease, padding 0.3s ease;
+}
+.admin-toast--exit {
+  max-height: 0 !important;
+  opacity: 0;
+  margin-bottom: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.admin-toast.success { background: rgba(64,144,64,0.13); color: var(--a-success); }
+.admin-toast.error   { background: rgba(170,51,51,0.13); color: var(--a-danger); }
+.admin-toast.info    { background: rgba(38,105,128,0.13); color: var(--a-accent); }
+
