@@ -21,6 +21,7 @@ const baselineDir = join(artifactRoot, 'baseline')
 const currentDir = join(artifactRoot, 'current')
 const diffDir = join(artifactRoot, 'diff')
 const reportPath = join(artifactRoot, 'report.json')
+const maxMismatchedPixels = 100
 
 const viewports = [
   { name: 'desktop', width: 1440, height: 1000 },
@@ -124,6 +125,41 @@ const workProcesses = [
 
 const targets = [
   {
+    id: 'public-home',
+    app: 'public',
+    path: '/',
+    fullPage: false,
+    waitFor: '.home-hero',
+  },
+  {
+    id: 'public-portfolio',
+    app: 'public',
+    path: '/portfolio.html',
+    fullPage: false,
+    waitFor: '.portfolio-container .masonry-grid',
+  },
+  {
+    id: 'public-illustrations',
+    app: 'public',
+    path: '/works/illustrations.html',
+    fullPage: false,
+    waitFor: '.works-container .masonry-grid',
+  },
+  {
+    id: 'public-3d',
+    app: 'public',
+    path: '/works/3d.html',
+    fullPage: false,
+    waitFor: '.works-process-grid',
+  },
+  {
+    id: 'public-videos',
+    app: 'public',
+    path: '/works/videos.html',
+    fullPage: false,
+    waitFor: '.embeds-grid',
+  },
+  {
     id: 'admin-login',
     app: 'admin',
     path: '/',
@@ -192,6 +228,7 @@ const mimeTypes = new Map([
 async function main() {
   await buildApps()
 
+  const publicServer = await serve(join(root, 'dist'), 4629)
   const adminServer = await serve(join(root, 'dist-admin'), 4630)
   const docsServer = await serve(join(root, 'dist-docs'), 4631)
   const browser = await chromium.launch({ headless: true })
@@ -220,6 +257,7 @@ async function main() {
     }
   } finally {
     await browser.close()
+    await publicServer.close()
     await adminServer.close()
     await docsServer.close()
   }
@@ -227,6 +265,7 @@ async function main() {
 
 async function buildApps() {
   await run('npx', ['tsc', '--noEmit'])
+  await run('npx', ['vite', 'build', '--base', '/'])
   await run('npx', ['vite', 'build', '--config', 'vite.admin.config.ts', '--base', '/'])
   await rename(join(root, 'dist-admin', 'admin.html'), join(root, 'dist-admin', 'index.html'))
   await run('npm', ['run', 'build:docs'])
@@ -297,16 +336,21 @@ async function captureTarget(browser, target, viewport, outputDir) {
   await installMockApi(page)
   await prepareState(page, target)
 
-  const baseUrl = target.app === 'admin' ? 'http://127.0.0.1:4630' : 'http://127.0.0.1:4631'
+  const baseUrl = {
+    admin: 'http://127.0.0.1:4630',
+    docs: 'http://127.0.0.1:4631',
+    public: 'http://127.0.0.1:4629',
+  }[target.app]
   const url = `${baseUrl}${target.path}`
   const filename = `${target.id}-${viewport.name}.png`
   const outputPath = join(outputDir, filename)
 
-  await page.goto(url, { waitUntil: 'networkidle' })
+  await page.goto(url, { waitUntil: 'domcontentloaded' })
+  await freezeVisualMotion(page)
   if (target.action) await target.action(page)
   await page.waitForSelector(target.waitFor, { state: 'visible', timeout: 10000 })
   await settlePage(page)
-  await page.screenshot({ path: outputPath, fullPage: true, animations: 'disabled' })
+  await page.screenshot({ path: outputPath, fullPage: target.fullPage !== false, animations: 'disabled' })
   await context.close()
 
   return {
@@ -320,6 +364,13 @@ async function captureTarget(browser, target, viewport, outputDir) {
 async function installMockApi(page) {
   await page.route('**/*', async route => {
     const url = new URL(route.request().url())
+    if (isEmbedFrameUrl(url)) {
+      return route.fulfill({
+        status: 200,
+        headers: { 'Content-Type': 'text/html; charset=utf-8' },
+        body: '<!doctype html><html><body style="margin:0;background:#111;color:#fff;font:16px sans-serif;display:grid;place-items:center;height:100vh">Visual fixture</body></html>',
+      })
+    }
     if (!isApiUrl(url)) return route.continue()
     const response = apiResponse(url, route.request().method())
     const origin = route.request().headers().origin || ''
@@ -335,6 +386,15 @@ async function installMockApi(page) {
       body: JSON.stringify(response.body),
     })
   })
+}
+
+function isEmbedFrameUrl(url) {
+  return (
+    url.hostname.includes('youtube.com') ||
+    url.hostname.includes('youtube-nocookie.com') ||
+    url.hostname.includes('player.bilibili.com') ||
+    url.hostname.includes('sketchfab.com')
+  )
 }
 
 function isApiUrl(url) {
@@ -408,7 +468,52 @@ async function navigateAdmin(page, id) {
 
 async function settlePage(page) {
   await page.evaluate(() => document.fonts?.ready)
+  await waitForImages(page)
   await page.waitForTimeout(250)
+}
+
+async function freezeVisualMotion(page) {
+  await page.addStyleTag({
+    content: `
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        caret-color: transparent !important;
+        scroll-behavior: auto !important;
+      }
+    `,
+  })
+}
+
+async function waitForImages(page) {
+  await page.evaluate(async () => {
+    const images = Array.from(document.images)
+    images.forEach(image => {
+      image.loading = 'eager'
+    })
+
+    await Promise.all(images.map(image => new Promise(resolve => {
+      if (image.complete) {
+        resolve()
+        return
+      }
+
+      const timeout = window.setTimeout(resolve, 5000)
+      const done = () => {
+        window.clearTimeout(timeout)
+        resolve()
+      }
+      image.addEventListener('load', done, { once: true })
+      image.addEventListener('error', done, { once: true })
+    }).then(async () => {
+      if (image.decode) await image.decode().catch(() => undefined)
+    })))
+
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur()
+    }
+  })
+  await page.mouse.move(0, 0)
 }
 
 async function compareResults(results) {
@@ -416,7 +521,7 @@ async function compareResults(results) {
   const report = {
     mode,
     createdAt: new Date().toISOString(),
-    threshold: { mismatchedPixels: 0 },
+    threshold: { mismatchedPixels: maxMismatchedPixels },
     results: [],
   }
 
@@ -444,6 +549,7 @@ async function compareResults(results) {
       const diff = await writePixelDiff(baselinePath, currentPath, diffPath)
       entry.mismatchedPixels = diff.mismatchedPixels
       entry.totalPixels = diff.totalPixels
+      entry.passed = diff.sameDimensions && diff.mismatchedPixels <= maxMismatchedPixels
       entry.note = diff.sameDimensions
         ? `${diff.mismatchedPixels}/${diff.totalPixels} pixels changed`
         : `Image dimensions changed from ${diff.baselineWidth}x${diff.baselineHeight} to ${diff.currentWidth}x${diff.currentHeight}`

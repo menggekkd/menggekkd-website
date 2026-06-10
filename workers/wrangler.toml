@@ -1,4 +1,7 @@
-# Cloudflare Worker — Admin API
+# LEGACY Cloudflare Worker — Admin API
+#
+# Do not deploy this for the current site. The active API lives in ../worker
+# and is deployed through `npm run worker:deploy`.
 name = "menggekkd-admin-api"
 main = "api/index.ts"
 compatibility_date = "2025-01-01"

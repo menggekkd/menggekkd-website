@@ -3,6 +3,7 @@ import {
   docFolderListSchema,
   docFolderPatchSchema,
   documentFolderPayloadSchema,
+  type AdminDocument,
 } from '../../../src/shared/contracts/index.ts'
 import { hasAuth, requireAuth } from '../auth/requireAuth.ts'
 import { json, parseJsonBody } from '../http/json.ts'
@@ -34,6 +35,7 @@ interface DocFolder {
 
 const DOCS_CACHE_KEY = 'cache:documents'
 const DOCS_PUBLIC_CACHE_KEY = 'cache:documents:public'
+type D1Statement = ReturnType<D1Database['prepare']>
 
 function docRowToRecord(row: DocRow): Record<string, unknown> {
   let meta: Record<string, unknown> = {}
@@ -65,6 +67,62 @@ async function populateDocFolders(db: D1Database, docs: Record<string, unknown>[
   for (const doc of docs) {
     (doc as { folders: string[] }).folders = map.get(doc.slug as string) || []
   }
+}
+
+function buildDocumentReplacementStatements(db: D1Database, data: AdminDocument[]): D1Statement[] {
+  const statements: D1Statement[] = []
+
+  for (const doc of data) {
+    statements.push(db.prepare(
+      `INSERT OR REPLACE INTO documents
+       (slug, meta, content_en, content_zh, section, visibility, seo_enabled, seo_title_en, seo_title_zh, seo_desc_en, seo_desc_zh, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).bind(
+      doc.slug,
+      JSON.stringify(doc.meta),
+      doc.rawContent.en,
+      doc.rawContent.zh,
+      doc.section,
+      doc.visibility,
+      doc.seo.enabled !== false ? 1 : 0,
+      doc.seo.title.en,
+      doc.seo.title.zh,
+      doc.seo.description.en,
+      doc.seo.description.zh,
+      doc.createdAt,
+      doc.updatedAt,
+    ))
+
+    statements.push(db.prepare(`DELETE FROM document_folders WHERE doc_slug = ?`).bind(doc.slug))
+    for (const fid of doc.folders) {
+      if (fid) {
+        statements.push(db.prepare(
+          `INSERT OR IGNORE INTO document_folders (doc_slug, folder_id) VALUES (?, ?)`
+        ).bind(doc.slug, fid))
+      }
+    }
+  }
+
+  const slugs = data.map(d => d.slug).filter(Boolean)
+  if (slugs.length > 0) {
+    const placeholders = slugs.map(() => '?').join(',')
+    statements.push(db.prepare(
+      `DELETE FROM documents WHERE slug NOT IN (${placeholders})`
+    ).bind(...slugs))
+  } else {
+    statements.push(db.prepare(`DELETE FROM documents`))
+  }
+
+  return statements
+}
+
+function buildDocFolderReplacementStatements(db: D1Database, section: string, data: DocFolder[]): D1Statement[] {
+  return [
+    db.prepare(`DELETE FROM doc_folders WHERE section = ?`).bind(section),
+    ...data.map(folder => db.prepare(
+      `INSERT INTO doc_folders (id, section, name, parent_id, created_at) VALUES (?, ?, ?, ?, ?)`
+    ).bind(folder.id, section, folder.name, folder.parent_id || null, folder.created_at)),
+  ]
 }
 
 export function registerDocumentRoutes(router: Router): void {
@@ -134,45 +192,7 @@ export function registerDocumentRoutes(router: Router): void {
     if (!parsed.ok) return parsed.response
     const data = parsed.data
 
-    for (const doc of data) {
-      await env.DB.prepare(
-        `INSERT OR REPLACE INTO documents
-         (slug, meta, content_en, content_zh, section, visibility, seo_enabled, seo_title_en, seo_title_zh, seo_desc_en, seo_desc_zh, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-      ).bind(
-        doc.slug,
-        JSON.stringify(doc.meta),
-        doc.rawContent.en,
-        doc.rawContent.zh,
-        doc.section,
-        doc.visibility,
-        doc.seo.enabled !== false ? 1 : 0,
-        doc.seo.title.en,
-        doc.seo.title.zh,
-        doc.seo.description.en,
-        doc.seo.description.zh,
-        doc.createdAt,
-        doc.updatedAt,
-      ).run()
-
-      const docFolders = doc.folders
-      await env.DB.prepare(`DELETE FROM document_folders WHERE doc_slug = ?`).bind(doc.slug).run()
-      for (const fid of docFolders) {
-        if (fid) await env.DB.prepare(
-          `INSERT OR IGNORE INTO document_folders (doc_slug, folder_id) VALUES (?, ?)`
-        ).bind(doc.slug, fid).run()
-      }
-    }
-
-    const slugs = data.map(d => d.slug).filter(Boolean)
-    if (slugs.length > 0) {
-      const placeholders = slugs.map(() => '?').join(',')
-      await env.DB.prepare(
-        `DELETE FROM documents WHERE slug NOT IN (${placeholders})`
-      ).bind(...slugs).run()
-    } else {
-      await env.DB.prepare(`DELETE FROM documents`).run()
-    }
+    await env.DB.batch(buildDocumentReplacementStatements(env.DB, data))
 
     await env.DATA_KV.delete(DOCS_CACHE_KEY)
     await env.DATA_KV.delete(DOCS_PUBLIC_CACHE_KEY)
@@ -203,13 +223,13 @@ export function registerDocumentRoutes(router: Router): void {
     const data = parsed.data
 
     const section = new URL(request.url).searchParams.get('section') || 'docs'
-    await env.DB.prepare(`DELETE FROM doc_folders WHERE section = ?`).bind(section).run()
-
-    for (const f of data) {
-      await env.DB.prepare(
-        `INSERT INTO doc_folders (id, section, name, parent_id, created_at) VALUES (?, ?, ?, ?, ?)`
-      ).bind(f.id, section, f.name, f.parentId || null, f.createdAt).run()
-    }
+    await env.DB.batch(buildDocFolderReplacementStatements(env.DB, section, data.map(folder => ({
+      id: folder.id,
+      section,
+      name: folder.name,
+      parent_id: folder.parentId,
+      created_at: folder.createdAt,
+    }))))
     return json({ ok: true, count: data.length })
   })
 

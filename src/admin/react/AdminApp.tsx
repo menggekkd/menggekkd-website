@@ -66,7 +66,7 @@ export function AdminApp(): ReactElement {
     let cancelled = false
     Promise.resolve(activeRoute.render(content, { onNavigate: navigate })).catch(error => {
       if (cancelled) return
-      content.innerHTML = `<div class="admin-empty-state" style="padding:32px"><i class="fa-solid fa-triangle-exclamation"></i><h3>Failed to load</h3><p>${error instanceof Error ? error.message : 'Unknown error'}</p></div>`
+      content.replaceChildren(createRouteErrorElement(error))
     })
 
     return () => {
@@ -122,4 +122,22 @@ export function AdminApp(): ReactElement {
       title={activeRoute.title}
     />
   )
+}
+
+function createRouteErrorElement(error: unknown): HTMLElement {
+  const root = document.createElement('div')
+  root.className = 'admin-empty-state'
+  root.style.padding = '32px'
+
+  const icon = document.createElement('i')
+  icon.className = 'fa-solid fa-triangle-exclamation'
+
+  const title = document.createElement('h3')
+  title.textContent = 'Failed to load'
+
+  const message = document.createElement('p')
+  message.textContent = error instanceof Error ? error.message : 'Unknown error'
+
+  root.append(icon, title, message)
+  return root
 }

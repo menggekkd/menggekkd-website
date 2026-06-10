@@ -161,6 +161,28 @@ describe('AdminApp', () => {
     expect(routeMocks.renderImageManager).toHaveBeenCalledTimes(2)
   })
 
+  it('renders route load errors as text instead of executable markup', async () => {
+    routeMocks.renderImageManager.mockRejectedValueOnce(
+      new Error('Failed <img src=x onerror="window.__routeErrorInjected = true">'),
+    )
+
+    await act(async () => {
+      root.render(<AdminApp />)
+    })
+
+    await waitFor(() => rootElement.querySelector('#dashboard-page') !== null)
+
+    click([...rootElement.querySelectorAll('.admin-nav-item')]
+      .find(item => item.textContent?.includes('Image Hosting')) ?? null)
+
+    await waitFor(() => rootElement.querySelector('.admin-empty-state') !== null)
+
+    const errorState = rootElement.querySelector('.admin-empty-state')
+    expect(errorState?.textContent).toContain('Failed <img src=x onerror="window.__routeErrorInjected = true">')
+    expect(errorState?.querySelector('img')).toBeNull()
+    expect((window as typeof window & { __routeErrorInjected?: boolean }).__routeErrorInjected).toBeUndefined()
+  })
+
   it('returns to the login island when auth expires', async () => {
     await act(async () => {
       root.render(<AdminApp />)

@@ -15,6 +15,11 @@ npm run visual:compare
 
 ## Covered Screens
 
+- Public home
+- Public portfolio
+- Public illustrations
+- Public 3D works
+- Public videos
 - Admin login
 - Admin dashboard
 - Admin document manager
@@ -23,7 +28,15 @@ npm run visual:compare
 - Docs section listing
 - Docs article page
 
-Each screen is captured at desktop `1440x1000` and mobile `390x844`.
+Each screen is captured at desktop `1440x1000` and mobile `390x844`, for 24
+screenshots total. Public screens use viewport screenshots; admin and docs
+screens use full-page screenshots.
+
+Third-party embed frames are replaced with stable local fixtures during capture
+so YouTube, Bilibili, or Sketchfab UI changes do not create unrelated diffs.
+The compare threshold allows up to 100 changed pixels per screenshot to absorb
+tiny webfont/icon antialiasing noise while still failing meaningful visual
+drift.
 
 ## Rules
 
