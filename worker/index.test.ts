@@ -398,4 +398,113 @@ describe('Worker contract validation', () => {
       'delete:cache:documents:unlisted',
     ])
   })
+
+  it('upserts one document without replacing unrelated documents', async () => {
+    const token = await createToken()
+    const batchedSql: string[] = []
+    const cacheEvents: string[] = []
+    const env = {
+      ...createEnv(),
+      DATA_KV: {
+        async get() { return null },
+        async put() {},
+        async delete(key: string) {
+          cacheEvents.push(`delete:${key}`)
+        },
+      },
+      DB: {
+        prepare(sql: string) {
+          return {
+            sql,
+            bindings: [] as unknown[],
+            bind(...values: unknown[]) {
+              this.bindings = values
+              return this
+            },
+            async all() { return { results: [] } },
+            async first() { return null },
+            async run() { return {} },
+          }
+        },
+        async batch(statements: Array<{ sql: string }>) {
+          batchedSql.push(...statements.map(statement => statement.sql))
+          return statements.map(() => ({}))
+        },
+      },
+    }
+
+    const { response, body } = await fetchJson('/api/documents/handoff', {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        slug: 'handoff',
+        meta: { title: 'Handoff' },
+        rawContent: { en: 'English body', zh: '中文內容' },
+        section: 'docs',
+        visibility: 'public',
+        folders: ['root-guides'],
+        seo: {
+          enabled: true,
+          title: { en: 'Handoff', zh: '交接' },
+          description: { en: 'Handoff note', zh: '交接說明' },
+        },
+        createdAt: '2026-06-10T00:00:00.000Z',
+        updatedAt: '2026-06-10T00:00:00.000Z',
+      }),
+    }, env)
+
+    expect(response.status).toBe(200)
+    expect(body).toEqual({ ok: true, count: 1 })
+    expect(batchedSql.some(sql => sql.includes('DELETE FROM documents WHERE slug NOT IN'))).toBe(false)
+    expect(batchedSql).toEqual(expect.arrayContaining([
+      expect.stringContaining('INSERT OR REPLACE INTO documents'),
+      expect.stringContaining('DELETE FROM document_folders WHERE doc_slug = ?'),
+      expect.stringContaining('INSERT OR IGNORE INTO document_folders'),
+    ]))
+    expect(cacheEvents).toContain('delete:cache:documents:public')
+  })
+
+  it('deletes one document without replacing unrelated documents', async () => {
+    const token = await createToken()
+    const batchedSql: string[] = []
+    const env = {
+      ...createEnv(),
+      DATA_KV: {
+        async get() { return null },
+        async put() {},
+        async delete() {},
+      },
+      DB: {
+        prepare(sql: string) {
+          return {
+            sql,
+            bindings: [] as unknown[],
+            bind(...values: unknown[]) {
+              this.bindings = values
+              return this
+            },
+            async all() { return { results: [] } },
+            async first() { return null },
+            async run() { return {} },
+          }
+        },
+        async batch(statements: Array<{ sql: string }>) {
+          batchedSql.push(...statements.map(statement => statement.sql))
+          return statements.map(() => ({}))
+        },
+      },
+    }
+
+    const { response, body } = await fetchJson('/api/documents/handoff', {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    }, env)
+
+    expect(response.status).toBe(200)
+    expect(body).toEqual({ ok: true, count: 1 })
+    expect(batchedSql).toEqual([
+      'DELETE FROM document_folders WHERE doc_slug = ?',
+      'DELETE FROM documents WHERE slug = ?',
+    ])
+  })
 })

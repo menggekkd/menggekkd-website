@@ -113,6 +113,62 @@ async function apiPut<T>(path: string, data: T[], parser: (input: unknown) => T[
   }
 }
 
+async function apiPutOne<T>(path: string, data: T, parser: (input: unknown) => T): Promise<T> {
+  try {
+    const payload = parser(data)
+    const token = getToken()
+    const res = await fetch(`${API_BASE}${path}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(payload),
+      credentials: 'include',
+    })
+    if (!res.ok) {
+      console.error(`[Bridge] PUT ${path} failed: HTTP ${res.status}`, await res.text().catch(() => ''))
+      if (res.status === 401) {
+        localStorage.removeItem(AUTH_TOKEN_KEY)
+        document.cookie = 'admin_auth=; domain=.menggekkd.me; path=/; max-age=0; SameSite=Lax; Secure'
+        window.dispatchEvent(new CustomEvent('admin-auth-expired'))
+      }
+      throw new Error(`API ${res.status}`)
+    }
+    parseResponse(countedOkResponseSchema, await res.json())
+    return payload
+  } catch (e) {
+    console.error(`[Bridge] PUT ${path} network error:`, e)
+    throw e
+  }
+}
+
+async function apiDelete(path: string): Promise<void> {
+  try {
+    const token = getToken()
+    const res = await fetch(`${API_BASE}${path}`, {
+      method: 'DELETE',
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      credentials: 'include',
+    })
+    if (!res.ok) {
+      console.error(`[Bridge] DELETE ${path} failed: HTTP ${res.status}`, await res.text().catch(() => ''))
+      if (res.status === 401) {
+        localStorage.removeItem(AUTH_TOKEN_KEY)
+        document.cookie = 'admin_auth=; domain=.menggekkd.me; path=/; max-age=0; SameSite=Lax; Secure'
+        window.dispatchEvent(new CustomEvent('admin-auth-expired'))
+      }
+      throw new Error(`API ${res.status}`)
+    }
+    parseResponse(countedOkResponseSchema, await res.json())
+  } catch (e) {
+    console.error(`[Bridge] DELETE ${path} network error:`, e)
+    throw e
+  }
+}
+
 const cache = {
   artworks: [] as Artwork[],
   embeds: [] as EmbedItem[],
@@ -286,16 +342,26 @@ export async function fetchAdminDocument(slug: string): Promise<AdminDocument | 
 }
 
 export async function saveAdminDocument(doc: AdminDocument): Promise<void> {
+  const snapshot = await apiPutOne(
+    `/api/documents/${encodeURIComponent(doc.slug)}`,
+    cloneValue(doc),
+    input => parseResponse(adminDocumentSchema, input),
+  )
   const nextDocuments = cloneList(cache.documents)
   const idx = nextDocuments.findIndex(d => d.slug === doc.slug)
-  if (idx >= 0) nextDocuments[idx] = cloneValue(doc)
-  else nextDocuments.push(cloneValue(doc))
-  await saveAdminDocuments(nextDocuments)
+  if (idx >= 0) nextDocuments[idx] = snapshot
+  else nextDocuments.push(snapshot)
+  cache.documents = nextDocuments
+  lsSet(LS_KEYS.documents, nextDocuments)
+  dispatchChange(LS_KEYS.documents)
 }
 
 export async function deleteAdminDocument(slug: string): Promise<void> {
+  await apiDelete(`/api/documents/${encodeURIComponent(slug)}`)
   const filtered = cache.documents.filter(d => d.slug !== slug)
-  await saveAdminDocuments(filtered)
+  cache.documents = cloneList(filtered)
+  lsSet(LS_KEYS.documents, filtered)
+  dispatchChange(LS_KEYS.documents)
 }
 
 export async function fetchDocFolders(section: string): Promise<DocFolder[]> {

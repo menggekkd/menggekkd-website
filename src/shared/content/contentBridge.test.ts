@@ -2,6 +2,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Artwork } from '../../data/artworks.ts'
+import type { AdminDocument } from '../contracts/index.ts'
 
 const artwork: Artwork = {
   id: 'admin-artwork',
@@ -13,6 +14,22 @@ const artwork: Artwork = {
   category: 'illustrations',
   aspectRatio: 1,
   featured: true,
+}
+
+const documentRecord: AdminDocument = {
+  slug: 'handoff',
+  meta: { title: 'Handoff' },
+  rawContent: { en: 'English body', zh: '中文內容' },
+  section: 'docs',
+  visibility: 'public',
+  folders: ['root-guides'],
+  seo: {
+    enabled: true,
+    title: { en: 'Handoff', zh: '交接' },
+    description: { en: 'Handoff note', zh: '交接說明' },
+  },
+  createdAt: '2026-06-10T00:00:00.000Z',
+  updatedAt: '2026-06-10T00:00:00.000Z',
 }
 
 function jsonResponse(data: unknown): Response {
@@ -106,5 +123,40 @@ describe('contentBridge resilient public reads', () => {
     await expect(bridge.saveAdminArtworks([artwork])).rejects.toThrow('API 503')
     expect(bridge.getAdminArtworks()).toEqual([])
     expect(localStorage.getItem('admin_data_artworks')).toBeNull()
+  })
+
+  it('saves a single document through the document-specific API path', async () => {
+    const fetchMock = vi.fn<typeof fetch>(async () => jsonResponse({ ok: true, count: 1 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    const bridge = await loadBridge()
+
+    await bridge.saveAdminDocument(documentRecord)
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain('/api/documents/handoff')
+    expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ method: 'PUT' })
+    expect(bridge.getAdminDocuments()).toEqual([documentRecord])
+  })
+
+  it('deletes a single document through the document-specific API path', async () => {
+    localStorage.setItem('admin_data_documents', JSON.stringify([documentRecord]))
+    const fetchMock = vi.fn<typeof fetch>(async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.includes('/api/artworks') || url.includes('/api/embeds') || url.includes('/api/work-processes')) {
+        return jsonResponse([])
+      }
+      if (url.includes('/api/documents?')) return jsonResponse([documentRecord])
+      return jsonResponse({ ok: true, count: 1 })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const bridge = await loadBridge()
+    await bridge.initDataBridge()
+    await bridge.deleteAdminDocument('handoff')
+
+    const writeCall = fetchMock.mock.calls.find(call => String(call[0]).includes('/api/documents/handoff'))
+    expect(writeCall?.[1]).toMatchObject({ method: 'DELETE' })
+    expect(bridge.getAdminDocuments()).toEqual([])
   })
 })

@@ -1,4 +1,5 @@
 import {
+  adminDocumentSchema,
   adminDocumentListSchema,
   docFolderListSchema,
   docFolderPatchSchema,
@@ -47,6 +48,10 @@ const DOCS_LIST_CACHE_KEYS = [
 ]
 type D1Statement = ReturnType<D1Database['prepare']>
 
+async function invalidateDocumentListCaches(env: { DATA_KV: KVNamespace }): Promise<void> {
+  await Promise.all(DOCS_LIST_CACHE_KEYS.map(key => env.DATA_KV.delete(key)))
+}
+
 function documentListCacheKey(visibility: string | null): string {
   if (visibility === 'public') return DOCS_PUBLIC_CACHE_KEY
   if (visibility === 'private') return DOCS_PRIVATE_CACHE_KEY
@@ -86,38 +91,53 @@ async function populateDocFolders(db: D1Database, docs: Record<string, unknown>[
   }
 }
 
+function buildDocumentUpsertStatements(db: D1Database, doc: AdminDocument): D1Statement[] {
+  const statements: D1Statement[] = []
+
+  statements.push(db.prepare(
+    `INSERT OR REPLACE INTO documents
+     (slug, meta, content_en, content_zh, section, visibility, seo_enabled, seo_title_en, seo_title_zh, seo_desc_en, seo_desc_zh, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).bind(
+    doc.slug,
+    JSON.stringify(doc.meta),
+    doc.rawContent.en,
+    doc.rawContent.zh,
+    doc.section,
+    doc.visibility,
+    doc.seo.enabled !== false ? 1 : 0,
+    doc.seo.title.en,
+    doc.seo.title.zh,
+    doc.seo.description.en,
+    doc.seo.description.zh,
+    doc.createdAt,
+    doc.updatedAt,
+  ))
+
+  statements.push(db.prepare(`DELETE FROM document_folders WHERE doc_slug = ?`).bind(doc.slug))
+  for (const fid of doc.folders) {
+    if (fid) {
+      statements.push(db.prepare(
+        `INSERT OR IGNORE INTO document_folders (doc_slug, folder_id) VALUES (?, ?)`
+      ).bind(doc.slug, fid))
+    }
+  }
+
+  return statements
+}
+
+function buildDocumentDeleteStatements(db: D1Database, slug: string): D1Statement[] {
+  return [
+    db.prepare(`DELETE FROM document_folders WHERE doc_slug = ?`).bind(slug),
+    db.prepare(`DELETE FROM documents WHERE slug = ?`).bind(slug),
+  ]
+}
+
 function buildDocumentReplacementStatements(db: D1Database, data: AdminDocument[]): D1Statement[] {
   const statements: D1Statement[] = []
 
   for (const doc of data) {
-    statements.push(db.prepare(
-      `INSERT OR REPLACE INTO documents
-       (slug, meta, content_en, content_zh, section, visibility, seo_enabled, seo_title_en, seo_title_zh, seo_desc_en, seo_desc_zh, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    ).bind(
-      doc.slug,
-      JSON.stringify(doc.meta),
-      doc.rawContent.en,
-      doc.rawContent.zh,
-      doc.section,
-      doc.visibility,
-      doc.seo.enabled !== false ? 1 : 0,
-      doc.seo.title.en,
-      doc.seo.title.zh,
-      doc.seo.description.en,
-      doc.seo.description.zh,
-      doc.createdAt,
-      doc.updatedAt,
-    ))
-
-    statements.push(db.prepare(`DELETE FROM document_folders WHERE doc_slug = ?`).bind(doc.slug))
-    for (const fid of doc.folders) {
-      if (fid) {
-        statements.push(db.prepare(
-          `INSERT OR IGNORE INTO document_folders (doc_slug, folder_id) VALUES (?, ?)`
-        ).bind(doc.slug, fid))
-      }
-    }
+    statements.push(...buildDocumentUpsertStatements(db, doc))
   }
 
   const slugs = data.map(d => d.slug).filter(Boolean)
@@ -202,6 +222,22 @@ export function registerDocumentRoutes(router: Router): void {
     return json(docs[0])
   })
 
+  router.addRoute('PUT', '/api/documents/:slug', async (request, env, params) => {
+    const authErr = await requireAuth(request, env)
+    if (authErr) return authErr
+    const parsed = await parseJsonBody(request, adminDocumentSchema)
+    if (!parsed.ok) return parsed.response
+    const doc = parsed.data
+    if (doc.slug !== params.slug) {
+      return json({ error: 'Document slug mismatch' }, 400)
+    }
+
+    await env.DB.batch(buildDocumentUpsertStatements(env.DB, doc))
+    await invalidateDocumentListCaches(env)
+
+    return json({ ok: true, count: 1 })
+  })
+
   router.addRoute('PUT', '/api/documents', async (request, env, _params) => {
     const authErr = await requireAuth(request, env)
     if (authErr) return authErr
@@ -211,9 +247,19 @@ export function registerDocumentRoutes(router: Router): void {
 
     await env.DB.batch(buildDocumentReplacementStatements(env.DB, data))
 
-    await Promise.all(DOCS_LIST_CACHE_KEYS.map(key => env.DATA_KV.delete(key)))
+    await invalidateDocumentListCaches(env)
 
     return json({ ok: true, count: data.length })
+  })
+
+  router.addRoute('DELETE', '/api/documents/:slug', async (request, env, params) => {
+    const authErr = await requireAuth(request, env)
+    if (authErr) return authErr
+
+    await env.DB.batch(buildDocumentDeleteStatements(env.DB, params.slug))
+    await invalidateDocumentListCaches(env)
+
+    return json({ ok: true, count: 1 })
   })
 
   router.addRoute('GET', '/api/doc-folders', async (request, env, _params) => {
