@@ -11,11 +11,11 @@ import { mountPublicPage } from '../site/react/mountPublicPage.tsx'
 import { SeoEffect } from '../site/react/seo.tsx'
 import { useLang } from '../site/react/useLang.ts'
 import { getSafeNavigationUrl, isSameSiteNavigationUrl } from '../utils/safeUrl.ts'
+import { calculateAge, createBirthDate, getDayOptions } from './ageGateDate.ts'
 
 const currentYear = new Date().getFullYear()
 const years = Array.from({ length: 101 }, (_, index) => currentYear - index)
 const months = Array.from({ length: 12 }, (_, index) => index + 1)
-const days = Array.from({ length: 31 }, (_, index) => index + 1)
 
 function AgeGatePage(): ReactElement | null {
   const lang = useLang()
@@ -33,6 +33,7 @@ function AgeGatePage(): ReactElement | null {
   const [day, setDay] = useState('1')
   const [denied, setDenied] = useState(false)
   const [seconds, setSeconds] = useState(5)
+  const days = useMemo(() => getDayOptions(Number(year), Number(month)), [month, year])
 
   useEffect(() => {
     if (sessionStorage.getItem('ageVerified') === 'true') {
@@ -65,18 +66,23 @@ function AgeGatePage(): ReactElement | null {
     return () => window.clearInterval(interval)
   }, [denied, lang])
 
+  useEffect(() => {
+    const maxDay = days.at(-1) ?? 31
+    if (Number(day) > maxDay) {
+      setDay(String(maxDay))
+    }
+  }, [day, days])
+
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault()
 
-    const birthDate = new Date(Number(year), Number(month) - 1, Number(day))
-    const today = new Date()
-    let age = today.getFullYear() - birthDate.getFullYear()
-    const monthDelta = today.getMonth() - birthDate.getMonth()
-    if (monthDelta < 0 || (monthDelta === 0 && today.getDate() < birthDate.getDate())) {
-      age -= 1
+    const birthDate = createBirthDate(Number(year), Number(month), Number(day))
+    if (!birthDate) {
+      setDenied(true)
+      return
     }
 
-    if (age >= 18) {
+    if (calculateAge(birthDate) >= 18) {
       sessionStorage.setItem('ageVerified', 'true')
       window.location.href = safeTargetURL
       return
