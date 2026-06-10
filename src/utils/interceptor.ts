@@ -2,6 +2,8 @@
  * Global External Link Interceptor
  * Intercepts all clicks on <a> tags that point to external domains.
  */
+import { isSameSiteNavigationUrl } from './safeUrl.ts'
+
 export function setupExternalLinkInterceptor() {
   document.addEventListener('click', (e) => {
     const target = e.target as HTMLElement
@@ -19,12 +21,7 @@ export function setupExternalLinkInterceptor() {
       // Parse the URL against current origin to resolve relative links correctly
       const url = new URL(anchor.href) // anchor.href returns fully resolved URL
 
-      const isSameSiteHost = (host: string): boolean => {
-        if (host === window.location.hostname) return true
-        return host === 'menggekkd.me' || host === 'www.menggekkd.me'
-      }
-
-      if (url.hostname && !isSameSiteHost(url.hostname)) {
+      if (url.hostname && !isSameSiteNavigationUrl(url.toString())) {
         e.preventDefault()
         
         const redirectUrl = `/redirect?target=${encodeURIComponent(url.toString())}`

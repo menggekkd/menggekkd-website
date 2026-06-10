@@ -25,7 +25,9 @@ export function isSameSiteNavigationUrl(rawTarget: string | null, baseHref = win
 
   try {
     const url = new URL(rawTarget, baseHref)
-    return (url.protocol === 'http:' || url.protocol === 'https:') && SAME_SITE_HOSTS.has(url.hostname)
+    const baseUrl = new URL(baseHref)
+    return (url.protocol === 'http:' || url.protocol === 'https:')
+      && (url.hostname === baseUrl.hostname || SAME_SITE_HOSTS.has(url.hostname))
   } catch {
     return false
   }
