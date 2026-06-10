@@ -1,7 +1,8 @@
 /**
- * Cloudflare Worker — Admin API
+ * LEGACY Cloudflare Worker — Admin API
  * ─────────────────────────────────────────────────────────────────────────────
- * Deploy with: npx wrangler deploy
+ * Kept only for historical context and the legacy auth regression test.
+ * Do not deploy this for the current site; use worker/ via npm run worker:deploy.
  *
  * Free tier limits:
  *   - 100,000 requests/day

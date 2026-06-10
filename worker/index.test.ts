@@ -216,4 +216,71 @@ describe('Worker contract validation', () => {
     expect(body).toEqual({ error: 'Invalid payload' })
     expect(putCalled).toBe(false)
   })
+
+  it('writes document replacements through a D1 batch before clearing caches', async () => {
+    const token = await createToken()
+    const dbEvents: string[] = []
+    const cacheEvents: string[] = []
+    const env = {
+      ...createEnv(),
+      DATA_KV: {
+        async get() { return null },
+        async put() {},
+        async delete(key: string) {
+          cacheEvents.push(`delete:${key}`)
+        },
+      },
+      DB: {
+        prepare(sql: string) {
+          const statement = {
+            sql,
+            bindings: [] as unknown[],
+            bind(...values: unknown[]) {
+              this.bindings = values
+              return this
+            },
+            async all() { return { results: [] } },
+            async first() { return null },
+            async run() {
+              dbEvents.push(`run:${sql}`)
+              return {}
+            },
+          }
+          return statement
+        },
+        async batch(statements: Array<{ sql: string }>) {
+          dbEvents.push(`batch:${statements.length}`)
+          return statements.map(() => ({}))
+        },
+      },
+    }
+
+    const { response, body } = await fetchJson('/api/documents', {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify([{
+        slug: 'handoff',
+        meta: { title: 'Handoff' },
+        rawContent: { en: 'English body', zh: '中文內容' },
+        section: 'docs',
+        visibility: 'public',
+        folders: ['root-guides'],
+        seo: {
+          enabled: true,
+          title: { en: 'Handoff', zh: '交接' },
+          description: { en: 'Handoff note', zh: '交接說明' },
+        },
+        createdAt: '2026-06-10T00:00:00.000Z',
+        updatedAt: '2026-06-10T00:00:00.000Z',
+      }]),
+    }, env)
+
+    expect(response.status).toBe(200)
+    expect(body).toEqual({ ok: true, count: 1 })
+    expect(dbEvents).toEqual(['batch:4'])
+    expect(cacheEvents).toEqual([
+      'delete:cache:documents',
+      'delete:cache:documents:public',
+    ])
+  })
 })

@@ -6,6 +6,20 @@ import { requireAuth } from '../auth/requireAuth.ts'
 import { json, parseJsonBody } from '../http/json.ts'
 import type { Router } from '../router.ts'
 
+type D1Statement = ReturnType<D1Database['prepare']>
+
+function buildImageFolderReplacementStatements(
+  db: D1Database,
+  data: Array<{ id: string; name: string; parentId: string | null; createdAt: string }>,
+): D1Statement[] {
+  return [
+    db.prepare(`DELETE FROM folders`),
+    ...data.map(folder => db.prepare(
+      `INSERT INTO folders (id, name, parent_id, created_at) VALUES (?, ?, ?, ?)`
+    ).bind(folder.id, folder.name, folder.parentId || null, folder.createdAt)),
+  ]
+}
+
 export function registerImageFolderRoutes(router: Router): void {
   router.addRoute('GET', '/api/image-folders', async (_request, env, _params) => {
     const { results } = await env.DB.prepare(
@@ -28,13 +42,7 @@ export function registerImageFolderRoutes(router: Router): void {
     if (!parsed.ok) return parsed.response
     const data = parsed.data
 
-    await env.DB.prepare(`DELETE FROM folders`).run()
-
-    for (const folder of data) {
-      await env.DB.prepare(
-        `INSERT INTO folders (id, name, parent_id, created_at) VALUES (?, ?, ?, ?)`
-      ).bind(folder.id, folder.name, folder.parentId || null, folder.createdAt).run()
-    }
+    await env.DB.batch(buildImageFolderReplacementStatements(env.DB, data))
 
     return json({ ok: true, count: data.length })
   })
