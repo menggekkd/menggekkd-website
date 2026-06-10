@@ -5,7 +5,7 @@
   display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;
 }
 .admin-stat-card {
-  background: var(--a-glass); 
+  background: var(--a-glass);
   border-radius: var(--a-radius-lg); box-shadow: var(--a-shadow-sm);
   padding: 20px; display: flex; flex-direction: column; gap: 8px;
 }
@@ -44,4 +44,3 @@
 .admin-table th.resizing .admin-col-handle { background: var(--a-accent); }
 .admin-table tr:nth-child(even) td { background: rgba(255, 255, 255, 0.025); }
 .admin-table tr:hover td { background: rgba(255, 255, 255, 0.06); }
-
