@@ -13,7 +13,7 @@ where to make changes and which checks to run.
 
 ## Main Architecture Boundaries
 
-- `src/site/react/` mounts public React pages without changing the Vite MPA
+- `src/site/runtime/` mounts public React pages without changing the Vite MPA
   HTML-entry model.
 - `src/admin/react/` contains the admin React shell and route components. New
   admin surfaces should be React components routed through

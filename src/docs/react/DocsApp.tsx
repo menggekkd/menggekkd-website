@@ -1,7 +1,7 @@
 import { type ReactElement, useEffect, useState } from 'react'
 import { getLang, setLang, type Lang } from '../../data/i18n.ts'
 import { DocumentPageIsland } from '../../components/DocumentPageIsland.tsx'
-import { usePublicContentVersion } from '../../site/react/usePublicContentVersion.ts'
+import { usePublicContentVersion } from '../../site/runtime/usePublicContentVersion.ts'
 import {
   fetchDocFolders,
   fetchPublicDocument,

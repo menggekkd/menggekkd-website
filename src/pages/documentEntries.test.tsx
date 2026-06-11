@@ -56,11 +56,11 @@ vi.mock('../components/Footer.ts', () => ({
   mountFooter: pageEntryMocks.footer,
 }))
 
-vi.mock('../site/react/mountPublicPage.tsx', () => ({
+vi.mock('../site/runtime/mountPublicPage.tsx', () => ({
   mountPublicPage: pageEntryMocks.mountPublicPage,
 }))
 
-vi.mock('../site/react/useLang.ts', () => ({
+vi.mock('../site/runtime/useLang.ts', () => ({
   useLang: vi.fn(() => pageEntryMocks.currentLang),
 }))
 

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react'
 import { navItems, type NavItem } from '../data/navigation.ts'
 import { setLang, type Lang } from '../data/i18n.ts'
-import { useLang } from '../site/react/useLang.ts'
+import { useLang } from '../site/runtime/useLang.ts'
 
 interface NavigationIslandProps {
   onClose: () => void

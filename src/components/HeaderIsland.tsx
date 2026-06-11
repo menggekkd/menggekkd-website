@@ -2,7 +2,7 @@ import { useState, type ReactElement } from 'react'
 import avatarSrc from '../assets/icons/profile/PFP_MengGeKKD.webp'
 import { i18n } from '../data/i18n.ts'
 import { navItems, type NavItem } from '../data/navigation.ts'
-import { useLang } from '../site/react/useLang.ts'
+import { useLang } from '../site/runtime/useLang.ts'
 import { getPlatformIcon } from '../utils/platform.ts'
 import { toggleNavigation } from './Navigation.ts'
 

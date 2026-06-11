@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { i18n, setLang, type Lang } from '../data/i18n.ts'
-import { useLang } from '../site/react/useLang.ts'
+import { useLang } from '../site/runtime/useLang.ts'
 import { getPlatformIcon } from '../utils/platform.ts'
 import { toggleNavigation } from './Navigation.ts'
 

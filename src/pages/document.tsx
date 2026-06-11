@@ -9,9 +9,9 @@ import { mountHeader } from '../components/Header.ts'
 import templateMarkdown from '../content/documents/document-template.md?raw'
 import { parseMarkdownDocument } from '../data/document.ts'
 import type { Lang } from '../data/i18n.ts'
-import { mountPublicPage } from '../site/react/mountPublicPage.tsx'
-import { useLang } from '../site/react/useLang.ts'
-import { usePublicContentVersion } from '../site/react/usePublicContentVersion.ts'
+import { mountPublicPage } from '../site/runtime/mountPublicPage.tsx'
+import { useLang } from '../site/runtime/useLang.ts'
+import { usePublicContentVersion } from '../site/runtime/usePublicContentVersion.ts'
 import {
   fetchPublicDocument,
   getPublicDocument,

@@ -8,8 +8,8 @@ import { mountFooter } from '../components/Footer.ts'
 import { mountHeader } from '../components/Header.ts'
 import templateMarkdown from '../content/documents/privacy-policy.md?raw'
 import { parseMarkdownDocument } from '../data/document.ts'
-import { mountPublicPage } from '../site/react/mountPublicPage.tsx'
-import { useLang } from '../site/react/useLang.ts'
+import { mountPublicPage } from '../site/runtime/mountPublicPage.tsx'
+import { useLang } from '../site/runtime/useLang.ts'
 import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
 
 setupExternalLinkInterceptor()

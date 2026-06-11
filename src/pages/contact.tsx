@@ -8,9 +8,9 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactEle
 import { mountFooter } from '../components/Footer.ts'
 import { mountHeader } from '../components/Header.ts'
 import { getPlatformIcon } from '../utils/platform.ts'
-import { mountPublicPage } from '../site/react/mountPublicPage.tsx'
-import { SeoEffect } from '../site/react/seo.tsx'
-import { useLang } from '../site/react/useLang.ts'
+import { mountPublicPage } from '../site/runtime/mountPublicPage.tsx'
+import { SeoEffect } from '../site/runtime/seo.tsx'
+import { useLang } from '../site/runtime/useLang.ts'
 import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
 
 interface TurnstileOptions {

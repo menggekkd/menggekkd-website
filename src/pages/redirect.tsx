@@ -6,9 +6,9 @@ import '../styles/standalone.css'
 
 import type { ReactElement } from 'react'
 import thinkingIcon from '../assets/icons/ui/Icon_mengmoji-thinking.webp'
-import { mountPublicPage } from '../site/react/mountPublicPage.tsx'
-import { SeoEffect } from '../site/react/seo.tsx'
-import { useLang } from '../site/react/useLang.ts'
+import { mountPublicPage } from '../site/runtime/mountPublicPage.tsx'
+import { SeoEffect } from '../site/runtime/seo.tsx'
+import { useLang } from '../site/runtime/useLang.ts'
 import { getSafeNavigationUrl } from '../utils/safeUrl.ts'
 
 function RedirectPage(): ReactElement {

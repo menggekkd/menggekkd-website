@@ -6,9 +6,9 @@ import '../styles/standalone.css'
 
 import { useEffect, useState, type ReactElement } from 'react'
 import sorryIcon from '../assets/icons/ui/Icon_mengmoji-sorry.webp'
-import { mountPublicPage } from '../site/react/mountPublicPage.tsx'
-import { SeoEffect } from '../site/react/seo.tsx'
-import { useLang } from '../site/react/useLang.ts'
+import { mountPublicPage } from '../site/runtime/mountPublicPage.tsx'
+import { SeoEffect } from '../site/runtime/seo.tsx'
+import { useLang } from '../site/runtime/useLang.ts'
 
 function NotFoundPage(): ReactElement {
   const lang = useLang()
