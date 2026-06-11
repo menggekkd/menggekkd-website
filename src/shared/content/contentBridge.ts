@@ -31,8 +31,8 @@ import {
   type AdminDocument,
   type DocFolder,
 } from '../contracts/index.ts'
-import { API_BASE, AUTH_TOKEN_KEY } from '../api/config.ts'
-import { authHeaders, getAuthToken } from '../api/authToken.ts'
+import { API_BASE } from '../api/config.ts'
+import { authHeaders, clearAuthToken, getAuthToken } from '../api/authToken.ts'
 import { mergeCatalogItems } from './catalogTombstones.ts'
 
 export type { AdminDocument, DocFolder } from '../contracts/index.ts'
@@ -100,11 +100,7 @@ async function apiPut<T>(path: string, data: T[], parser: (input: unknown) => T[
     })
     if (!res.ok) {
       console.error(`[Bridge] PUT ${path} failed: HTTP ${res.status}`, await res.text().catch(() => ''))
-      if (res.status === 401) {
-        localStorage.removeItem(AUTH_TOKEN_KEY)
-        document.cookie = 'admin_auth=; domain=.menggekkd.me; path=/; max-age=0; SameSite=Lax; Secure'
-        window.dispatchEvent(new CustomEvent('admin-auth-expired'))
-      }
+      if (res.status === 401) expireAdminAuth()
       throw new Error(`API ${res.status}`)
     }
     parseResponse(countedOkResponseSchema, await res.json())
@@ -129,11 +125,7 @@ async function apiPutOne<T>(path: string, data: T, parser: (input: unknown) => T
     })
     if (!res.ok) {
       console.error(`[Bridge] PUT ${path} failed: HTTP ${res.status}`, await res.text().catch(() => ''))
-      if (res.status === 401) {
-        localStorage.removeItem(AUTH_TOKEN_KEY)
-        document.cookie = 'admin_auth=; domain=.menggekkd.me; path=/; max-age=0; SameSite=Lax; Secure'
-        window.dispatchEvent(new CustomEvent('admin-auth-expired'))
-      }
+      if (res.status === 401) expireAdminAuth()
       throw new Error(`API ${res.status}`)
     }
     parseResponse(countedOkResponseSchema, await res.json())
@@ -156,11 +148,7 @@ async function apiDelete(path: string): Promise<void> {
     })
     if (!res.ok) {
       console.error(`[Bridge] DELETE ${path} failed: HTTP ${res.status}`, await res.text().catch(() => ''))
-      if (res.status === 401) {
-        localStorage.removeItem(AUTH_TOKEN_KEY)
-        document.cookie = 'admin_auth=; domain=.menggekkd.me; path=/; max-age=0; SameSite=Lax; Secure'
-        window.dispatchEvent(new CustomEvent('admin-auth-expired'))
-      }
+      if (res.status === 401) expireAdminAuth()
       throw new Error(`API ${res.status}`)
     }
     parseResponse(countedOkResponseSchema, await res.json())
@@ -168,6 +156,11 @@ async function apiDelete(path: string): Promise<void> {
     console.error(`[Bridge] DELETE ${path} network error:`, e)
     throw e
   }
+}
+
+function expireAdminAuth(): void {
+  clearAuthToken()
+  window.dispatchEvent(new CustomEvent('admin-auth-expired'))
 }
 
 const cache = {

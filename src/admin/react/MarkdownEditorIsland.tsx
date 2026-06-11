@@ -2,15 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement } fr
 import { deleteContent as deleteContentFromAPI, listContent, saveContent } from '../utils/api.ts'
 import type { ContentRecord } from '../utils/api.ts'
 import { showToast } from '../components/Toast.ts'
-
-function renderMD(markdown: string): string {
-  return markdown.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/^### (.+)$/gm, '<h3>$1</h3>').replace(/^## (.+)$/gm, '<h2>$1</h2>').replace(/^# (.+)$/gm, '<h1>$1</h1>')
-    .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>')
-    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1">').replace(/^&gt; (.+)$/gm, '<blockquote>$1</blockquote>')
-    .replace(/^---$/gm, '<hr>').replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>')
-}
+import { markdownToHtml } from '../../utils/markdown.ts'
 
 export function MarkdownEditorIsland(): ReactElement {
   const [items, setItems] = useState<ContentRecord[]>([])
@@ -221,7 +213,7 @@ export function MarkdownEditorIsland(): ReactElement {
           </div>
           <div className="admin-editor-pane">
             <div className="admin-editor-pane-header">Preview</div>
-            <div className="admin-editor-preview" id="md-preview" dangerouslySetInnerHTML={{ __html: `<p>${renderMD(body)}</p>` }} />
+            <div className="admin-editor-preview" id="md-preview" dangerouslySetInnerHTML={{ __html: markdownToHtml(body) }} />
           </div>
         </div>
       </div>

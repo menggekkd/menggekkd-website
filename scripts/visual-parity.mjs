@@ -604,6 +604,9 @@ function printCompareSummary(report) {
   }
   console.error(`Visual parity failed: ${failed.length}/${report.results.length} screenshots changed.`)
   console.error(`Report: ${reportPath}`)
+  if (failed.some(item => item.note === 'Missing baseline image')) {
+    console.error('Missing visual baselines. Run `npm run visual:baseline` on this machine before `npm run visual:compare`, then review the captured screenshots before accepting them.')
+  }
   for (const item of failed) {
     console.error(`- ${item.id} (${item.viewport}): ${item.note}`)
   }

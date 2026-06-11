@@ -1,3 +1,6 @@
+-- Canonical D1 bootstrap schema. The same SQL is versioned as
+-- worker/migrations/0001_initial.sql for repeatable local/remote setup.
+
 -- Image Hosting v2: Nested folders + multi-folder membership
 
 CREATE TABLE folders (

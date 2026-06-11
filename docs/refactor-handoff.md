@@ -10,8 +10,6 @@ where to make changes and which checks to run.
 - Admin app route: `/admin/`, served from `dist/admin/index.html`
 - Docs portal route: `/docs/`, served from `dist/docs/index.html`
 - Active data API Worker: `worker/`, deployed with `npm run worker:deploy`
-- Legacy admin Worker: `workers/`, retained only for historical context and
-  the legacy auth regression test. Do not deploy it for the current site.
 
 ## Main Architecture Boundaries
 
@@ -42,16 +40,18 @@ where to make changes and which checks to run.
 - Local Admin live testing now works against Wrangler dev: Worker CORS accepts
   localhost origins, and the `dev-local-admin` token is accepted only when the
   Worker request URL is local (`localhost`, `127.0.0.1`, or `::1`).
-- `workers/` is explicitly documented as legacy so the active `worker/`
-  deployment path is harder to confuse.
+- The legacy `workers/` admin API copy was removed. The only deployable data
+  API Worker source is `worker/`.
 
 ## Verification Commands
 
 Run these before handing off or deploying:
 
 ```bash
-npm test
+npm run test
 npm run build
+npm run worker:typecheck
+npm run worker:dry-run
 npm run visual:baseline
 npm run visual:compare
 ```
@@ -66,7 +66,7 @@ screenshot for tiny webfont/icon antialiasing noise.
 For a browser-level admin check, run the Worker and Vite app together:
 
 ```bash
-cd worker && npx wrangler dev --ip 127.0.0.1 --port 8787
+cd worker && wrangler dev --ip 127.0.0.1 --port 8787
 npm run dev -- --host 127.0.0.1 --port 5174 --strictPort
 ```
 
@@ -89,6 +89,5 @@ apply the missing document columns/tables before testing document APIs.
 - The public, admin, and docs apps now share one Cloudflare Pages project and
   one Vite output. Keep admin/docs on path routes unless URL and deploy
   contracts are intentionally redesigned.
-- If `workers/` is no longer needed, remove it in a separate cleanup change
-  after confirming no Cloudflare dashboard project still points at
-  `workers/wrangler.toml`.
+- Historical references to the old `workers/` directory should not be restored
+  unless a separate Cloudflare project is intentionally revived.

@@ -16,4 +16,6 @@ export const API_BASE = resolveApiBase({
 })
 
 export const AUTH_TOKEN_KEY = 'admin_auth_token'
+// Browser-readable marker only. The Worker auth cookie is HttpOnly and named
+// separately in worker/src/constants.ts.
 export const AUTH_COOKIE_KEY = 'admin_auth'

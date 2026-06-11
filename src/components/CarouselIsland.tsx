@@ -78,7 +78,7 @@ export function CarouselIsland({
         }}
       >
         <div className="carousel-track" style={{ transform: `translateX(-${current * 100}%)` }}>
-          {featured.map(artwork => {
+          {featured.map((artwork, index) => {
             const slideTitle = getLocalized(artwork.title)
 
             return (
@@ -92,8 +92,9 @@ export function CarouselIsland({
                   className="carousel-slide-img"
                   src={artwork.url}
                   alt={slideTitle}
-                  loading="lazy"
+                  loading={index === 0 ? 'eager' : 'lazy'}
                   decoding="async"
+                  fetchPriority={index === 0 ? 'high' : 'auto'}
                 />
                 <div className="carousel-slide-caption" aria-hidden="true">
                   <span className="carousel-slide-caption-title">{slideTitle}</span>

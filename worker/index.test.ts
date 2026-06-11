@@ -24,6 +24,7 @@ const rows: MockRow[] = [
   makeDoc('private-doc', 'private'),
 ]
 const JWT_SECRET = 'test-secret'
+const LOGIN_PASSWORD = 'correct horse battery staple'
 
 function makeDoc(slug: string, visibility: string): MockRow {
   return {
@@ -81,6 +82,31 @@ function createEnv() {
     },
     ADMIN_PASSWORD_HASH: 'unused',
     JWT_SECRET,
+  }
+}
+
+async function sha256Hex(value: string): Promise<string> {
+  const encoder = new TextEncoder()
+  const buffer = await crypto.subtle.digest('SHA-256', encoder.encode(value))
+  return Array.from(new Uint8Array(buffer)).map(byte => byte.toString(16).padStart(2, '0')).join('')
+}
+
+function createKvStore() {
+  const values = new Map<string, string>()
+
+  return {
+    values,
+    namespace: {
+      async get(key: string) {
+        return values.get(key) || null
+      },
+      async put(key: string, value: string) {
+        values.set(key, value)
+      },
+      async delete(key: string) {
+        values.delete(key)
+      },
+    },
   }
 }
 
@@ -506,5 +532,66 @@ describe('Worker contract validation', () => {
       'DELETE FROM document_folders WHERE doc_slug = ?',
       'DELETE FROM documents WHERE slug = ?',
     ])
+  })
+})
+
+describe('admin login rate limiting', () => {
+  it('throttles repeated failed logins from the same client', async () => {
+    const kv = createKvStore()
+    const env = {
+      ...createEnv(),
+      DATA_KV: kv.namespace,
+      ADMIN_PASSWORD_HASH: await sha256Hex(LOGIN_PASSWORD),
+    }
+    const init = {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'CF-Connecting-IP': '203.0.113.10',
+      },
+      body: JSON.stringify({ password: 'wrong password' }),
+    }
+
+    for (let i = 0; i < 5; i++) {
+      const { response, body } = await fetchJson('/api/auth/login', init, env)
+      expect(response.status).toBe(401)
+      expect(body).toEqual({ error: 'Invalid password' })
+    }
+
+    const { response, body } = await fetchJson('/api/auth/login', init, env)
+
+    expect(response.status).toBe(429)
+    expect(body).toEqual({ error: 'Too many login attempts. Please try again later.' })
+  })
+
+  it('clears failed login counters after successful login', async () => {
+    const kv = createKvStore()
+    const env = {
+      ...createEnv(),
+      DATA_KV: kv.namespace,
+      ADMIN_PASSWORD_HASH: await sha256Hex(LOGIN_PASSWORD),
+    }
+    const headers = {
+      'Content-Type': 'application/json',
+      'CF-Connecting-IP': '203.0.113.20',
+    }
+
+    const failed = await fetchJson('/api/auth/login', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ password: 'wrong password' }),
+    }, env)
+    expect(failed.response.status).toBe(401)
+    expect([...kv.values.keys()]).toContain('auth:failed-login:203.0.113.20')
+
+    const passed = await fetchJson('/api/auth/login', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ password: LOGIN_PASSWORD }),
+    }, env)
+
+    expect(passed.response.status).toBe(200)
+    expect(passed.response.headers.get('Set-Cookie')).toContain('admin_token=')
+    expect(kv.values.has('auth:failed-login:203.0.113.20')).toBe(false)
   })
 })

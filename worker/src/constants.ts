@@ -1,4 +1,6 @@
 export const AUTH_COOKIE_NAME = 'admin_token'
+export const AUTH_FAILED_LOGIN_LIMIT = 5
+export const AUTH_FAILED_LOGIN_WINDOW_SECONDS = 15 * 60
 export const MAX_JSON_BYTES = 512 * 1024
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024
 export const MAX_UPLOAD_FILES = 10

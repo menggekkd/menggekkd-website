@@ -1,6 +1,17 @@
 import { resolve } from 'path'
+import { readFileSync } from 'fs'
 import { describe, expect, it } from 'vitest'
-import config from '../../vite.config.ts'
+import config, { SITEMAP_DYNAMIC_ROUTES } from '../../vite.config.ts'
+
+const htmlEntryRoutes: Record<string, string> = {
+  main: '/',
+  portfolio: '/portfolio',
+  about: '/about',
+  contact: '/contact',
+  illustrations: '/works/illustrations',
+  '3d': '/works/3d',
+  videos: '/works/videos',
+}
 
 describe('single Pages build contract', () => {
   it('builds admin and docs as path-based entries inside the main Pages output', () => {
@@ -14,5 +25,35 @@ describe('single Pages build contract', () => {
     const input = config.build?.rollupOptions?.input as Record<string, string>
 
     expect(Object.values(input)).not.toContain(resolve(__dirname, '../../admin.html'))
+  })
+
+  it('does not duplicate static MPA routes as manual sitemap dynamic routes', () => {
+    const input = config.build?.rollupOptions?.input as Record<string, string>
+    const builtRoutes = Object.keys(input)
+      .map(name => htmlEntryRoutes[name])
+      .filter((route): route is string => Boolean(route))
+    const duplicateRoutes = SITEMAP_DYNAMIC_ROUTES.filter(route => builtRoutes.includes(route))
+
+    expect(new Set(SITEMAP_DYNAMIC_ROUTES).size).toBe(SITEMAP_DYNAMIC_ROUTES.length)
+    expect(duplicateRoutes).toEqual([])
+  })
+
+  it('keeps crawler-readable social metadata in works page HTML', () => {
+    const files = [
+      '../../works/illustrations.html',
+      '../../works/3d.html',
+      '../../works/videos.html',
+    ]
+
+    for (const file of files) {
+      const html = readFileSync(resolve(__dirname, file), 'utf8')
+
+      expect(html).toContain('<meta property="og:type" content="website" />')
+      expect(html).toContain('<meta property="og:image" content="https://menggekkd.me/social-preview.webp" />')
+      expect(html).toContain('<meta property="og:site_name" content="MengGe_KKD" />')
+      expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />')
+      expect(html).toContain('<meta name="twitter:image" content="https://menggekkd.me/social-preview.webp" />')
+      expect(html).toContain('<meta name="twitter:site" content="@MengGekkd" />')
+    }
   })
 })

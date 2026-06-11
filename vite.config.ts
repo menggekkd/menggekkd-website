@@ -3,29 +3,25 @@ import { resolve } from 'path'
 import react from '@vitejs/plugin-react'
 import Sitemap from 'vite-plugin-sitemap'
 
+export const SITEMAP_DYNAMIC_ROUTES: string[] = []
+
+const SITEMAP_EXCLUDE_ROUTES = [
+  '/404',
+  '/redirect',
+  '/document',
+  '/age-gate',
+  '/privacy-policy',
+  '/admin',
+  '/docs',
+]
+
 export default defineConfig({
   plugins: [
     react(),
     Sitemap({
       hostname: 'https://menggekkd.me',
-      exclude: [
-        '/404',
-        '/redirect',
-        '/document',
-        '/age-gate',
-        '/privacy-policy',
-        '/admin',
-        '/docs',
-      ],
-      dynamicRoutes: [
-        '/',
-        '/about',
-        '/portfolio',
-        '/works/illustrations',
-        '/works/3d',
-        '/works/videos',
-        '/contact',
-      ]
+      exclude: SITEMAP_EXCLUDE_ROUTES,
+      dynamicRoutes: SITEMAP_DYNAMIC_ROUTES,
     })
   ],
   build: {

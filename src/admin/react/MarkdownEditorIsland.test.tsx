@@ -90,4 +90,24 @@ describe('MarkdownEditorIsland', () => {
     expect(rootElement.textContent).toContain('Cloudflare Page')
     expect(rootElement.textContent).not.toContain('Local Only')
   })
+
+  it('renders the preview with the sanitized document markdown engine', async () => {
+    await act(async () => {
+      root.render(<MarkdownEditorIsland />)
+    })
+
+    await waitFor(() => rootElement.textContent?.includes('Cloudflare Page') ?? false)
+
+    const textarea = rootElement.querySelector<HTMLTextAreaElement>('#md-editor')!
+    await act(async () => {
+      textarea.value = '<img src=x onerror="window.__previewInjected = true">\n\n```ts\nconsole.log("safe")\n```'
+      textarea.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+
+    const preview = rootElement.querySelector<HTMLElement>('#md-preview')!
+    expect(preview.innerHTML).not.toContain('onerror')
+    expect(preview.querySelector('.doc-code-block')).toBeTruthy()
+    expect(preview.querySelector('.doc-code-copy')).toBeTruthy()
+    expect(preview.textContent).toContain('console.log("safe")')
+  })
 })

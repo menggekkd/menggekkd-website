@@ -6,7 +6,9 @@
 /* ── MiSans Variable Font ─────────────────────────────────────────────── */
 @font-face {
   font-family: 'MiSans';
-  src: url('/fonts/MiSansVF.ttf') format('truetype');
+  src:
+    url('/fonts/MiSansVF.woff2') format('woff2'),
+    url('/fonts/MiSansVF.ttf') format('truetype');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -15,7 +17,9 @@
 /* ── JetBrains Mono Variable Font ────────────────────────────────────── */
 @font-face {
   font-family: 'JetBrains Mono';
-  src: url('/fonts/JetBrainsMono[wght].ttf') format('truetype');
+  src:
+    url('/fonts/JetBrainsMono[wght].woff2') format('woff2'),
+    url('/fonts/JetBrainsMono[wght].ttf') format('truetype');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;

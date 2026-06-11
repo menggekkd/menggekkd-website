@@ -6,17 +6,29 @@
   "scripts": {
     "dev": "vite",
     "test": "vitest run",
-    "build": "tsc && vite build",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && vite build",
     "build:admin": "npm run build",
     "build:docs": "npm run build",
     "visual:baseline": "node scripts/visual-parity.mjs baseline",
     "visual:compare": "node scripts/visual-parity.mjs compare",
+    "assets:thumbs": "node scripts/generate-artwork-thumbnails.mjs",
+    "assets:fonts": "node scripts/generate-font-assets.mjs",
+    "assets:generate": "npm run assets:thumbs && npm run assets:fonts",
+    "d1:migrations:plan": "node scripts/d1-migrate.mjs --print --local",
+    "d1:migrations:local": "node scripts/d1-migrate.mjs --local",
+    "d1:migrations:remote": "node scripts/d1-migrate.mjs --remote",
     "preview": "vite preview",
-    "worker:dev": "cd worker && npx wrangler dev",
-    "worker:deploy": "cd worker && npx wrangler deploy"
+    "worker:typecheck": "cd worker && tsc --noEmit",
+    "worker:dry-run": "cd worker && wrangler deploy --dry-run",
+    "worker:dev": "cd worker && wrangler dev",
+    "worker:deploy": "cd worker && wrangler deploy",
+    "security:audit": "npm audit",
+    "verify": "npm run test && npm run build && npm run worker:typecheck && npm run worker:dry-run && npm run security:audit"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260608.1",
+    "@fortawesome/fontawesome-free": "^7.2.0",
     "@types/node": "^25.7.0",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
@@ -24,10 +36,13 @@
     "jsdom": "^29.1.1",
     "playwright": "^1.60.0",
     "pngjs": "^7.0.0",
+    "sharp": "^0.35.0",
+    "ttf2woff2": "^8.0.1",
     "typescript": "~6.0.2",
     "vite": "^8.0.10",
     "vite-plugin-sitemap": "^0.8.1",
-    "vitest": "^4.1.8"
+    "vitest": "^4.1.8",
+    "wrangler": "^4.99.0"
   },
   "dependencies": {
     "dompurify": "^3.4.8",

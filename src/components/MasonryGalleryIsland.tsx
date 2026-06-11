@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactElement } from 'react'
 import type { Artwork } from '../data/artworks.ts'
 import { getLocalized } from '../data/i18n.ts'
+import { getArtworkThumbnailSrc } from '../utils/artworkAssets.ts'
 import { openLightbox } from './Lightbox.ts'
 
 export interface MasonryGalleryIslandProps {
@@ -100,7 +101,7 @@ function MasonryItem({ artwork, artworks }: MasonryItemProps): ReactElement {
       >
         <img
           className={`masonry-img${isLoaded ? ' is-loaded' : ''}`}
-          src={artwork.thumbnail}
+          src={getArtworkThumbnailSrc(artwork)}
           alt={title}
           loading="lazy"
           decoding="async"
