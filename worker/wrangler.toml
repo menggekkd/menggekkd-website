@@ -4,9 +4,11 @@
 name = "menggekkd-api"
 main = "index.ts"
 compatibility_date = "2025-05-22"
-routes = [
-  { pattern = "menggekkd.me/api/*", zone_name = "menggekkd.me" }
-]
+workers_dev = true
+# Enable this route once the deploying Cloudflare account owns the menggekkd.me zone.
+# routes = [
+#   { pattern = "menggekkd.me/api/*", zone_name = "menggekkd.me" }
+# ]
 
 # ── KV Namespace ──────────────────────────────────────────────────────────
 # Create before first deploy:
@@ -14,13 +16,13 @@ routes = [
 #   npx wrangler kv:namespace create "menggekkd-data" --preview
 [[kv_namespaces]]
 binding = "DATA_KV"
-id = "a23f554b6efb4f15abe338988c2454d9"
-preview_id = "7a5cf4eebec2418f9701ea7f19a27340"
+id = "691419b38c90486a9a07954e947dd618"
+preview_id = "a5153136a34747df8b10fc0837fdc6b9"
 # ── D1 Database ────────────────────────────────────────────────────────────
 [[d1_databases]]
 binding = "DB"
 database_name = "menggekkd-db"
-database_id = "fd3b19ec-9fcc-4c87-a5b7-0c875d6b22f1"
+database_id = "7a4e80ad-8443-47ad-9222-77d2e373be7b"
 
 # ── R2 Bucket ──────────────────────────────────────────────────────────────
 [[r2_buckets]]

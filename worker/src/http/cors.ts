@@ -1,5 +1,7 @@
 const ALLOWED_ORIGINS = [
   'https://menggekkd.me',
+  'https://menggekkd-website.pages.dev',
+  'https://menggekkd-website-cz6.pages.dev',
 ]
 
 function isLocalDevOrigin(origin: string): boolean {
@@ -12,8 +14,26 @@ function isLocalDevOrigin(origin: string): boolean {
   }
 }
 
+function isMenggekkdPagesOrigin(origin: string): boolean {
+  try {
+    const { hostname, protocol } = new URL(origin)
+    return protocol === 'https:' && (
+      hostname === 'menggekkd-website.pages.dev'
+      || hostname === 'menggekkd-website-cz6.pages.dev'
+      || hostname.endsWith('.menggekkd-website.pages.dev')
+      || hostname.endsWith('.menggekkd-website-cz6.pages.dev')
+    )
+  } catch {
+    return false
+  }
+}
+
 export function corsHeaders(origin: string | null): HeadersInit {
-  const allowOrigin = origin && (ALLOWED_ORIGINS.includes(origin) || isLocalDevOrigin(origin)) ? origin : ALLOWED_ORIGINS[0]
+  const allowOrigin = origin && (
+    ALLOWED_ORIGINS.includes(origin)
+    || isLocalDevOrigin(origin)
+    || isMenggekkdPagesOrigin(origin)
+  ) ? origin : ALLOWED_ORIGINS[0]
   return {
     'Access-Control-Allow-Origin': allowOrigin,
     'Access-Control-Allow-Credentials': 'true',
