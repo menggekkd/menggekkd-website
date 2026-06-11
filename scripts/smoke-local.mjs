@@ -83,6 +83,20 @@ async function checkAdminLogin(page) {
   if (!/Local Dev Access|Sign In|Password|Admin|Dashboard/.test(bodyText)) {
     throw new Error('admin login loaded, but expected login text was not found')
   }
+
+  const devButton = page.getByRole('button', { name: /Local Dev Access/ })
+  if (await devButton.count() === 0) {
+    throw new Error('admin login loaded, but Local Dev Access was not available on the local site')
+  }
+
+  await devButton.click()
+  await page.waitForFunction(
+    () => /Dashboard|Admin Panel/.test(document.body.innerText),
+    undefined,
+    { timeout: 5000 },
+  ).catch(error => {
+    throw new Error(`Local Dev Access was clicked, but dashboard text did not appear before timeout. ${formatCause(error)}`)
+  })
 }
 
 async function checkWorkerApi() {

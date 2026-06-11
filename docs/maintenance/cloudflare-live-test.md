@@ -38,7 +38,7 @@ The smoke check covers:
 - portfolio page;
 - illustrations page;
 - docs route;
-- admin login screen;
+- admin login screen and local dev dashboard;
 - a Worker API response.
 
 ## Manual Admin Smoke
