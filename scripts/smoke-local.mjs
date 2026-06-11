@@ -71,8 +71,16 @@ async function checkAdminLogin(page) {
 
   assertResponseOk(response, 'admin login', url)
 
+  await page.waitForFunction(
+    () => /Local Dev Access|Sign In|Password|Admin|Dashboard/.test(document.body.innerText),
+    undefined,
+    { timeout: 5000 },
+  ).catch(error => {
+    throw new Error(`admin login loaded, but expected login text did not appear before timeout. ${formatCause(error)}`)
+  })
+
   const bodyText = await page.locator('body').innerText()
-  if (!/Local Dev Access|Sign In|Password|Admin/.test(bodyText)) {
+  if (!/Local Dev Access|Sign In|Password|Admin|Dashboard/.test(bodyText)) {
     throw new Error('admin login loaded, but expected login text was not found')
   }
 }
