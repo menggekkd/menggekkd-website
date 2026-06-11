@@ -71,7 +71,7 @@ This document explains how to use the current document system. The system has th
 
 - `src/data/document.ts`: parses Markdown files and normalizes document data.
 - `src/site/components/DocumentPage.ts`: renders parsed document data into the website layout.
-- `src/pages/*.ts`: page entry files that import one Markdown file and initialize one HTML page.
+- `src/site/pages/*.ts`: page entry files that import one Markdown file and initialize one HTML page.
 
 This separation matters because the Markdown engine can later be reused by image hosting notes, artwork pages, private docs, or an admin editor without being tied to `document.html`.
 
@@ -98,7 +98,7 @@ my-new-document.html
 vite.config.ts
 ```
 
-Markdown source files should live under `src/content/documents/`. Page entry files live under `src/pages/`. HTML files stay at the project root or inside the current MPA structure, then get registered in `vite.config.ts`.
+Markdown source files should live under `src/content/documents/`. Page entry files live under `src/site/pages/`. HTML files stay at the project root or inside the current MPA structure, then get registered in `vite.config.ts`.
 
 ## Markdown File Shape
 
@@ -340,7 +340,7 @@ src/content/documents/my-new-document.md
 Create a new page entry:
 
 ```txt label="Page entry file"
-src/pages/my-new-document.ts
+src/site/pages/my-new-document.ts
 ```
 
 Use this entry file:
@@ -375,7 +375,7 @@ Create a matching HTML file:
   </head>
   <body>
     <div id="app"></div>
-    <script type="module" src="/src/pages/my-new-document.ts"></script>
+    <script type="module" src="/src/site/pages/my-new-document.ts"></script>
   </body>
 </html>
 ```
@@ -431,7 +431,7 @@ For long-term maintainability, only use custom meta rendering when the page real
 
 - `src/data/document.ts`：解析 Markdown 文件，并归一化文档数据。
 - `src/site/components/DocumentPage.ts`：把解析后的文档数据渲染成站点页面。
-- `src/pages/*.ts`：页面入口文件，负责导入某一份 Markdown，并初始化某一个 HTML 页面。
+- `src/site/pages/*.ts`：页面入口文件，负责导入某一份 Markdown，并初始化某一个 HTML 页面。
 
 这样拆分的意义是：Markdown 引擎之后可以继续被图床说明、作品说明、私有文档、管理员编辑器复用，而不会和 `document.html` 绑死。
 
@@ -458,7 +458,7 @@ my-new-document.html
 vite.config.ts
 ```
 
-Markdown 源文件放在 `src/content/documents/`。页面入口文件放在 `src/pages/`。HTML 文件放在项目根目录或当前多页面结构里，然后在 `vite.config.ts` 注册。
+Markdown 源文件放在 `src/content/documents/`。页面入口文件放在 `src/site/pages/`。HTML 文件放在项目根目录或当前多页面结构里，然后在 `vite.config.ts` 注册。
 
 ## Markdown 文件结构
 
@@ -700,7 +700,7 @@ src/content/documents/my-new-document.md
 创建新的页面入口：
 
 ```txt label="页面入口文件"
-src/pages/my-new-document.ts
+src/site/pages/my-new-document.ts
 ```
 
 入口文件可以这样写：
@@ -735,7 +735,7 @@ registerPageRerender(() => initDocumentPage(documentData))
   </head>
   <body>
     <div id="app"></div>
-    <script type="module" src="/src/pages/my-new-document.ts"></script>
+    <script type="module" src="/src/site/pages/my-new-document.ts"></script>
   </body>
 </html>
 ```

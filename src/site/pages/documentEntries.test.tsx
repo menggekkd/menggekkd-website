@@ -2,7 +2,7 @@
 
 import { act, type ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mountReactRoot } from '../shared/react/mountReactRoot.tsx'
+import { mountReactRoot } from '../../shared/react/mountReactRoot.tsx'
 
 const pageEntryMocks = vi.hoisted(() => ({
   currentLang: 'en' as 'en' | 'zh',
@@ -24,11 +24,11 @@ const pageEntryMocks = vi.hoisted(() => ({
   }),
 }))
 
-vi.mock('../site/components/DocumentPage.ts', () => ({
+vi.mock('../components/DocumentPage.ts', () => ({
   renderDocumentPageContent: pageEntryMocks.renderDocumentPageContent,
 }))
 
-vi.mock('../site/components/DocumentPageIsland.tsx', async () => {
+vi.mock('../components/DocumentPageIsland.tsx', async () => {
   const { createElement } = await vi.importActual<typeof import('react')>('react')
 
   pageEntryMocks.documentPageIsland.mockImplementation((props: { data: { meta: { title: string | { en?: string; zh?: string } } } }) => {
@@ -48,27 +48,27 @@ vi.mock('../site/components/DocumentPageIsland.tsx', async () => {
   }
 })
 
-vi.mock('../site/components/Header.ts', () => ({
+vi.mock('../components/Header.ts', () => ({
   mountHeader: pageEntryMocks.header,
 }))
 
-vi.mock('../site/components/Footer.ts', () => ({
+vi.mock('../components/Footer.ts', () => ({
   mountFooter: pageEntryMocks.footer,
 }))
 
-vi.mock('../site/runtime/mountPublicPage.tsx', () => ({
+vi.mock('../runtime/mountPublicPage.tsx', () => ({
   mountPublicPage: pageEntryMocks.mountPublicPage,
 }))
 
-vi.mock('../site/runtime/useLang.ts', () => ({
+vi.mock('../runtime/useLang.ts', () => ({
   useLang: vi.fn(() => pageEntryMocks.currentLang),
 }))
 
-vi.mock('../utils/interceptor.ts', () => ({
+vi.mock('../../utils/interceptor.ts', () => ({
   setupExternalLinkInterceptor: pageEntryMocks.interceptor,
 }))
 
-vi.mock('../shared/content/publicContent.ts', () => ({
+vi.mock('../../shared/content/publicContent.ts', () => ({
   fetchPublicDocument: pageEntryMocks.fetchPublicDocument,
   getPublicDocument: pageEntryMocks.getPublicDocument,
   initPublicContent: pageEntryMocks.initPublicContent,

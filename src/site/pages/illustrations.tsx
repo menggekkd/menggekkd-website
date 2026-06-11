@@ -1,19 +1,19 @@
 /**
  * Illustrations page.
  */
-import '../style.css'
+import '../styles/global.css'
 
 import { useMemo, type ReactElement } from 'react'
-import { mountFooter } from '../site/components/Footer.ts'
-import { mountHeader } from '../site/components/Header.ts'
-import { MasonryGalleryIsland } from '../site/components/MasonryGalleryIsland.tsx'
-import { artworks as builtInArtworks } from '../data/artworks.ts'
-import { getMergedArtworks } from '../shared/content/publicContent.ts'
-import { mountPublicPage } from '../site/runtime/mountPublicPage.tsx'
-import { SeoEffect } from '../site/runtime/seo.tsx'
-import { useLang } from '../site/runtime/useLang.ts'
-import { usePublicContentVersion } from '../site/runtime/usePublicContentVersion.ts'
-import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
+import { mountFooter } from '../components/Footer.ts'
+import { mountHeader } from '../components/Header.ts'
+import { MasonryGalleryIsland } from '../components/MasonryGalleryIsland.tsx'
+import { artworks as builtInArtworks } from '../../data/artworks.ts'
+import { getMergedArtworks } from '../../shared/content/publicContent.ts'
+import { mountPublicPage } from '../runtime/mountPublicPage.tsx'
+import { SeoEffect } from '../runtime/seo.tsx'
+import { useLang } from '../runtime/useLang.ts'
+import { usePublicContentVersion } from '../runtime/usePublicContentVersion.ts'
+import { setupExternalLinkInterceptor } from '../../utils/interceptor.ts'
 
 setupExternalLinkInterceptor()
 mountHeader()

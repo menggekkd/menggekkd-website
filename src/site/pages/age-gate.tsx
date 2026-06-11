@@ -1,16 +1,16 @@
 /**
  * Age Gate page.
  */
-import '../style.css'
+import '../styles/global.css'
 import '../styles/standalone.css'
 
 import { useEffect, useMemo, useState, type FormEvent, type ReactElement } from 'react'
-import thinkingIcon from '../assets/icons/ui/Icon_mengmoji-thinking.webp'
-import susIcon from '../assets/icons/ui/Icon-mengmoji-sus.webp'
-import { mountPublicPage } from '../site/runtime/mountPublicPage.tsx'
-import { SeoEffect } from '../site/runtime/seo.tsx'
-import { useLang } from '../site/runtime/useLang.ts'
-import { getSafeNavigationUrl, isSameSiteNavigationUrl } from '../utils/safeUrl.ts'
+import thinkingIcon from '../../assets/icons/ui/Icon_mengmoji-thinking.webp'
+import susIcon from '../../assets/icons/ui/Icon-mengmoji-sus.webp'
+import { mountPublicPage } from '../runtime/mountPublicPage.tsx'
+import { SeoEffect } from '../runtime/seo.tsx'
+import { useLang } from '../runtime/useLang.ts'
+import { getSafeNavigationUrl, isSameSiteNavigationUrl } from '../../utils/safeUrl.ts'
 import { calculateAge, createBirthDate, getDayOptions } from './ageGateDate.ts'
 
 const currentYear = new Date().getFullYear()

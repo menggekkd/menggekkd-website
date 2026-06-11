@@ -1,14 +1,14 @@
 // Entry point — menggekkd personal website
-import './style.css'
+import '../styles/global.css'
 
 import type { ReactElement } from 'react'
-import { mountFooter } from './site/components/Footer.ts'
-import { mountHeader } from './site/components/Header.ts'
-import { i18n } from './data/i18n.ts'
-import { mountPublicPage } from './site/runtime/mountPublicPage.tsx'
-import { SeoEffect } from './site/runtime/seo.tsx'
-import { useLang } from './site/runtime/useLang.ts'
-import { setupExternalLinkInterceptor } from './utils/interceptor.ts'
+import { mountFooter } from '../components/Footer.ts'
+import { mountHeader } from '../components/Header.ts'
+import { i18n } from '../../data/i18n.ts'
+import { mountPublicPage } from '../runtime/mountPublicPage.tsx'
+import { SeoEffect } from '../runtime/seo.tsx'
+import { useLang } from '../runtime/useLang.ts'
+import { setupExternalLinkInterceptor } from '../../utils/interceptor.ts'
 
 setupExternalLinkInterceptor()
 mountHeader()

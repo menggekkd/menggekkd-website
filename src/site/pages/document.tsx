@@ -1,24 +1,24 @@
 // Document page entry point - supports built-in template + admin-created documents.
-import '../style.css'
+import '../styles/global.css'
 import '../styles/document.css'
 
 import { useEffect, useState, type ReactElement } from 'react'
-import { DocumentPageIsland } from '../site/components/DocumentPageIsland.tsx'
-import { mountFooter } from '../site/components/Footer.ts'
-import { mountHeader } from '../site/components/Header.ts'
-import templateMarkdown from '../content/documents/document-template.md?raw'
-import { parseMarkdownDocument } from '../data/document.ts'
-import type { Lang } from '../data/i18n.ts'
-import { mountPublicPage } from '../site/runtime/mountPublicPage.tsx'
-import { useLang } from '../site/runtime/useLang.ts'
-import { usePublicContentVersion } from '../site/runtime/usePublicContentVersion.ts'
+import { DocumentPageIsland } from '../components/DocumentPageIsland.tsx'
+import { mountFooter } from '../components/Footer.ts'
+import { mountHeader } from '../components/Header.ts'
+import templateMarkdown from '../../content/documents/document-template.md?raw'
+import { parseMarkdownDocument } from '../../data/document.ts'
+import type { Lang } from '../../data/i18n.ts'
+import { mountPublicPage } from '../runtime/mountPublicPage.tsx'
+import { useLang } from '../runtime/useLang.ts'
+import { usePublicContentVersion } from '../runtime/usePublicContentVersion.ts'
 import {
   fetchPublicDocument,
   getPublicDocument,
   publicDocumentToIDocumentData,
   type PublicDocument,
-} from '../shared/content/publicContent.ts'
-import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
+} from '../../shared/content/publicContent.ts'
+import { setupExternalLinkInterceptor } from '../../utils/interceptor.ts'
 
 type DocumentSource =
   | { kind: 'loading' }

@@ -1,0 +1,27 @@
+/* ==========================================================================
+   Global Stylesheet — menggekkd personal website
+   Import order: tokens → reset → type → layout → effects → components → pages
+   ========================================================================== */
+
+@import '@fortawesome/fontawesome-free/css/all.min.css';
+
+@import './variables.css';
+@import './custom-icons.css';
+@import './reset.css';
+@import './typography.css';
+@import './layout.css';
+@import './glassmorphism.css';
+@import './navigation.css';
+@import './header.css';
+@import './footer.css';
+@import './back-to-top.css';
+@import './home.css';
+
+/* ── Portfolio (conditionally used by portfolio.ts) ──────────────────── */
+@import './portfolio.css';
+@import './works.css';
+@import './carousel.css';
+@import './masonry.css';
+@import './embeds.css';
+@import './lightbox.css';
+@import './work-process.css';

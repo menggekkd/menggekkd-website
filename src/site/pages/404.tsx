@@ -1,14 +1,14 @@
 /**
  * 404 Not Found page.
  */
-import '../style.css'
+import '../styles/global.css'
 import '../styles/standalone.css'
 
 import { useEffect, useState, type ReactElement } from 'react'
-import sorryIcon from '../assets/icons/ui/Icon_mengmoji-sorry.webp'
-import { mountPublicPage } from '../site/runtime/mountPublicPage.tsx'
-import { SeoEffect } from '../site/runtime/seo.tsx'
-import { useLang } from '../site/runtime/useLang.ts'
+import sorryIcon from '../../assets/icons/ui/Icon_mengmoji-sorry.webp'
+import { mountPublicPage } from '../runtime/mountPublicPage.tsx'
+import { SeoEffect } from '../runtime/seo.tsx'
+import { useLang } from '../runtime/useLang.ts'
 
 function NotFoundPage(): ReactElement {
   const lang = useLang()

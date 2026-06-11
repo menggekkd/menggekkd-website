@@ -1,15 +1,15 @@
 /**
  * Redirect page.
  */
-import '../style.css'
+import '../styles/global.css'
 import '../styles/standalone.css'
 
 import type { ReactElement } from 'react'
-import thinkingIcon from '../assets/icons/ui/Icon_mengmoji-thinking.webp'
-import { mountPublicPage } from '../site/runtime/mountPublicPage.tsx'
-import { SeoEffect } from '../site/runtime/seo.tsx'
-import { useLang } from '../site/runtime/useLang.ts'
-import { getSafeNavigationUrl } from '../utils/safeUrl.ts'
+import thinkingIcon from '../../assets/icons/ui/Icon_mengmoji-thinking.webp'
+import { mountPublicPage } from '../runtime/mountPublicPage.tsx'
+import { SeoEffect } from '../runtime/seo.tsx'
+import { useLang } from '../runtime/useLang.ts'
+import { getSafeNavigationUrl } from '../../utils/safeUrl.ts'
 
 function RedirectPage(): ReactElement {
   const lang = useLang()

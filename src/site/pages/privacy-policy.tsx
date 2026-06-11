@@ -1,16 +1,16 @@
 // Privacy policy page entry point.
-import '../style.css'
+import '../styles/global.css'
 import '../styles/document.css'
 
 import type { ReactElement } from 'react'
-import { DocumentPageIsland } from '../site/components/DocumentPageIsland.tsx'
-import { mountFooter } from '../site/components/Footer.ts'
-import { mountHeader } from '../site/components/Header.ts'
-import templateMarkdown from '../content/documents/privacy-policy.md?raw'
-import { parseMarkdownDocument } from '../data/document.ts'
-import { mountPublicPage } from '../site/runtime/mountPublicPage.tsx'
-import { useLang } from '../site/runtime/useLang.ts'
-import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
+import { DocumentPageIsland } from '../components/DocumentPageIsland.tsx'
+import { mountFooter } from '../components/Footer.ts'
+import { mountHeader } from '../components/Header.ts'
+import templateMarkdown from '../../content/documents/privacy-policy.md?raw'
+import { parseMarkdownDocument } from '../../data/document.ts'
+import { mountPublicPage } from '../runtime/mountPublicPage.tsx'
+import { useLang } from '../runtime/useLang.ts'
+import { setupExternalLinkInterceptor } from '../../utils/interceptor.ts'
 
 setupExternalLinkInterceptor()
 mountHeader()

@@ -9,7 +9,7 @@ Migrate the site toward TypeScript React in small slices while preserving the Vi
 - Public pages, `/admin/`, and `/docs/` are Vite HTML entries declared in `vite.config.ts` and built into one `dist/` output for a single Cloudflare Pages project.
 - Admin is a React shell mounted at `admin/index.html`; route ownership lives in `src/admin/data/admin-routes.ts` and route UI lives under `src/admin/react/*.tsx`.
 - Docs is a React portal mounted at `docs/index.html`, using `/docs/*` path routing from `src/docs/routing.ts`.
-- Shared data, contracts, utilities, and CSS live under `src/data`, `src/shared`, `src/utils`, `src/components`, `src/styles`, and `src/style.css`.
+- Shared data, contracts, utilities, and CSS live under `src/data`, `src/shared`, `src/utils`, `src/components`, `src/site/styles`, and `src/site/styles/global.css`.
 - React, React DOM, `@vitejs/plugin-react`, JSX TypeScript config, Vitest, and visual parity scripts are already present.
 
 ## Non-Goals
@@ -72,7 +72,7 @@ Migrate the site toward TypeScript React in small slices while preserving the Vi
 
 - Convert one public page entry at a time, matching the existing Vite inputs in `vite.config.ts`.
 - Keep each page script mounted from its existing HTML file, such as `index.html`, `about.html`, `portfolio.html`, and `works/*.html`.
-- Start with low-state pages such as `src/main.ts`, `src/pages/404.ts`, `src/pages/redirect.ts`, and `src/pages/age-gate.ts`, then move to gallery or media-heavy pages after shared React primitives and public content reads are proven.
+- Start with low-state pages such as `src/main.ts`, `src/site/pages/404.ts`, `src/site/pages/redirect.ts`, and `src/site/pages/age-gate.ts`, then move to gallery or media-heavy pages after shared React primitives and public content reads are proven.
 - Preserve `mountHeader`, `mountFooter`, language-change behavior, SEO updates, safe URL handling, and external link interception until React equivalents are tested.
 - Migrate `videos.ts`, `illustrations.ts`, `portfolio.ts`, and `about.ts` after the public content adapter exists.
 - Leave `Lightbox.ts`, `DocumentPage.ts`, and `DocumentTOC.ts` until later slices because they carry document-level handlers, markdown HTML injection, TOC observers, or singleton APIs. `3d.ts`, `document.ts`, `privacy-policy.ts`, and `WorkProcessView.ts` have since moved to React page/island boundaries or been retired.

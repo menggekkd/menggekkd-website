@@ -1,26 +1,26 @@
 /**
  * About page.
  */
-import '../style.css'
+import '../styles/global.css'
 import '../styles/pages.css'
 
 import { useMemo, type ReactElement, type SyntheticEvent } from 'react'
-import { mountFooter } from '../site/components/Footer.ts'
-import { mountHeader } from '../site/components/Header.ts'
-import { MasonryGalleryIsland } from '../site/components/MasonryGalleryIsland.tsx'
-import platformsBg from '../assets/ui/background/BG_WarmthFromMiku.webp'
-import { artworks as builtInArtworks } from '../data/artworks.ts'
-import { getLocalized, type Lang, type LocalizedString } from '../data/i18n.ts'
-import { heroSocialLinks, publishingPlatforms, skillTags, software2D, software3D, softwareOther, type TagItem } from '../data/skills.ts'
-import { getMergedArtworks } from '../shared/content/publicContent.ts'
-import { mountPublicPage } from '../site/runtime/mountPublicPage.tsx'
-import { SeoEffect } from '../site/runtime/seo.tsx'
-import { useLang } from '../site/runtime/useLang.ts'
-import { usePublicContentVersion } from '../site/runtime/usePublicContentVersion.ts'
-import { setupExternalLinkInterceptor } from '../utils/interceptor.ts'
-import { getPlatformIcon } from '../utils/platform.ts'
+import { mountFooter } from '../components/Footer.ts'
+import { mountHeader } from '../components/Header.ts'
+import { MasonryGalleryIsland } from '../components/MasonryGalleryIsland.tsx'
+import platformsBg from '../../assets/ui/background/BG_WarmthFromMiku.webp'
+import { artworks as builtInArtworks } from '../../data/artworks.ts'
+import { getLocalized, type Lang, type LocalizedString } from '../../data/i18n.ts'
+import { heroSocialLinks, publishingPlatforms, skillTags, software2D, software3D, softwareOther, type TagItem } from '../../data/skills.ts'
+import { getMergedArtworks } from '../../shared/content/publicContent.ts'
+import { mountPublicPage } from '../runtime/mountPublicPage.tsx'
+import { SeoEffect } from '../runtime/seo.tsx'
+import { useLang } from '../runtime/useLang.ts'
+import { usePublicContentVersion } from '../runtime/usePublicContentVersion.ts'
+import { setupExternalLinkInterceptor } from '../../utils/interceptor.ts'
+import { getPlatformIcon } from '../../utils/platform.ts'
 
-const avatarSrc = new URL('../assets/icons/profile/PFP_MengGeKKD.webp', import.meta.url).href
+const avatarSrc = new URL('../../assets/icons/profile/PFP_MengGeKKD.webp', import.meta.url).href
 
 setupExternalLinkInterceptor()
 mountHeader()

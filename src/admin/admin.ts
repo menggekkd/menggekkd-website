@@ -5,13 +5,13 @@
  */
 
 import { createElement } from 'react'
-import '../styles/variables.css'
-import '../styles/reset.css'
-import '../styles/typography.css'
+import '../site/styles/variables.css'
+import '../site/styles/reset.css'
+import '../site/styles/typography.css'
 import './styles/admin.css'
-import '../styles/lightbox.css'
-import '../styles/works.css'
-import '../styles/work-process.css'
+import '../site/styles/lightbox.css'
+import '../site/styles/works.css'
+import '../site/styles/work-process.css'
 import { mountReactRoot } from '../shared/react/mountReactRoot.tsx'
 import { AdminApp } from './react/AdminApp.tsx'
 

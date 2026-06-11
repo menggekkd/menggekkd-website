@@ -4,8 +4,8 @@
  * Section-aware routing under /docs.
  * Visibility: public (all), unlisted (link only), private (auth cookie)
  */
-import '../style.css'
-import '../styles/document.css'
+import '../site/styles/global.css'
+import '../site/styles/document.css'
 
 import { createElement } from 'react'
 import { mountHeader } from '../site/components/Header.ts'
