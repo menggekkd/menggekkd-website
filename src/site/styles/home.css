@@ -22,7 +22,7 @@
   text-align: center;
 
   /* Customizable fixed background */
-  --hero-bg-image: url('../assets/ui/background/BG_WarmthFromMiku.webp');
+  --hero-bg-image: url('../../assets/ui/background/BG_WarmthFromMiku.webp');
   --hero-bg-overlay: rgba(7, 7, 7, 0.749);
 
   background-image: linear-gradient(var(--hero-bg-overlay), var(--hero-bg-overlay)), var(--hero-bg-image);

@@ -1,5 +1,5 @@
-import { resolve } from 'path'
-import { readFileSync } from 'fs'
+import { dirname, resolve } from 'path'
+import { existsSync, readdirSync, readFileSync } from 'fs'
 import { describe, expect, it } from 'vitest'
 import config, { SITEMAP_DYNAMIC_ROUTES } from '../../vite.config.ts'
 
@@ -55,5 +55,27 @@ describe('single Pages build contract', () => {
       expect(html).toContain('<meta name="twitter:image" content="https://menggekkd.me/social-preview.webp" />')
       expect(html).toContain('<meta name="twitter:site" content="@MengGekkd" />')
     }
+  })
+
+  it('keeps relative CSS asset URLs resolvable at build time', () => {
+    const stylesDir = resolve(__dirname, 'styles')
+    const cssFiles = readdirSync(stylesDir)
+      .filter(file => file.endsWith('.css'))
+      .map(file => resolve(stylesDir, file))
+
+    const missingAssetUrls: string[] = []
+    const relativeUrlPattern = /url\((['"]?)(\.\.?\/[^'")]+)\1\)/g
+
+    for (const file of cssFiles) {
+      const css = readFileSync(file, 'utf8')
+      for (const match of css.matchAll(relativeUrlPattern)) {
+        const assetPath = resolve(dirname(file), match[2])
+        if (!existsSync(assetPath)) {
+          missingAssetUrls.push(`${file}: ${match[2]}`)
+        }
+      }
+    }
+
+    expect(missingAssetUrls).toEqual([])
   })
 })
