@@ -7,6 +7,9 @@
     "dev": "vite",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm run test",
+    "check:build": "npm run build && npm run worker:typecheck",
+    "check:full": "npm run test && npm run build && npm run worker:typecheck && npm run worker:dry-run && npm run security:audit",
     "build": "npm run typecheck && vite build",
     "build:admin": "npm run build",
     "build:docs": "npm run build",
@@ -19,12 +22,15 @@
     "d1:migrations:local": "node scripts/d1-migrate.mjs --local",
     "d1:migrations:remote": "node scripts/d1-migrate.mjs --remote",
     "preview": "vite preview",
+    "live:site": "vite --host 127.0.0.1 --port 5174 --strictPort",
     "worker:typecheck": "cd worker && tsc --noEmit",
     "worker:dry-run": "cd worker && wrangler deploy --dry-run",
     "worker:dev": "cd worker && wrangler dev",
+    "live:worker": "cd worker && wrangler dev --ip 127.0.0.1 --port 8787",
     "worker:deploy": "cd worker && wrangler deploy",
     "security:audit": "npm audit",
-    "verify": "npm run test && npm run build && npm run worker:typecheck && npm run worker:dry-run && npm run security:audit"
+    "smoke:local": "node scripts/smoke-local.mjs",
+    "verify": "npm run check:full"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260608.1",
