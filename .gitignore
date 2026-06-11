@@ -13,6 +13,7 @@ dist-admin
 dist-docs
 dist-ssr
 .superpowers
+output
 test-artifacts
 .playwright-cli
 .wrangler

@@ -56,10 +56,25 @@ npm run assets:thumbs
 npm run check
 ```
 
+Commit both the original asset under `public/artworks/` and its generated
+thumbnail under `public/artworks-thumbs/` when the thumbnail is part of the
+site output. Do not commit temporary screenshots from `output/`.
+
 ## Update Docs Content
 
 Start in `src/content/documents/` for Markdown/source content. Use `src/docs/`
 only when changing docs portal behavior or routing.
+
+Check:
+
+```bash
+npm run check
+```
+
+## Update Maintenance Documentation
+
+Use `docs/maintenance/` for durable project instructions. Avoid adding
+one-off task boards, migration diaries, or agent planning files to the repo.
 
 Check:
 
@@ -85,6 +100,9 @@ Run the automated smoke check when both local servers are running:
 npm run smoke:local
 ```
 
+Smoke screenshots are written under `output/` for local inspection. They are
+ignored and should stay out of commits.
+
 ## Add A New Admin Feature
 
 Only use this recipe when the feature truly belongs in `/admin/`.
@@ -96,6 +114,23 @@ Only use this recipe when the feature truly belongs in `/admin/`.
    code both need the same shape.
 5. Add Worker endpoints under `worker/src/handlers/` only when the feature needs
    server-side data.
+
+Check:
+
+```bash
+npm run check:full
+```
+
+## Change Worker Secrets Or Auth
+
+Only change Worker auth behavior when the task explicitly requires it.
+
+1. Update auth code under `worker/src/auth/` or the relevant handler.
+2. Update shared browser contracts under `src/shared/contracts/` only when the
+   browser needs the same runtime shape.
+3. Update deployment notes in `cloudflare-live-test.md` if required secrets or
+   environment assumptions change.
+4. Add or update Worker tests for public/private access behavior.
 
 Check:
 

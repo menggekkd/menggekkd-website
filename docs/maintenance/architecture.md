@@ -62,8 +62,21 @@ Wrangler config, migrations, handlers, auth helpers, and tests.
 Use root scripts for common checks. Use `npm run worker:dev` or
 `npm run live:worker` when testing Worker-backed admin behavior locally.
 
+Worker routes are mounted from `worker/src/router.ts`. Handler files under
+`worker/src/handlers/` should stay focused on request/response behavior, while
+shared HTTP helpers live under `worker/src/http/` and storage adapters live
+under `worker/src/storage/`.
+
+Authentication code lives under `worker/src/auth/`. Browser-facing shared
+contract shapes should be added to `src/shared/contracts/` only when both the
+Worker and browser code need the same runtime schema or TypeScript type.
+
 ## Public Assets
 
 `public/` contains static assets served directly by Vite/Cloudflare Pages.
 Artwork originals and generated thumbnails live here. Asset generation scripts
 live in `scripts/`.
+
+Generated local output is intentionally excluded from the project map. Build
+directories, local Wrangler state, Playwright output, and smoke screenshots are
+developer-machine artifacts and should not be used as source-of-truth files.

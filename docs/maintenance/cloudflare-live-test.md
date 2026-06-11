@@ -60,3 +60,45 @@ flows manually. Remote verification should focus on environment-specific risks:
 - Worker routes respond.
 - CORS allows the deployed site.
 - D1-backed admin data loads.
+
+## Required Worker Secrets
+
+Admin authentication depends on these Worker secrets:
+
+```bash
+cd worker
+npx wrangler secret put ADMIN_PASSWORD_HASH
+npx wrangler secret put JWT_SECRET
+```
+
+Use a strong admin password and store its SHA-256 hex digest in
+`ADMIN_PASSWORD_HASH`. Use a long random value for `JWT_SECRET`.
+
+## Deployment Verification Commands
+
+Before deploying Worker/admin/auth changes, run:
+
+```bash
+npm run test
+npm run build
+npm run worker:typecheck
+npm run worker:dry-run
+```
+
+`npm run check:full` includes these checks plus `npm audit`. If
+`worker:dry-run` cannot run on the current machine because Wrangler is not
+authenticated, document that explicitly before handoff.
+
+## Security-Sensitive Behavior To Preserve
+
+- Markdown-rendered document HTML must be sanitized before insertion into the
+  page.
+- External redirect and age-gate targets must reject unsupported protocols such
+  as `javascript:` and `data:`.
+- Public document APIs must not return private documents without
+  authentication.
+- Direct document lookups should let the Worker enforce visibility checks.
+- Admin auth should support the HttpOnly `admin_token` cookie for
+  cross-subdomain Worker auth.
+- Image uploads should reject unsupported MIME types, oversized files, and
+  oversized batches before writing to R2.
