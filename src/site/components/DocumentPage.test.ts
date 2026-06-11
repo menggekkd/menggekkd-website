@@ -2,15 +2,15 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, createElement } from 'react'
-import type { IDocumentData } from '../data/document.ts'
-import { mountReactRoot } from '../shared/react/mountReactRoot.tsx'
+import type { IDocumentData } from '../../data/document.ts'
+import { mountReactRoot } from '../../shared/react/mountReactRoot.tsx'
 import { initDocumentPage, renderDocumentPageContent } from './DocumentPage.ts'
 import { DocumentPageIsland } from './DocumentPageIsland.tsx'
-import { setupCodeBlockCopy } from '../utils/codeCopy.ts'
+import { setupCodeBlockCopy } from '../../utils/codeCopy.ts'
 
 const observerInstances: TestIntersectionObserver[] = []
 
-vi.mock('../data/i18n.ts', () => ({
+vi.mock('../../data/i18n.ts', () => ({
   getLang: vi.fn(() => 'en'),
   getLocalized: vi.fn((value: string | { en?: string; zh?: string }) => {
     if (typeof value === 'string') return value
@@ -18,7 +18,7 @@ vi.mock('../data/i18n.ts', () => ({
   }),
 }))
 
-vi.mock('../docs/i18n.ts', () => ({
+vi.mock('../../docs/i18n.ts', () => ({
   sectionLabel: vi.fn((section: string) => section),
   t: vi.fn((key: string) => key),
 }))
@@ -39,9 +39,9 @@ vi.mock('./Header.ts', () => headerMocks)
 
 vi.mock('./Footer.ts', () => footerMocks)
 
-vi.mock('../utils/seo.ts', () => seoMocks)
+vi.mock('../../utils/seo.ts', () => seoMocks)
 
-vi.mock('../utils/codeCopy.ts', () => ({
+vi.mock('../../utils/codeCopy.ts', () => ({
   setupCodeBlockCopy: vi.fn(),
 }))
 

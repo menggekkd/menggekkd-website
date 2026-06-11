@@ -1,6 +1,6 @@
 import { createElement } from 'react'
-import { backToTopConfig } from '../data/back-to-top.ts'
-import { mountReactRoot, type ReactRootCleanup } from '../shared/react/mountReactRoot.tsx'
+import { backToTopConfig } from '../../data/back-to-top.ts'
+import { mountReactRoot, type ReactRootCleanup } from '../../shared/react/mountReactRoot.tsx'
 import { BackToTopIsland } from './BackToTopIsland.tsx'
 
 export class BackToTop {

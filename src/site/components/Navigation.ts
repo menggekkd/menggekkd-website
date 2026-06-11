@@ -1,5 +1,5 @@
 import { createElement } from 'react'
-import { mountReactRoot, type ReactRootCleanup } from '../shared/react/mountReactRoot.tsx'
+import { mountReactRoot, type ReactRootCleanup } from '../../shared/react/mountReactRoot.tsx'
 import { NavigationIsland } from './NavigationIsland.tsx'
 
 class NavigationOverlay {

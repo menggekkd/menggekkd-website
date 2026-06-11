@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactElement } from 'react'
-import type { Artwork } from '../data/artworks.ts'
-import { getLocalized } from '../data/i18n.ts'
-import { getArtworkThumbnailSrc } from '../utils/artworkAssets.ts'
+import type { Artwork } from '../../data/artworks.ts'
+import { getLocalized } from '../../data/i18n.ts'
+import { getArtworkThumbnailSrc } from '../../utils/artworkAssets.ts'
 import { openLightbox } from './Lightbox.ts'
 
 export interface MasonryGalleryIslandProps {

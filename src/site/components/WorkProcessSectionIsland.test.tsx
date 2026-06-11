@@ -3,7 +3,7 @@
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { IWorkProcess } from '../data/work-process.ts'
+import type { IWorkProcess } from '../../data/work-process.ts'
 import { WorkProcessSectionIsland } from './WorkProcessSectionIsland.tsx'
 
 const workProcessMocks = vi.hoisted(() => {
@@ -12,7 +12,7 @@ const workProcessMocks = vi.hoisted(() => {
   }
 })
 
-vi.mock('../data/i18n.ts', () => ({
+vi.mock('../../data/i18n.ts', () => ({
   getLocalized: vi.fn((value: string | { en?: string; zh?: string }, lang?: 'en' | 'zh') => {
     if (typeof value === 'string') return value
     return value[lang ?? 'en'] ?? value.en ?? value.zh ?? ''

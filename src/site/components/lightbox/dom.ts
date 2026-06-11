@@ -1,9 +1,9 @@
-import { getLang } from '../../data/i18n.ts'
+import { getLang } from '../../../data/i18n.ts'
 
-import keyArrowLeft from '../../assets/icons/key/Keyboard_Arrow_Left.webp'
-import keyArrowRight from '../../assets/icons/key/Keyboard_Arrow_Right.webp'
-import keyEsc from '../../assets/icons/key/Keyboard_Esc.webp'
-import keyMouseLeft from '../../assets/icons/key/Mouse_Key_1_Left.webp'
+import keyArrowLeft from '../../../assets/icons/key/Keyboard_Arrow_Left.webp'
+import keyArrowRight from '../../../assets/icons/key/Keyboard_Arrow_Right.webp'
+import keyEsc from '../../../assets/icons/key/Keyboard_Esc.webp'
+import keyMouseLeft from '../../../assets/icons/key/Mouse_Key_1_Left.webp'
 
 export interface LightboxElements {
   overlay: HTMLElement

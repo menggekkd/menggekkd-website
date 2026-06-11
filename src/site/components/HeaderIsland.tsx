@@ -1,9 +1,9 @@
 import { useState, type ReactElement } from 'react'
-import avatarSrc from '../assets/icons/profile/PFP_MengGeKKD.webp'
-import { i18n } from '../data/i18n.ts'
-import { navItems, type NavItem } from '../data/navigation.ts'
-import { useLang } from '../site/runtime/useLang.ts'
-import { getPlatformIcon } from '../utils/platform.ts'
+import avatarSrc from '../../assets/icons/profile/PFP_MengGeKKD.webp'
+import { i18n } from '../../data/i18n.ts'
+import { navItems, type NavItem } from '../../data/navigation.ts'
+import { useLang } from '../runtime/useLang.ts'
+import { getPlatformIcon } from '../../utils/platform.ts'
 import { toggleNavigation } from './Navigation.ts'
 
 export function HeaderIsland(): ReactElement {

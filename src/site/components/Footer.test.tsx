@@ -40,13 +40,13 @@ const i18nMocks = vi.hoisted(() => ({
   },
 }))
 
-vi.mock('../data/i18n.ts', () => ({
+vi.mock('../../data/i18n.ts', () => ({
   getLang: vi.fn(() => i18nMocks.currentLang),
   i18n: i18nMocks.i18n,
   setLang: i18nMocks.setLang,
 }))
 
-vi.mock('../utils/platform.ts', () => ({
+vi.mock('../../utils/platform.ts', () => ({
   getPlatformIcon: vi.fn(() => 'fa-solid fa-link'),
 }))
 

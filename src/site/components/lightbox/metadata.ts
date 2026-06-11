@@ -1,6 +1,6 @@
-import type { Artwork } from '../../data/artworks.ts'
-import { getLocalized, getLang } from '../../data/i18n.ts'
-import { getPlatformIcon } from '../../utils/platform.ts'
+import type { Artwork } from '../../../data/artworks.ts'
+import { getLocalized, getLang } from '../../../data/i18n.ts'
+import { getPlatformIcon } from '../../../utils/platform.ts'
 import type { LightboxElements } from './dom.ts'
 
 export function renderKeyboardHints(elements: LightboxElements): void {

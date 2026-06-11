@@ -1,8 +1,8 @@
 import { useState, type ReactElement } from 'react'
-import type { EmbedItem } from '../data/embeds.ts'
-import { getLocalized } from '../data/i18n.ts'
-import { getSafeEmbedUrl } from '../utils/embedUrl.ts'
-import { getPlatformIcon } from '../utils/platform.ts'
+import type { EmbedItem } from '../../data/embeds.ts'
+import { getLocalized } from '../../data/i18n.ts'
+import { getSafeEmbedUrl } from '../../utils/embedUrl.ts'
+import { getPlatformIcon } from '../../utils/platform.ts'
 
 export interface EmbedsGridIslandProps {
   embeds: EmbedItem[]

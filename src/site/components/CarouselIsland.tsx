@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
-import type { Artwork } from '../data/artworks.ts'
-import { getLocalized } from '../data/i18n.ts'
+import type { Artwork } from '../../data/artworks.ts'
+import { getLocalized } from '../../data/i18n.ts'
 import { openLightbox } from './Lightbox.ts'
 
 export interface CarouselIslandProps {

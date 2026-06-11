@@ -14,8 +14,8 @@
  *   closeLightbox()                — close programmatically
  */
 
-import type { Artwork } from '../data/artworks.ts'
-import { getLocalized } from '../data/i18n.ts'
+import type { Artwork } from '../../data/artworks.ts'
+import { getLocalized } from '../../data/i18n.ts'
 import { buildOverlay, getLightboxElements, type LightboxElements } from './lightbox/dom.ts'
 import { IdleTimer } from './lightbox/idle.ts'
 import { renderArtworkMetadata, renderExternalLinks, renderKeyboardHints } from './lightbox/metadata.ts'

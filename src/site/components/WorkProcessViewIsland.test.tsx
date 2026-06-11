@@ -5,7 +5,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WorkProcessViewIsland, type IProcessLayer } from './WorkProcessViewIsland.tsx'
 
-vi.mock('../data/i18n.ts', () => ({
+vi.mock('../../data/i18n.ts', () => ({
   getLocalized: vi.fn((value: string | { en?: string; zh?: string }, lang?: 'en' | 'zh') => {
     if (typeof value === 'string') return value
     return value[lang ?? 'en'] ?? value.en ?? value.zh ?? ''

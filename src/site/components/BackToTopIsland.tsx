@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactElement } from 'react'
-import { backToTopConfig } from '../data/back-to-top.ts'
+import { backToTopConfig } from '../../data/back-to-top.ts'
 
 function isPastScrollThreshold(): boolean {
   return window.scrollY > backToTopConfig.scrollThreshold

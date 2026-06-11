@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactElement } from 'react'
-import { getLocalized } from '../data/i18n.ts'
-import type { IProcessLayer } from '../shared/contracts/portfolio.ts'
+import { getLocalized } from '../../data/i18n.ts'
+import type { IProcessLayer } from '../../shared/contracts/portfolio.ts'
 
-export type { IProcessLayer } from '../shared/contracts/portfolio.ts'
+export type { IProcessLayer } from '../../shared/contracts/portfolio.ts'
 
 export interface WorkProcessViewIslandProps {
   layers: IProcessLayer[]

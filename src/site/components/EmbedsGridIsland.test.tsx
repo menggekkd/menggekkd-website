@@ -3,17 +3,17 @@
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { EmbedItem } from '../data/embeds.ts'
+import type { EmbedItem } from '../../data/embeds.ts'
 import { EmbedsGridIsland } from './EmbedsGridIsland.tsx'
 
-vi.mock('../data/i18n.ts', () => ({
+vi.mock('../../data/i18n.ts', () => ({
   getLocalized: vi.fn((value: string | { en?: string; zh?: string }) => {
     if (typeof value === 'string') return value
     return value.en ?? value.zh ?? ''
   }),
 }))
 
-vi.mock('../utils/platform.ts', () => ({
+vi.mock('../../utils/platform.ts', () => ({
   getPlatformIcon: vi.fn(() => 'fa-solid fa-arrow-up-right-from-square'),
 }))
 

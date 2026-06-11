@@ -1,6 +1,6 @@
 # Components
 
-`src/components` is now React-island first. Public page entries use TSX directly and import islands or small mounting seams from this folder.
+`src/site/components` is now React-island first. Public page entries use TSX directly and import islands or small mounting seams from this folder.
 
 ## Current Shape
 
@@ -34,7 +34,7 @@ import { mountHeader } from '../components/Header.ts'
 import { mountFooter } from '../components/Footer.ts'
 ```
 
-The barrel file `src/components/index.ts` is kept for stable public exports, but new code should prefer direct imports so dependencies stay obvious.
+The barrel file `src/site/components/index.ts` is kept for stable public exports, but new code should prefer direct imports so dependencies stay obvious.
 
 ## Lifecycle Rules
 

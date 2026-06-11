@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, type ReactElement } from 'react'
 import { DocumentTOC } from './DocumentTOC.ts'
-import { getLang, getLocalized, type LocalizedString } from '../data/i18n.ts'
-import { t, sectionLabel } from '../docs/i18n.ts'
-import type { IDocumentData, IDocumentMeta } from '../data/document.ts'
-import { updateSEO } from '../utils/seo.ts'
-import { setupCodeBlockCopy } from '../utils/codeCopy.ts'
-import { buildDocsPath, buildDocsSectionHref } from '../docs/routing.ts'
+import { getLang, getLocalized, type LocalizedString } from '../../data/i18n.ts'
+import { t, sectionLabel } from '../../docs/i18n.ts'
+import type { IDocumentData, IDocumentMeta } from '../../data/document.ts'
+import { updateSEO } from '../../utils/seo.ts'
+import { setupCodeBlockCopy } from '../../utils/codeCopy.ts'
+import { buildDocsPath, buildDocsSectionHref } from '../../docs/routing.ts'
 
 export interface DocumentPageIslandProps {
   data: IDocumentData

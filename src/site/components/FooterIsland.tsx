@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
-import { i18n, setLang, type Lang } from '../data/i18n.ts'
-import { useLang } from '../site/runtime/useLang.ts'
-import { getPlatformIcon } from '../utils/platform.ts'
+import { i18n, setLang, type Lang } from '../../data/i18n.ts'
+import { useLang } from '../runtime/useLang.ts'
+import { getPlatformIcon } from '../../utils/platform.ts'
 import { toggleNavigation } from './Navigation.ts'
 
 const LANGUAGE_OPTIONS: Array<{ lang: Lang; label: string; ariaLabel: string }> = [

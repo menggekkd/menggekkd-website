@@ -1,7 +1,7 @@
 import { useMemo, type ReactElement } from 'react'
-import type { Artwork } from '../data/artworks.ts'
-import { getLocalized, type LocalizedString } from '../data/i18n.ts'
-import type { IWorkProcess } from '../data/work-process.ts'
+import type { Artwork } from '../../data/artworks.ts'
+import { getLocalized, type LocalizedString } from '../../data/i18n.ts'
+import type { IWorkProcess } from '../../data/work-process.ts'
 import { openLightbox } from './Lightbox.ts'
 import { WorkProcessViewIsland, type IProcessLayer } from './WorkProcessViewIsland.tsx'
 

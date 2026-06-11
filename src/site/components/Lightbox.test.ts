@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Artwork } from '../data/artworks.ts'
+import type { Artwork } from '../../data/artworks.ts'
 import { __resetLightboxForTests, closeLightbox, openLightbox } from './Lightbox.ts'
 
 const i18nMocks = vi.hoisted(() => ({
@@ -13,7 +13,7 @@ const i18nMocks = vi.hoisted(() => ({
   }),
 }))
 
-vi.mock('../data/i18n.ts', () => ({
+vi.mock('../../data/i18n.ts', () => ({
   getLang: i18nMocks.getLang,
   getLocalized: i18nMocks.getLocalized,
 }))

@@ -2,9 +2,9 @@ import { createElement } from 'react'
 import { mountHeader } from './Header.ts'
 import { mountFooter } from './Footer.ts'
 import { DocumentPageIsland } from './DocumentPageIsland.tsx'
-import { getLang, getLocalized, type LocalizedString } from '../data/i18n.ts'
-import type { IDocumentData, IDocumentMeta } from '../data/document.ts'
-import { mountReactRoot } from '../shared/react/mountReactRoot.tsx'
+import { getLang, getLocalized, type LocalizedString } from '../../data/i18n.ts'
+import type { IDocumentData, IDocumentMeta } from '../../data/document.ts'
+import { mountReactRoot } from '../../shared/react/mountReactRoot.tsx'
 
 export interface DocumentPageOptions {
   canonicalPath?: string

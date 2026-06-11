@@ -3,14 +3,14 @@
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Artwork } from '../data/artworks.ts'
+import type { Artwork } from '../../data/artworks.ts'
 import { MasonryGalleryIsland } from './MasonryGalleryIsland.tsx'
 
 const lightboxMocks = vi.hoisted(() => ({
   openLightbox: vi.fn(),
 }))
 
-vi.mock('../data/i18n.ts', () => ({
+vi.mock('../../data/i18n.ts', () => ({
   getLocalized: vi.fn((value: string | { en?: string; zh?: string }) => {
     if (typeof value === 'string') return value
     return value.en ?? value.zh ?? ''

@@ -36,12 +36,12 @@ const navigationMocks = vi.hoisted(() => ({
   ],
 }))
 
-vi.mock('../data/i18n.ts', () => ({
+vi.mock('../../data/i18n.ts', () => ({
   getLang: vi.fn(() => navigationMocks.currentLang),
   setLang: navigationMocks.setLang,
 }))
 
-vi.mock('../data/navigation.ts', () => ({
+vi.mock('../../data/navigation.ts', () => ({
   navItems: navigationMocks.navItems,
 }))
 

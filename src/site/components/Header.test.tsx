@@ -48,16 +48,16 @@ const headerMocks = vi.hoisted(() => ({
   ],
 }))
 
-vi.mock('../data/i18n.ts', () => ({
+vi.mock('../../data/i18n.ts', () => ({
   getLang: vi.fn(() => headerMocks.currentLang),
   i18n: headerMocks.i18n,
 }))
 
-vi.mock('../data/navigation.ts', () => ({
+vi.mock('../../data/navigation.ts', () => ({
   navItems: headerMocks.navItems,
 }))
 
-vi.mock('../utils/platform.ts', () => ({
+vi.mock('../../utils/platform.ts', () => ({
   getPlatformIcon: headerMocks.getPlatformIcon,
 }))
 

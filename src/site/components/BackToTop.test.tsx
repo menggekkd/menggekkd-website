@@ -2,7 +2,7 @@
 
 import { act } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { backToTopConfig } from '../data/back-to-top.ts'
+import { backToTopConfig } from '../../data/back-to-top.ts'
 import { mountBackToTop } from './BackToTop.ts'
 
 function setPath(path: string): void {

@@ -10,7 +10,7 @@
  *   // later: toc.destroy()
  */
 
-import { getLang } from '../data/i18n.ts'
+import { getLang } from '../../data/i18n.ts'
 interface HeadingEntry {
   el:    HTMLHeadingElement
   id:    string
