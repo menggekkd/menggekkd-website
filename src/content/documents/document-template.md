@@ -70,7 +70,7 @@
 This document explains how to use the current document system. The system has three separate layers:
 
 - `src/data/document.ts`: parses Markdown files and normalizes document data.
-- `src/components/DocumentPage.ts`: renders parsed document data into the website layout.
+- `src/site/components/DocumentPage.ts`: renders parsed document data into the website layout.
 - `src/pages/*.ts`: page entry files that import one Markdown file and initialize one HTML page.
 
 This separation matters because the Markdown engine can later be reused by image hosting notes, artwork pages, private docs, or an admin editor without being tied to `document.html`.
@@ -418,7 +418,7 @@ For long-term maintainability, only use custom meta rendering when the page real
 - Use `date` for machine-readable values and `dateDisplay` when you need exact visible text.
 - Keep headings meaningful, because they become TOC labels.
 - Use shared content outside language blocks only when both languages should see the same thing.
-- Import `initDocumentPage()` from `src/components/DocumentPage.ts`, not from a page entry file.
+- Import `initDocumentPage()` from `src/site/components/DocumentPage.ts`, not from a page entry file.
 - Keep page entries small: import Markdown, parse it, render it, register language rerender.
 
 :::
@@ -430,7 +430,7 @@ For long-term maintainability, only use custom meta rendering when the page real
 这份文档说明当前文档系统的完整用法。系统现在分成三层：
 
 - `src/data/document.ts`：解析 Markdown 文件，并归一化文档数据。
-- `src/components/DocumentPage.ts`：把解析后的文档数据渲染成站点页面。
+- `src/site/components/DocumentPage.ts`：把解析后的文档数据渲染成站点页面。
 - `src/pages/*.ts`：页面入口文件，负责导入某一份 Markdown，并初始化某一个 HTML 页面。
 
 这样拆分的意义是：Markdown 引擎之后可以继续被图床说明、作品说明、私有文档、管理员编辑器复用，而不会和 `document.html` 绑死。
@@ -778,7 +778,7 @@ initDocumentPage(documentData, {
 - `date` 用作机器可读值，`dateDisplay` 用作精确显示文本。
 - 标题要写清楚，因为它们会变成目录标签。
 - 语言块外只放确实需要中英文共享的内容。
-- 从 `src/components/DocumentPage.ts` 引入 `initDocumentPage()`，不要从页面入口文件引入。
+- 从 `src/site/components/DocumentPage.ts` 引入 `initDocumentPage()`，不要从页面入口文件引入。
 - 页面入口保持小而清晰：导入 Markdown、解析、渲染、注册语言重渲染。
 
 :::

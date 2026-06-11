@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactElement } from 'react'
-import { openLightbox } from '../../../components/Lightbox.ts'
+import { openLightbox } from '../../../site/components/Lightbox.ts'
 import { artworks as builtInArtworks } from '../../../data/artworks.ts'
 import type { Artwork } from '../../../data/artworks.ts'
 import { getLang } from '../../../data/i18n.ts'

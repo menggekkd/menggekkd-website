@@ -2,8 +2,8 @@
 import './style.css'
 
 import type { ReactElement } from 'react'
-import { mountFooter } from './components/Footer.ts'
-import { mountHeader } from './components/Header.ts'
+import { mountFooter } from './site/components/Footer.ts'
+import { mountHeader } from './site/components/Header.ts'
 import { i18n } from './data/i18n.ts'
 import { mountPublicPage } from './site/runtime/mountPublicPage.tsx'
 import { SeoEffect } from './site/runtime/seo.tsx'

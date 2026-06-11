@@ -4,9 +4,9 @@
 import '../style.css'
 
 import { useMemo, type ReactElement } from 'react'
-import { mountFooter } from '../components/Footer.ts'
-import { mountHeader } from '../components/Header.ts'
-import { MasonryGalleryIsland } from '../components/MasonryGalleryIsland.tsx'
+import { mountFooter } from '../site/components/Footer.ts'
+import { mountHeader } from '../site/components/Header.ts'
+import { MasonryGalleryIsland } from '../site/components/MasonryGalleryIsland.tsx'
 import { artworks as builtInArtworks } from '../data/artworks.ts'
 import { getMergedArtworks } from '../shared/content/publicContent.ts'
 import { mountPublicPage } from '../site/runtime/mountPublicPage.tsx'

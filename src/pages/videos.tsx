@@ -4,9 +4,9 @@
 import '../style.css'
 
 import { useMemo, type ReactElement } from 'react'
-import { EmbedsGridIsland } from '../components/EmbedsGridIsland.tsx'
-import { mountFooter } from '../components/Footer.ts'
-import { mountHeader } from '../components/Header.ts'
+import { EmbedsGridIsland } from '../site/components/EmbedsGridIsland.tsx'
+import { mountFooter } from '../site/components/Footer.ts'
+import { mountHeader } from '../site/components/Header.ts'
 import { embeds as builtInEmbeds } from '../data/embeds.ts'
 import { getMergedEmbeds } from '../shared/content/publicContent.ts'
 import { mountPublicPage } from '../site/runtime/mountPublicPage.tsx'

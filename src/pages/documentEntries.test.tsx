@@ -24,11 +24,11 @@ const pageEntryMocks = vi.hoisted(() => ({
   }),
 }))
 
-vi.mock('../components/DocumentPage.ts', () => ({
+vi.mock('../site/components/DocumentPage.ts', () => ({
   renderDocumentPageContent: pageEntryMocks.renderDocumentPageContent,
 }))
 
-vi.mock('../components/DocumentPageIsland.tsx', async () => {
+vi.mock('../site/components/DocumentPageIsland.tsx', async () => {
   const { createElement } = await vi.importActual<typeof import('react')>('react')
 
   pageEntryMocks.documentPageIsland.mockImplementation((props: { data: { meta: { title: string | { en?: string; zh?: string } } } }) => {
@@ -48,11 +48,11 @@ vi.mock('../components/DocumentPageIsland.tsx', async () => {
   }
 })
 
-vi.mock('../components/Header.ts', () => ({
+vi.mock('../site/components/Header.ts', () => ({
   mountHeader: pageEntryMocks.header,
 }))
 
-vi.mock('../components/Footer.ts', () => ({
+vi.mock('../site/components/Footer.ts', () => ({
   mountFooter: pageEntryMocks.footer,
 }))
 

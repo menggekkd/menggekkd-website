@@ -1,4 +1,4 @@
-import { openLightbox } from '../../../components/Lightbox.ts'
+import { openLightbox } from '../../../site/components/Lightbox.ts'
 import type { Artwork } from '../../../data/artworks.ts'
 import { getLocalized } from '../../../data/i18n.ts'
 import type { ImageRecord } from '../../utils/api.ts'

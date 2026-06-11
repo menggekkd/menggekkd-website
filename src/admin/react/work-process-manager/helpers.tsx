@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { WorkProcessViewIsland, type IProcessLayer } from '../../../components/WorkProcessViewIsland.tsx'
+import { WorkProcessViewIsland, type IProcessLayer } from '../../../site/components/WorkProcessViewIsland.tsx'
 import { workProcesses as builtInWorkProcesses } from '../../../data/work-process.ts'
 import type { IWorkProcess } from '../../../data/work-process.ts'
 import { getVisibleCatalogItems, removeCatalogItemWithTombstone } from '../../../shared/content/catalogTombstones.ts'

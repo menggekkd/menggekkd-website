@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════════════════════════════
    Reusable Component Styles
    These classes are used by the generic component factories in
-   src/components/ (Button.ts, HeroSection.ts, SocialLinks.ts, etc.)
+   src/site/components/ (retired Button.ts, HeroSection.ts, SocialLinks.ts, etc.)
    ══════════════════════════════════════════════════════════════════════ */
 
 /* ── Generic Button Variants ────────────────────────────────────────── */

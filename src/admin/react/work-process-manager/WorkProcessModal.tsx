@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactElement } from 'react'
-import { type IProcessLayer } from '../../../components/WorkProcessViewIsland.tsx'
+import { type IProcessLayer } from '../../../site/components/WorkProcessViewIsland.tsx'
 import { workProcesses as builtInWorkProcesses } from '../../../data/work-process.ts'
 import type { IWorkProcess } from '../../../data/work-process.ts'
 import { getLang } from '../../../data/i18n.ts'
