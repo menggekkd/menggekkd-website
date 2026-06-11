@@ -137,9 +137,9 @@ Run:
 
 ```bash
 mkdir -p src/site/components
+git mv src/components/lightbox src/site/components/lightbox
 git mv src/components/* src/site/components/
-git mv src/site/components/.gitkeep src/site/components/.gitkeep.tmp
-rm src/site/components/.gitkeep.tmp
+git rm src/components/.gitkeep
 rmdir src/components
 ```
 
@@ -150,15 +150,14 @@ Expected: `src/components` no longer exists and `src/site/components/lightbox` e
 Run:
 
 ```bash
-perl -pi -e "s#\\.\\./components/#../components/#g" src/site/pages/*.tsx
+perl -pi -e "s#\\.\\./components/#../site/components/#g" src/pages/*.tsx src/pages/*.test.tsx
 perl -pi -e "s#\\.\\./components/#../site/components/#g" src/docs/main.ts
 perl -pi -e "s#\\.\\./\\.\\./components/#../../site/components/#g" src/docs/react/*.tsx
-perl -pi -e "s#\\.\\./components/#../components/#g" src/site/pages/*.test.tsx
 ```
 
-Expected: public page imports resolve from `src/site/pages` to `src/site/components`.
+Expected: current public page imports resolve from `src/pages` to `src/site/components`.
 
-- [ ] **Step 3: Rewrite root home imports after page move is still pending**
+- [ ] **Step 3: Rewrite root home imports while home still lives at `src/main.tsx`**
 
 Run:
 
@@ -183,7 +182,7 @@ Expected: admin imports public lightbox/work-process helpers from `src/site/comp
 Run:
 
 ```bash
-perl -pi -e "s#src/components#src/site/components#g" src/content/documents/document-template.md docs/refactor-handoff.md
+perl -pi -e "s#src/components#src/site/components#g" src/content/documents/document-template.md docs/refactor-handoff.md src/site/components/README.md
 ```
 
 Expected: maintainer docs reference the new public component path.
@@ -193,7 +192,10 @@ Expected: maintainer docs reference the new public component path.
 Run:
 
 ```bash
-rg -n "src/components|\\.\\./components|\\.\\./\\.\\./components|../../../components" src docs/refactor-handoff.md src/content/documents/document-template.md
+rg -n "src/components|/src/components" src docs/refactor-handoff.md src/content/documents/document-template.md
+rg -n "\\.\\./components/(Header|Footer|DocumentPage|DocumentPageIsland|MasonryGalleryIsland|EmbedsGridIsland|CarouselIsland|WorkProcessSectionIsland)" src/pages src/docs
+rg -n "\\.\\./\\.\\./components/(DocumentPageIsland|Header|Footer)" src/docs
+rg -n "../../../components/(Lightbox|WorkProcessViewIsland)" src/admin/react/artwork-manager src/admin/react/image-manager src/admin/react/work-process-manager
 ```
 
 Expected: no matches except historical superpowers plans/specs if the search is widened beyond the listed paths.
